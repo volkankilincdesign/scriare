@@ -26,9 +26,9 @@
  * the Speaker menu and the Mention menu already used, and it is what a
  * raised thing is for.
  *
- * `shadow-[shadow:...]` AND NOT `shadow-[...]`, AND THE HINT IS LOAD-BEARING.
- * Tailwind cannot tell whether an arbitrary `shadow-[var(--x)]` is a shadow
- * or a shadow COLOUR, and it guesses colour:
+ * EVERY ARBITRARY SHADOW CARRIES THE `shadow:` TYPE HINT, AND THE HINT IS
+ * LOAD-BEARING. Without it Tailwind cannot tell whether an arbitrary shadow
+ * holding a var() is a shadow or a shadow COLOUR, and it guesses colour:
  *
  *     .shadow-\[var\(--shadow-floating\)\] {
  *       --tw-shadow-color: var(--shadow-floating);
@@ -43,6 +43,13 @@
  * decision. The two places that DID work, in InspectorPanel and
  * DialoguePanel, both set `boxShadow` as an inline style and so never met
  * Tailwind's guess.
+ *
+ * (No literal class names in this paragraph, since v0.91.1. Tailwind reads
+ * comments as source, and the two short examples it used to give were
+ * being compiled into the stylesheet as rules of their own, one pointing
+ * at a token called `--x` that exists nowhere. The themes spec's
+ * every-token-resolves check found it. The escaped selector above is safe:
+ * Tailwind does not read backslashes as a class.)
  *
  * Found by a test written for something else entirely: the check below
  * asked whether this panel's shadow equalled the token's, and the answer

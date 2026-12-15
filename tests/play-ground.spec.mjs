@@ -308,16 +308,32 @@ export default async function run({ api, check, seedProject }) {
       },
     });
     await w(200);
+    // THE READOUT HAS TO BE OPEN TO BE READ (v0.91.1). Its table only
+    // renders while the panel is open, and open/closed is remembered in
+    // localStorage, so this check passed on a machine where someone had
+    // once opened it and read `null` everywhere else — a fresh profile,
+    // a new container. Stated here rather than inherited, and put back.
+    const KEY = "scriare:playVariablesOpen";
+    const wasOpen = window.localStorage.getItem(KEY);
+    window.localStorage.setItem(KEY, "1");
     window.__scriareProjectStore.getState().startPlay();
     await w(320);
     const hud = document.querySelector("[data-play-root] table");
     const text = hud ? hud.textContent : null;
     window.__scriareProjectStore.getState().exitPlay();
     await w(160);
+    if (wasOpen === null) window.localStorage.removeItem(KEY);
+    else window.localStorage.setItem(KEY, wasOpen);
     window.__scriareProjectStore.setState({ project: before });
     await w(160);
     return text;
   });
+
+  check(
+    "the readout was open and read — the precondition for the next check",
+    typeof malformed === "string" && malformed.includes("Trust"),
+    JSON.stringify(malformed),
+  );
 
   check(
     "a variable with no default reads as its type's own zero, never as “undefined”",

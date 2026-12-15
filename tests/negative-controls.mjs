@@ -28,6 +28,110 @@ const shared = (p) => join(root, "src/shared", p);
 const mainScript = (p) => join(root, "src/main", p);
 
 const CONTROLS = [
+  // ── v0.91.1 — W-E0: what Volkan's own machine found ─────────────────
+  {
+    // Electron's list offers a plain "en" beside en-US, so the exact match
+    // used to win and an English story was checked in "en". Take away the
+    // bare-tag-goes-to-its-region step and it does again.
+    name: "a bare \"en\" taken as it is rather than given its region",
+    file: main("spellcheck.ts"),
+    from: "  if (preferred && wanted.toLowerCase() === base) {",
+    to: "  if (false) {",
+    spec: "spellcheck-language",
+    expect: "a list offering a bare \"en\" beside its regions",
+  },
+  {
+    // The empty Welcome put back exactly as v0.91.0 shipped it: centred
+    // with justify-center, no scroll container, no auto margin. In a short
+    // window its <main> grows past the bottom of the window and the cards
+    // are cut off with nothing to scroll. (Its top is fine, which is why
+    // the first version of this control named the wrong check.)
+    name: "the empty Welcome centred the way that clips again",
+    file: src("components/welcome/WelcomeScreen.tsx"),
+    from:
+      '    <main className="flex flex-grow flex-col overflow-y-auto px-8 py-8">\n' +
+      '      <div className="scriare-welcome-column mx-auto my-auto w-full max-w-[var(--welcome-column)]">',
+    to:
+      '    <main className="flex flex-grow flex-col justify-center px-8">\n' +
+      '      <div className="scriare-welcome-column mx-auto w-full max-w-[var(--welcome-column)]">',
+    spec: "window-fill",
+    expect: "the empty Welcome: its scroll box ends inside the window",
+  },
+  {
+    // The source guard read only the FIRST <main> in WelcomeScreen, which
+    // is the shelf's, and so passed for two versions while the empty
+    // screen's <main> centred with justify-center. It reads all of them now.
+    name: "justify-center on the empty Welcome's <main> only",
+    file: src("components/welcome/WelcomeScreen.tsx"),
+    from: '    <main className="flex flex-grow flex-col overflow-y-auto px-8 py-8">',
+    to: '    <main className="flex flex-grow flex-col justify-center overflow-y-auto px-8 py-8">',
+    spec: "window-fill",
+    expect: "neither surface centres with justify-center",
+  },
+  {
+    // recent:touch never adds a story, so the boot spec's own story was
+    // never in Recent Projects and the spec leaned on whatever else the
+    // machine had there. The precondition now asks for THIS story by path.
+    name: "the boot spec seeding Recent Projects with touch again",
+    file: join(root, "tests/boot.spec.mjs"),
+    from: "  const recents = await api(async (p) => (await window.api.project.openPath(p)).recent ?? [], file);",
+    to: '  const recents = await api(async (p) => (await window.api.recent.touch(p, { name: "The Long Hall" })) ?? [], file);',
+    spec: "boot",
+    expect: "there are stories in Recent Projects",
+  },
+  // ── v0.91.1 — E0: the suite repaired before the engine work ─────────
+  {
+    // The back link's arrow is aria-hidden, so without its own name it is
+    // "Project Settings, button" — the gear's name — to anyone not looking.
+    name: "the dialog back link named only after its parent again",
+    file: src("components/common/DialogBackLink.tsx"),
+    from: "      aria-label={`Back to ${label}`}\n",
+    to: "",
+    spec: "settings-navigation",
+    expect: "it is a way BACK",
+  },
+  {
+    // The motion scale lives on :root, outside every theme block, so the
+    // theme-vs-theme comparison cannot see it go missing. This one must.
+    name: "a motion token deleted from :root",
+    file: src("styles/motion.css"),
+    from: "  --d-instant: 90ms;\n",
+    to: "",
+    spec: "themes",
+    expect: "EVERY TOKEN THE APP USES RESOLVES",
+  },
+  {
+    // Tailwind compiles class names it finds in COMMENTS. Proves the check
+    // reads the generated stylesheet, not only the hand-written ones.
+    name: "a comment that Tailwind compiles into a rule pointing at nothing",
+    file: src("components/common/surfaces.ts"),
+    from: " * holding a var() is a shadow or a shadow COLOUR, and it guesses colour:\n",
+    to: " * holding a var() is a shadow or a shadow COLOUR, and it guesses colour:\n * (as in `shadow-[var(--x)]`)\n",
+    spec: "themes",
+    expect: "EVERY TOKEN THE APP USES RESOLVES",
+  },
+  {
+    // The same sabotage as the topbar-kit control above it in time, seen
+    // from the Variables row, whose check said "False" until v0.91.1.
+    name: "the Variables row capitalising booleans again",
+    file: src("components/variables/VariableManagerDialog.tsx"),
+    from: '  if (variable.type === "boolean") return variable.defaultValue ? "true" : "false";',
+    to: '  if (variable.type === "boolean") return variable.defaultValue ? "True" : "False";',
+    spec: "variables-manager",
+    expect: "says what it starts as",
+  },
+  {
+    // The play-ground check now opens the readout itself. If the panel
+    // stopped honouring that, the "undefined" check would read null — the
+    // way it did on every fresh machine before v0.91.1 — and must say so
+    // as a missing precondition, not as a pass or a puzzle.
+    name: "a variable readout that ignores being asked to open",
+    file: src("runtime/VariableReadout.tsx"),
+    from: "  const [open, setOpen] = useState(loadOpen);",
+    to: "  const [open, setOpen] = useState(false && loadOpen());",
+    spec: "play-ground",
+    expect: "the readout was open and read",
+  },
   // ── v0.91.0 — the first-launch tour ─────────────────────────────────
   {
     // His one exception to "2px inside": the block buttons. Dropping the

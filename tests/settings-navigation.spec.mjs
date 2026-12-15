@@ -76,7 +76,22 @@ export default async function run({ page, api, check, seedProject }) {
     JSON.stringify(styles.backLabel),
   );
 
-  await page.getByRole("button", { name: "Project Settings" }).click();
+  // THE WAY BACK IS NAMED AS A WAY BACK (v0.91.1). Until then the link's
+  // accessible name was the bare "Project Settings" — the arrow that says
+  // "back" is aria-hidden — so it shared its name with the top bar's gear,
+  // and this very line could not tell which of the two it meant: it threw a
+  // strict-mode violation and took every spec after it down with it. Found
+  // by ROLE AND EXACT NAME, the way a screen reader or voice control finds
+  // it, and required to be the only control on screen with that name.
+  const backByName = page.getByRole("button", { name: "Back to Project Settings", exact: true });
+  const namedBack = await backByName.count();
+  check(
+    "…and to assistive tech it is a way BACK, not a second Project Settings button",
+    namedBack === 1,
+    `${namedBack} button(s) named "Back to Project Settings"`,
+  );
+
+  await (namedBack === 1 ? backByName : page.locator("[data-dialog-back]")).click();
   await wait(250);
   const returned = await dialogs();
   check(

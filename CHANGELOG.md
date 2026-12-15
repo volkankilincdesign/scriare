@@ -18,6 +18,190 @@ omitting them.
 
 ---
 
+## v0.91.1 — The suite repaired, before the engine work
+
+**No public release.** This is the first session of the engine plan
+(`engine/plan.md`, session E0), and its job was to leave a suite that can be
+trusted before anything new is built on it. A tests-only patch would get no
+version at all. This one changes four app files (two in E0, two more after
+Volkan's Windows check, W-E0), so it gets a version number, but nothing a
+writer would download for.
+
+### The number that was not a number
+
+The roadmap said the suite stood at 1204/1213 with nine known failures. That
+was true, but not the way it sounds. One of the nine,
+`settings-navigation.spec`, did not fail: it **threw**, and the runner
+stops at the first spec that throws. So a plain `npm test` reported about
+800 checks and quietly never ran the last eighteen specs. The 1204/1213
+figure could only be reproduced by running with a runner that records a
+crash and carries on, which is how it was measured here (a scratch copy,
+not committed). Fixing the crash is what makes the plain command honest
+again.
+
+### settings-navigation: an app bug the test tripped over
+
+The back link at the top of Choice Styles shows an arrow and the words
+"Project Settings". The arrow is `aria-hidden`, so to a screen reader or
+voice control the link was "Project Settings, button", the same name the top
+bar's gear carries. The spec's locator could not tell the two apart and
+threw a strict-mode violation. That looked like a test bug, and narrowing the
+locator would have made it pass. But the test was right to be confused: two
+controls with one accessible name that do different things is the defect,
+and anyone not looking at the screen meets it.
+
+`DialogBackLink` now carries `aria-label="Back to <parent>"`. The visible
+text is unchanged (the arrow already says "back" to a sighted writer), and
+the accessible name still contains the visible text, so voice control that
+says what it sees still finds it. The spec finds the link by role and exact
+name, and a new check asserts there is exactly one control with that name.
+
+### themes: a check that predated the file it was judging
+
+"Every theme defines every token the default one does" read every `:root`
+rule as belonging to the default theme. That was correct while `themes.css`
+was the only file declaring tokens. v0.90.0 put the motion scale on `:root`
+in `motion.css` deliberately, because motion varies by purpose and not by
+theme, and from then on the check demanded that seven themes redefine six
+tokens they must never redefine. The check now leaves bare `:root` blocks out
+of the theme comparison.
+
+That alone would have left motion unguarded. So a new check asks what the
+reader actually cares about: is there any `var(--x)` in the app, with no
+fallback, that comes out empty under some theme? It reads the live
+stylesheet, so Tailwind's arbitrary values are included, and it reads
+`cssText` rather than each property, because a shorthand holding a `var()`
+reports its longhands as empty strings.
+
+**It found something on its first run.** Tailwind reads comments as source.
+A comment in `surfaces.ts` that explained the shadow-type-hint rule gave two
+short examples as literal class names, and Tailwind had been compiling both
+into the shipped stylesheet as real rules, one of them pointing at a token
+called `--x` that exists nowhere. Harmless, since nothing used either class,
+but dead CSS put there by a sentence. The comment now describes the rule
+in words and says why. (Tailwind's own `--tw-*` plumbing is excluded from
+the check by name: those are not tokens any theme owns.)
+
+### Two checks that were wrong about the app
+
+- **Variables row** expected "starts False". v0.90.0 lowercased booleans on
+  purpose so the place a value is declared spells it the way Play Mode and
+  the export do. The app was right and the check was stale.
+- **"No default" readout** read `null`. The Play Mode variable table only
+  renders while its panel is open, and open/closed is remembered in
+  localStorage. The check had passed on machines where someone had once
+  opened the panel, and failed on every fresh profile. It now opens the
+  panel itself, puts the setting back, and reports a missing precondition
+  as its own failure rather than as a puzzling `null`.
+
+### Left alone, on purpose (and wrong to be)
+
+The four `window-fill` centring checks and the spellcheck en-US check failed
+in the Linux container and were put down as artefacts of it (xvfb window
+sizing, which dictionaries exist), to be judged on Windows (W-E0) rather
+than "fixed" against an environment nobody writes in. That guess was wrong.
+They failed on Windows in exactly the same way, and both had real causes.
+See the next section.
+
+### What W-E0 found on a real machine
+
+The Windows check failed eight checks across three specs. Every one of them
+then reproduced in the Linux workspace, unchanged, so none of them was ever
+about the platform. Two were app bugs, and the third spec was a test leaning
+on the machine it ran on.
+
+**An English story was checked in "en", not "en-US".** The resolver tried
+an exact match first and only then picked a region. That ordering assumed
+the dictionary list never offers a bare "en", and Electron's list does,
+beside en-US, en-GB, en-AU and en-CA. So the exact match always won, and the
+table entry saying English means en-US never ran. A bare tag with a
+preferred region now goes to that region before anything else. A story that
+names its own region ("en-GB") is untouched, and a bare tag with no
+preferred region ("de") still takes its exact match. The spec now also asks
+the resolver directly, with a list shaped like that one written into the
+spec. The live check can only walk whatever list the machine running it
+has, and the bug lived in a branch the original author's list never reached.
+
+**The empty Welcome cut its cards off in a short window.** v0.90.0 moved
+the shelf from `justify-center` to auto margins in a scroll container, so
+its content stays reachable once it outgrows the window. The empty screen,
+the one a first launch sees, kept `justify-center` and had no scroll
+container at all. In a short window its `<main>` grew to the height of what
+it held and ran off the bottom of the window, so the cards (New Project
+among them) were cut off with nothing to scroll. It now centres the way the
+shelf does, with symmetric padding so the centre stays where it was.
+
+A first draft of this fix said the top was what got lost, because that is
+how `justify-center` usually fails. The control written for it named the
+"top is still reachable" check and came back "something failed, but not
+that". The measurement showed the top was fine and the bottom was gone. The
+spec gained the check that sees it (the scroll box has to end inside the
+window), and the control now names that one.
+
+The spec never saw this because it measured "the Welcome" and never said
+which one. On any machine with stories in Recent Projects that meant the
+shelf. Volkan's list was empty, so it looked for the shelf's column on the
+empty screen and found nothing. The spec now puts the Welcome into each
+state itself, says which state every number belongs to, and measures both.
+Measuring the shelf properly turned up two mistakes in the spec itself. It
+compared distances to the box edges while the shelf's padding is deliberately
+uneven (28px top, 48px bottom), so a column centred to the pixel read as 20px
+off. And one story never overflows a 380px window, so the overflow case was
+measuring nothing. The spec now compares free space inside the padding,
+works out the short window's height from the column it just measured, and
+checks that the scroll box itself ends inside the window. "The top is still
+reachable" is now measured from the scroll origin, as its own message
+always claimed, rather than from the visible top. In one full-suite run the
+browser had scrolled the shelf on its own as the window shrank, and a
+correctly placed column read as -44px. And the spec resized "the first
+window Electron lists", which, once the export specs have opened their
+hidden window, is not the app. In a full run the app stayed at 800px and
+four checks went red with nothing wrong. It now resizes the window its own
+page is in, the way kit.spec.mjs already did. The source guard against `justify-center` had only ever read the first `<main>`
+in the file, which is the shelf's, and so passed for two versions over the
+one that clipped. It reads every `<main>` now.
+
+**The boot spec never put its own story into Recent Projects.** It used
+`recent:touch`, which by design updates a story already in the list and
+never adds one. It passed only because the machine running it had other
+stories there. On an empty list the empty Welcome was the right screen, and
+four checks went red for doing the correct thing. It now adds the story the
+way opening a file does, and the precondition asks for that story by path,
+so somebody else's stories cannot satisfy it.
+
+The same family probably explains the E0 note that a fresh profile fails
+four `welcome` "Recent Projects" checks on its first run only. That spec is
+not part of W-E0 and is not changed here.
+
+Four more controls, all red on a sabotaged build: the bare "en" step
+removed, the empty Welcome put back exactly as v0.91.0 shipped it,
+`justify-center` on the empty screen's `<main>` alone, and the boot spec
+seeding with `touch` again. The five older controls for `window-fill` and
+`spellcheck-language` that touch the changed code were re-run and are still
+caught.
+
+### Controls
+
+Five new negative controls, all red on a sabotaged build: the back link
+losing its name, a motion token deleted from `:root`, a comment that Tailwind
+compiles into a dangling rule, the Variables row capitalising booleans, and
+the readout ignoring a request to open. The full control sets for
+`settings-navigation` (5) and `themes` (5) were re-run too. Three of
+settings-navigation's older controls had never been able to mean much,
+because the spec crashed before reaching their checks. All ten were caught.
+One older control ("a row's remove button borrowing the keyboard-selection
+colour") is stale, neither its before nor its after text is in the source,
+and was stale before this version. It is noted for a later session, not
+silently rewritten.
+
+### Toolchain
+
+`tools/engines-setup.sh` installs Godot 4.8 (headless, into
+`~/.local/godot`) and the .NET 8 SDK (from apt) in Claude's Linux workspace,
+for the engine sessions that follow. It is idempotent: the second run
+downloads nothing. It never touches nuget.org or dot.net, which the
+workspace blocks. It is not for Windows and does nothing there.
+
 ## v0.91.0 — A tour after all
 
 **This reverses v0.81.0, on evidence, which is the rule since 1 Oct.**

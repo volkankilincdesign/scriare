@@ -116,7 +116,14 @@ export default async function ({ page, api, check, seedProject }) {
         for (const prop of rule.style) if (prop.startsWith("--")) names.push(prop);
         if (names.length === 0) continue;
         const ids = [...rule.selectorText.matchAll(/\[data-theme="([^"]+)"\]/g)].map((m) => m[1]);
-        if (rule.selectorText.includes(":root") && !ids.includes("dark")) ids.push("dark");
+        // A bare `:root` block (no theme named) is NOT the default theme's.
+        // Until v0.91.1 this line filed it under "dark", which was right
+        // while themes.css was the only file that declared tokens and wrong
+        // the day motion.css (v0.90.0) put six on :root on purpose: motion
+        // varies by purpose, not by theme, so no theme block may carry it.
+        // The check then demanded all seven other themes redefine them.
+        // Those tokens are not a theme's to define; whether they REACH every
+        // theme is a different property, asserted on its own below.
         for (const id of ids) found[id] = [...new Set([...(found[id] ?? []), ...names])];
       }
     }
@@ -133,6 +140,56 @@ export default async function ({ page, api, check, seedProject }) {
   }
   check("every theme defines every token the default one does",
     Object.keys(missing).length === 0, JSON.stringify(missing));
+
+  // 1b — every token the stylesheets USE resolves, under every theme
+  // (v0.91.1). The completeness check above compares theme blocks with each
+  // other, so it cannot see a token that lives outside them — motion's six
+  // on :root — and it could not see a token nobody declared at all. This
+  // asks the question the reader actually cares about: is there any
+  // `var(--x)` in the app, with no fallback, that comes out empty in some
+  // theme? Read from the live CSSOM, so Tailwind's arbitrary values
+  // (`text-[var(--text-2)]`) are in it too, and from `cssText` rather than
+  // per property, because a shorthand that holds a var() reports its
+  // longhands as empty strings. A token declared on a component's own
+  // selector is that component's business and is left out; one declared on
+  // :root or a theme is not.
+  const used = await api(() => {
+    const refs = new Set();
+    const scoped = new Set();
+    const walk = (rules) => {
+      for (const rule of rules) {
+        if (rule.cssRules && !rule.selectorText) { walk(rule.cssRules); continue; }
+        if (!rule.style) continue;
+        const text = rule.style.cssText;
+        for (const m of text.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) refs.add(m[1]);
+        const sel = rule.selectorText ?? "";
+        const rootish = /^\s*(:root|\[data-theme="[^"]+"\])(\s*,\s*(:root|\[data-theme="[^"]+"\]))*\s*$/.test(sel);
+        if (!rootish) for (const prop of rule.style) if (prop.startsWith("--")) scoped.add(prop);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try { walk(sheet.cssRules); } catch { /* cross-origin, none of ours */ }
+    }
+    // `--tw-*` is Tailwind's own composition plumbing (a ring or shadow
+    // assembled from parts that are filled in per utility), not a token any
+    // theme or the motion scale owns. Left out by name.
+    return [...refs].filter((t) => !scoped.has(t) && !t.startsWith("--tw-")).sort();
+  });
+  const unresolved = {};
+  for (const id of list ?? []) {
+    await api((themeId) => window.__scriareThemes.useThemeStore.getState().setTheme(themeId), id);
+    await wait(60);
+    const empty = await api((names) => {
+      const cs = getComputedStyle(document.documentElement);
+      return names.filter((n) => cs.getPropertyValue(n).trim() === "");
+    }, used);
+    if (empty.length) unresolved[id] = empty;
+  }
+  check("the stylesheets' token references were found, motion's among them",
+    used.length > 30 && used.includes("--d-quick") && used.includes("--e-standard"),
+    `${used.length} tokens used without a fallback`);
+  check("EVERY TOKEN THE APP USES RESOLVES under every theme — the theme's own and the shared ones",
+    Object.keys(unresolved).length === 0, JSON.stringify(unresolved));
 
   // 2 — switching. Both that it applies and that the ground actually changes:
   // a theme whose block never matched would leave the default's colours in

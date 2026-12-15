@@ -77,7 +77,12 @@ export default async function run({ api, check, seedProject }) {
   check(
     "...and the row says what it starts as, without being opened",
     rows[0].text.includes("starts 0") &&
-      rows[1].text.includes("starts False") &&
+      // Lowercase since v0.90.0 (`startsAs`): Play Mode's readout and the
+      // exported page both print `true`/`false`, and the place a writer
+      // declares a value should spell it the way the place they check it
+      // does. This said "False" until v0.91.1 — the app changed on
+      // purpose and the check never heard.
+      rows[1].text.includes("starts false") &&
       rows[2].text.includes("starts “north”"),
     rows.map((r) => r.text).join("  |  "),
   );
