@@ -18,6 +18,80 @@ omitting them.
 
 ---
 
+## Unreleased (E1) — The engine format, written down before anything reads it
+
+**No version, no release.** Session E1 of the engine plan changes no app
+code. It adds a specification, its schema, two worked examples and a
+validator, and the `ajv` devDependency the validator needs. This entry is
+folded into v0.92.0 "Engine export", which ships the exporter that keeps
+the promise made here.
+
+### Why a spec comes before the exporter
+
+The engine work will put the story rules in up to five places: Play Mode,
+the exported page, a TypeScript reference runtime, Godot and Unity. If the
+exporter were written first, the format would be whatever it happened to
+emit, and the three runtimes would be built against its accidents. So the
+contract comes first: `docs/engine-format.md` (prose, normative) and
+`docs/engine-format.schema.json` (JSON Schema 2020-12). Everything later,
+the exporter included, is held to them.
+
+The vocabulary was **enumerated from the source, not remembered**: the
+schema Tiptap actually builds from the editor's extension list was printed
+by running `getSchema` over it. Eighteen node types the editor can produce,
+seven marks (nine kinds of formatting, counting `textStyle`'s colour, font
+and size), six comparators over ten type pairs, four operations over six.
+Each one has a row in the spec. The one mark left out, `speakerLabel`, is
+added by the runtime and no writer can type it.
+
+### What reading the source turned up
+
+Writing the flattening table meant asking, for every node, which string the
+Spreadsheet export writes for it, because the engine file has to carry
+**the same string under the same Key** or a translated CSV cannot be joined
+to it in a game. That question found three things nobody had asked before:
+
+- **Headings and code blocks have no Key.** Only paragraphs (and choice and
+  dialogue lines) carry one, so a heading a reader sees in every export has
+  never had an identity a translation could hang on.
+- **Paragraphs inside lists, quotes and callouts have a Key but no sheet
+  row.** The sheet walks top-level paragraphs and paragraphs directly
+  inside a Conditional, and nothing else. A translator has never been sent
+  a bulleted line, although the exported page shows it.
+- **The app's two runtimes ignore a Conditional's gate when it is nested**
+  (in another Conditional, a callout, a quote or a list). Both draw nested
+  content through a static HTML pass that never reads the conditions, so
+  the text always shows. And both redraw the whole scene after every said
+  Dialogue line, so a conditional paragraph *above* an open conversation
+  can appear or disappear as the conversation changes a variable. A game's
+  dialogue box cannot take back a line it has printed.
+
+None of this is fixed here. Volkan decided each in the W-E1 round: headings
+and code blocks get Keys and the sheet widens to every keyed string (E2.1);
+"shown is shown" and "every gate counts" become the rule for engines, and
+Play Mode and the page change to match in v0.92.0, before the page is used
+as the conformance oracle. Better found by a table than by a translator.
+
+### The validator, and the control that keeps it honest
+
+`node tools/conformance/validate.mjs <file>` runs the schema and then the
+checks a schema cannot express: every target, speaker and variable refers to
+something in the file, every comparator and operation fits its variable's
+type, every Key is unique. Problems are printed with the error codes the
+runtimes will use (`bad_format`, `unsupported_version`, `unknown_step`,
+`missing_target`, `parse_error`, `empty`), so the validator and the engines
+speak one language.
+
+`--self-test` validates both worked examples, then breaks them in memory in
+nineteen ways (the missing `startScene` the plan asked for, an unknown step
+kind, a reply on a leaving line, a choice smuggled inside a conditional, a
+truncated file, and so on) and requires each to be rejected **with the
+expected code**. With the reference checks switched off, eight of the
+nineteen breaks went through, which is the proof that nearly half of what makes a
+file wrong is invisible to the schema alone.
+
+---
+
 ## v0.91.2 — What the Windows check found
 
 **No public release**, like v0.91.1. This is the follow-up to Volkan's

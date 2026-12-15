@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/volkankilincdesign/scriare/docs/engine-format.schema.json",
+  "title": "Scriare engine format, formatVersion 1",
+  "description": "The machine-checkable half of docs/engine-format.md. References between parts of the file (startScene, targets, speakers, variables) and key uniqueness cannot be expressed here; tools/conformance/validate.mjs checks them.",
+  "type": "object",
+  "required": [
+    "format", "formatVersion", "featureLevel", "generator", "title", "author", "language",
+    "playerName", "startScene", "formattingDropped", "blocksDropped", "variables", "characters", "scenes"
+  ],
+  "properties": {
+    "format": { "const": "scriare-engine" },
+    "formatVersion": { "const": 1 },
+    "featureLevel": { "type": "integer", "minimum": 1 },
+    "generator": { "type": "string" },
+    "title": { "type": "string" },
+    "author": { "type": ["string", "null"] },
+    "language": { "type": ["string", "null"] },
+    "playerName": { "type": "string", "minLength": 1 },
+    "startScene": { "$ref": "#/$defs/id" },
+    "formattingDropped": { "type": "integer", "minimum": 0 },
+    "blocksDropped": { "type": "integer", "minimum": 0 },
+    "variables": { "type": "array", "items": { "$ref": "#/$defs/variable" } },
+    "characters": { "type": "array", "items": { "$ref": "#/$defs/character" } },
+    "scenes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scene" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "key": { "type": "string", "minLength": 1 },
+    "value": { "type": ["number", "boolean", "string"] },
+    "speaker": { "type": ["string", "null"], "minLength": 1 },
+
+    "variable": {
+      "type": "object",
+      "required": ["id", "name", "displayName", "displayKey", "type", "default"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "displayName": { "type": ["string", "null"], "minLength": 1 },
+        "displayKey": { "oneOf": [{ "$ref": "#/$defs/key" }, { "type": "null" }] },
+        "type": { "enum": ["number", "boolean", "string"] },
+        "default": { "$ref": "#/$defs/value" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "number" } } },
+          "then": { "properties": { "default": { "type": "number" } } } },
+        { "if": { "properties": { "type": { "const": "boolean" } } },
+          "then": { "properties": { "default": { "type": "boolean" } } } },
+        { "if": { "properties": { "type": { "const": "string" } } },
+          "then": { "properties": { "default": { "type": "string" } } } },
+        { "if": { "properties": { "displayName": { "type": "null" } } },
+          "then": { "properties": { "displayKey": { "type": "null" } } },
+          "else": { "properties": { "displayKey": { "$ref": "#/$defs/key" } } } }
+      ]
+    },
+
+    "character": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    },
+
+    "scene": {
+      "type": "object",
+      "required": ["id", "key", "title", "group", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "key": { "$ref": "#/$defs/key" },
+        "title": { "type": "string", "minLength": 1 },
+        "group": { "type": "array", "items": { "type": "string" } },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+
+    "step": {
+      "description": "Any step a scene may hold. A kind this schema does not list is rejected: a runtime must fail loudly on it (unknown_step), never skip it.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "enum": ["line", "conditional", "choice", "dialogue"] } },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "line" } } }, "then": { "$ref": "#/$defs/line" } },
+        { "if": { "properties": { "kind": { "const": "conditional" } } }, "then": { "$ref": "#/$defs/conditional" } },
+        { "if": { "properties": { "kind": { "const": "choice" } } }, "then": { "$ref": "#/$defs/choice" } },
+        { "if": { "properties": { "kind": { "const": "dialogue" } } }, "then": { "$ref": "#/$defs/dialogue" } }
+      ]
+    },
+
+    "innerStep": {
+      "description": "What a conditional may hold: lines and further conditionals only (docs/engine-format.md section 4.4).",
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "enum": ["line", "conditional"] } },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "line" } } }, "then": { "$ref": "#/$defs/line" } },
+        { "if": { "properties": { "kind": { "const": "conditional" } } }, "then": { "$ref": "#/$defs/conditional" } }
+      ]
+    },
+
+    "line": {
+      "type": "object",
+      "required": ["kind", "key", "form", "speaker", "text"],
+      "properties": {
+        "kind": { "const": "line" },
+        "key": { "$ref": "#/$defs/key" },
+        "form": { "enum": ["paragraph", "heading", "bullet", "number", "quote", "callout", "code"] },
+        "level": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "number": { "type": "integer" },
+        "speaker": { "$ref": "#/$defs/speaker" },
+        "text": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        { "if": { "properties": { "form": { "const": "heading" } } },
+          "then": { "required": ["level"] },
+          "else": { "not": { "required": ["level"] } } },
+        { "if": { "properties": { "form": { "const": "number" } } },
+          "then": { "required": ["number"] },
+          "else": { "not": { "required": ["number"] } } }
+      ]
+    },
+
+    "conditional": {
+      "type": "object",
+      "required": ["kind", "when", "steps"],
+      "properties": {
+        "kind": { "const": "conditional" },
+        "when": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/innerStep" } }
+      }
+    },
+
+    "choice": {
+      "type": "object",
+      "required": ["kind", "options"],
+      "properties": {
+        "kind": { "const": "choice" },
+        "options": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/option" } }
+      }
+    },
+
+    "option": {
+      "type": "object",
+      "required": ["key", "text", "speaker", "target", "when", "whenUnmet", "lockReason", "effects"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "text": { "type": "string" },
+        "speaker": { "$ref": "#/$defs/speaker" },
+        "target": { "$ref": "#/$defs/id" },
+        "when": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
+        "whenUnmet": { "enum": ["hide", "lock"] },
+        "lockReason": { "oneOf": [{ "$ref": "#/$defs/lockReason" }, { "type": "null" }] },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } }
+      },
+      "allOf": [{ "$ref": "#/$defs/lockOnlyWhenLocked" }]
+    },
+
+    "dialogue": {
+      "type": "object",
+      "required": ["kind", "id", "lines"],
+      "properties": {
+        "kind": { "const": "dialogue" },
+        "id": { "type": "string" },
+        "lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/dialogueLine" } }
+      }
+    },
+
+    "dialogueLine": {
+      "type": "object",
+      "required": ["key", "text", "speaker", "reply", "after", "target", "repeatable", "when", "whenUnmet", "lockReason", "effects"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "text": { "type": "string" },
+        "speaker": { "$ref": "#/$defs/speaker" },
+        "reply": { "oneOf": [{ "$ref": "#/$defs/reply" }, { "type": "null" }] },
+        "after": { "enum": ["stay", "end", "leave"] },
+        "target": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "repeatable": { "type": "boolean" },
+        "when": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
+        "whenUnmet": { "enum": ["hide", "lock"] },
+        "lockReason": { "oneOf": [{ "$ref": "#/$defs/lockReason" }, { "type": "null" }] },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/lockOnlyWhenLocked" },
+        { "if": { "properties": { "after": { "const": "leave" } } },
+          "then": { "properties": { "reply": { "type": "null" } } },
+          "else": { "properties": { "target": { "type": "null" } } } }
+      ]
+    },
+
+    "lockOnlyWhenLocked": {
+      "if": { "properties": { "whenUnmet": { "const": "hide" } } },
+      "then": { "properties": { "lockReason": { "type": "null" } } }
+    },
+
+    "reply": {
+      "type": "object",
+      "required": ["key", "speaker", "text"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "speaker": { "$ref": "#/$defs/speaker" },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+
+    "lockReason": {
+      "type": "object",
+      "required": ["key", "text"],
+      "properties": {
+        "key": { "oneOf": [{ "$ref": "#/$defs/key" }, { "type": "null" }] },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+
+    "condition": {
+      "type": "object",
+      "required": ["variable", "compare", "value", "not"],
+      "properties": {
+        "variable": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "compare": { "enum": ["eq", "neq", "gt", "gte", "lt", "lte"] },
+        "value": { "$ref": "#/$defs/value" },
+        "not": { "type": "boolean" }
+      }
+    },
+
+    "effect": {
+      "type": "object",
+      "required": ["variable", "op"],
+      "properties": {
+        "variable": { "$ref": "#/$defs/id" },
+        "op": { "enum": ["set", "add", "subtract", "toggle"] },
+        "value": { "$ref": "#/$defs/value" }
+      },
+      "if": { "properties": { "op": { "const": "toggle" } } },
+      "then": { "not": { "required": ["value"] } },
+      "else": { "required": ["value"] }
+    }
+  }
+}

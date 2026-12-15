@@ -1,0 +1,106 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare 0.92.0",
+  "title": "The Door",
+  "author": null,
+  "language": "en",
+  "playerName": "You",
+  "startScene": "sc1",
+  "formattingDropped": 1,
+  "blocksDropped": 0,
+  "variables": [
+    {
+      "id": "v1",
+      "name": "has_key",
+      "displayName": "the brass key",
+      "displayKey": "v_the_brass_key",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "characters": [],
+  "scenes": [
+    {
+      "id": "sc1",
+      "key": "s_the-door",
+      "title": "The Door",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_the-door-is-shut",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "The door is shut."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_unlock-it",
+              "text": "Unlock it",
+              "speaker": null,
+              "target": "sc2",
+              "when": [
+                {
+                  "variable": "v1",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires the brass key"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_walk-away",
+              "text": "Walk away",
+              "speaker": null,
+              "target": "sc3",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc2",
+      "key": "s_inside",
+      "title": "Inside",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_the-hall-is-warm",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "The hall is warm."
+        }
+      ]
+    },
+    {
+      "id": "sc3",
+      "key": "s_the-road",
+      "title": "The Road",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_you-walk-until-dark",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "You walk until dark."
+        }
+      ]
+    }
+  ]
+}
