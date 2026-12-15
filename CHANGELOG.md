@@ -18,90 +18,21 @@ omitting them.
 
 ---
 
-## v0.91.1 — The suite repaired, before the engine work
+## v0.91.2 — What the Windows check found
 
-**No public release.** This is the first session of the engine plan
-(`engine/plan.md`, session E0), and its job was to leave a suite that can be
-trusted before anything new is built on it. A tests-only patch would get no
-version at all. This one changes four app files (two in E0, two more after
-Volkan's Windows check, W-E0), so it gets a version number, but nothing a
-writer would download for.
+**No public release**, like v0.91.1. This is the follow-up to Volkan's
+Windows check of v0.91.1 (W-E0 in `engine/sessions.md`). It fixes two
+things a writer would meet, the spellchecker and the empty Welcome screen,
+and the three specs that missed them.
 
-### The number that was not a number
+### The guess v0.91.1 made, and why it was wrong
 
-The roadmap said the suite stood at 1204/1213 with nine known failures. That
-was true, but not the way it sounds. One of the nine,
-`settings-navigation.spec`, did not fail: it **threw**, and the runner
-stops at the first spec that throws. So a plain `npm test` reported about
-800 checks and quietly never ran the last eighteen specs. The 1204/1213
-figure could only be reproduced by running with a runner that records a
-crash and carries on, which is how it was measured here (a scratch copy,
-not committed). Fixing the crash is what makes the plain command honest
-again.
-
-### settings-navigation: an app bug the test tripped over
-
-The back link at the top of Choice Styles shows an arrow and the words
-"Project Settings". The arrow is `aria-hidden`, so to a screen reader or
-voice control the link was "Project Settings, button", the same name the top
-bar's gear carries. The spec's locator could not tell the two apart and
-threw a strict-mode violation. That looked like a test bug, and narrowing the
-locator would have made it pass. But the test was right to be confused: two
-controls with one accessible name that do different things is the defect,
-and anyone not looking at the screen meets it.
-
-`DialogBackLink` now carries `aria-label="Back to <parent>"`. The visible
-text is unchanged (the arrow already says "back" to a sighted writer), and
-the accessible name still contains the visible text, so voice control that
-says what it sees still finds it. The spec finds the link by role and exact
-name, and a new check asserts there is exactly one control with that name.
-
-### themes: a check that predated the file it was judging
-
-"Every theme defines every token the default one does" read every `:root`
-rule as belonging to the default theme. That was correct while `themes.css`
-was the only file declaring tokens. v0.90.0 put the motion scale on `:root`
-in `motion.css` deliberately, because motion varies by purpose and not by
-theme, and from then on the check demanded that seven themes redefine six
-tokens they must never redefine. The check now leaves bare `:root` blocks out
-of the theme comparison.
-
-That alone would have left motion unguarded. So a new check asks what the
-reader actually cares about: is there any `var(--x)` in the app, with no
-fallback, that comes out empty under some theme? It reads the live
-stylesheet, so Tailwind's arbitrary values are included, and it reads
-`cssText` rather than each property, because a shorthand holding a `var()`
-reports its longhands as empty strings.
-
-**It found something on its first run.** Tailwind reads comments as source.
-A comment in `surfaces.ts` that explained the shadow-type-hint rule gave two
-short examples as literal class names, and Tailwind had been compiling both
-into the shipped stylesheet as real rules, one of them pointing at a token
-called `--x` that exists nowhere. Harmless, since nothing used either class,
-but dead CSS put there by a sentence. The comment now describes the rule
-in words and says why. (Tailwind's own `--tw-*` plumbing is excluded from
-the check by name: those are not tokens any theme owns.)
-
-### Two checks that were wrong about the app
-
-- **Variables row** expected "starts False". v0.90.0 lowercased booleans on
-  purpose so the place a value is declared spells it the way Play Mode and
-  the export do. The app was right and the check was stale.
-- **"No default" readout** read `null`. The Play Mode variable table only
-  renders while its panel is open, and open/closed is remembered in
-  localStorage. The check had passed on machines where someone had once
-  opened the panel, and failed on every fresh profile. It now opens the
-  panel itself, puts the setting back, and reports a missing precondition
-  as its own failure rather than as a puzzling `null`.
-
-### Left alone, on purpose (and wrong to be)
-
-The four `window-fill` centring checks and the spellcheck en-US check failed
-in the Linux container and were put down as artefacts of it (xvfb window
-sizing, which dictionaries exist), to be judged on Windows (W-E0) rather
-than "fixed" against an environment nobody writes in. That guess was wrong.
-They failed on Windows in exactly the same way, and both had real causes.
-See the next section.
+v0.91.1 left four `window-fill` centring checks and the spellcheck en-US
+check failing in the Linux workspace and put them down as artefacts of it
+(xvfb window sizing, which dictionaries exist), to be judged on Windows
+rather than "fixed" against an environment nobody writes in. That guess was
+wrong. They failed on Windows in exactly the same way, and both had real
+causes.
 
 ### What W-E0 found on a real machine
 
@@ -179,6 +110,95 @@ removed, the empty Welcome put back exactly as v0.91.0 shipped it,
 seeding with `touch` again. The five older controls for `window-fill` and
 `spellcheck-language` that touch the changed code were re-run and are still
 caught.
+
+### Version
+
+v0.91.1 had already been committed when these fixes landed, so they are
+their own version rather than being folded into it.
+
+---
+
+## v0.91.1 — The suite repaired, before the engine work
+
+**No public release.** This is the first session of the engine plan
+(`engine/plan.md`, session E0), and its job was to leave a suite that can be
+trusted before anything new is built on it. A tests-only patch would get no
+version at all. This one changes two app files, so it gets a version number,
+but nothing a writer would download for.
+
+### The number that was not a number
+
+The roadmap said the suite stood at 1204/1213 with nine known failures. That
+was true, but not the way it sounds. One of the nine,
+`settings-navigation.spec`, did not fail: it **threw**, and the runner
+stops at the first spec that throws. So a plain `npm test` reported about
+800 checks and quietly never ran the last eighteen specs. The 1204/1213
+figure could only be reproduced by running with a runner that records a
+crash and carries on, which is how it was measured here (a scratch copy,
+not committed). Fixing the crash is what makes the plain command honest
+again.
+
+### settings-navigation: an app bug the test tripped over
+
+The back link at the top of Choice Styles shows an arrow and the words
+"Project Settings". The arrow is `aria-hidden`, so to a screen reader or
+voice control the link was "Project Settings, button", the same name the top
+bar's gear carries. The spec's locator could not tell the two apart and
+threw a strict-mode violation. That looked like a test bug, and narrowing the
+locator would have made it pass. But the test was right to be confused: two
+controls with one accessible name that do different things is the defect,
+and anyone not looking at the screen meets it.
+
+`DialogBackLink` now carries `aria-label="Back to <parent>"`. The visible
+text is unchanged (the arrow already says "back" to a sighted writer), and
+the accessible name still contains the visible text, so voice control that
+says what it sees still finds it. The spec finds the link by role and exact
+name, and a new check asserts there is exactly one control with that name.
+
+### themes: a check that predated the file it was judging
+
+"Every theme defines every token the default one does" read every `:root`
+rule as belonging to the default theme. That was correct while `themes.css`
+was the only file declaring tokens. v0.90.0 put the motion scale on `:root`
+in `motion.css` deliberately, because motion varies by purpose and not by
+theme, and from then on the check demanded that seven themes redefine six
+tokens they must never redefine. The check now leaves bare `:root` blocks out
+of the theme comparison.
+
+That alone would have left motion unguarded. So a new check asks what the
+reader actually cares about: is there any `var(--x)` in the app, with no
+fallback, that comes out empty under some theme? It reads the live
+stylesheet, so Tailwind's arbitrary values are included, and it reads
+`cssText` rather than each property, because a shorthand holding a `var()`
+reports its longhands as empty strings.
+
+**It found something on its first run.** Tailwind reads comments as source.
+A comment in `surfaces.ts` that explained the shadow-type-hint rule gave two
+short examples as literal class names, and Tailwind had been compiling both
+into the shipped stylesheet as real rules, one of them pointing at a token
+called `--x` that exists nowhere. Harmless, since nothing used either class,
+but dead CSS put there by a sentence. The comment now describes the rule
+in words and says why. (Tailwind's own `--tw-*` plumbing is excluded from
+the check by name: those are not tokens any theme owns.)
+
+### Two checks that were wrong about the app
+
+- **Variables row** expected "starts False". v0.90.0 lowercased booleans on
+  purpose so the place a value is declared spells it the way Play Mode and
+  the export do. The app was right and the check was stale.
+- **"No default" readout** read `null`. The Play Mode variable table only
+  renders while its panel is open, and open/closed is remembered in
+  localStorage. The check had passed on machines where someone had once
+  opened the panel, and failed on every fresh profile. It now opens the
+  panel itself, puts the setting back, and reports a missing precondition
+  as its own failure rather than as a puzzling `null`.
+
+### Left alone, on purpose
+
+The four `window-fill` centring checks and the spellcheck en-US check fail
+in the Linux container and are believed to be artefacts of it (xvfb window
+sizing, which dictionaries exist). They are judged on Windows (W-E0), not
+"fixed" here against an environment nobody writes in.
 
 ### Controls
 

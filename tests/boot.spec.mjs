@@ -90,7 +90,7 @@ export default async function run({ page, api, check, seedProject, app }) {
   // empty, "the empty Welcome never appeared" would be true for the wrong
   // reason. Stated as a check rather than assumed.
   //
-  // ADDED THE WAY OPENING A FILE ADDS IT (v0.91.1). This used `recent:touch`,
+  // ADDED THE WAY OPENING A FILE ADDS IT (v0.91.2). This used `recent:touch`,
   // which by design only updates a story already in the list and never adds
   // one, so the story above was never in Recent Projects. The spec passed
   // only because the machine running it had OTHER stories there. On W-E0's

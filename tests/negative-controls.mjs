@@ -28,7 +28,7 @@ const shared = (p) => join(root, "src/shared", p);
 const mainScript = (p) => join(root, "src/main", p);
 
 const CONTROLS = [
-  // ── v0.91.1 — W-E0: what Volkan's own machine found ─────────────────
+  // ── v0.91.2 — W-E0: what Volkan's own machine found ─────────────────
   {
     // Electron's list offers a plain "en" beside en-US, so the exact match
     // used to win and an English story was checked in "en". Take away the

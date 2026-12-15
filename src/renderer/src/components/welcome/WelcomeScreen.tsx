@@ -292,7 +292,7 @@ function EmptyShelf({ onStart }: { onStart: () => void }) {
     useTourStore.getState().offer(true);
   }, []);
 
-  // CENTRED THE WAY THE SHELF IS, NOT WITH justify-center (v0.91.1). v0.90.0
+  // CENTRED THE WAY THE SHELF IS, NOT WITH justify-center (v0.91.2). v0.90.0
   // fixed the shelf and left this branch with no scroll container: in a
   // short window the pitch and both cards outgrew the space, this <main>
   // grew to fit them and ran off the bottom of the window, and the cards

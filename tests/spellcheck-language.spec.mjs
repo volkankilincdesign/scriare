@@ -92,7 +92,7 @@ export default async function run({ page, api, check, seedProject, app }) {
   // ── 2. English gets an English dictionary, with a region chosen ──────
   //
   // The story file carries a bare "en". Electron offers en-US, en-GB, en-AU
-  // and en-CA — and, as W-E0 found (v0.91.1), a plain "en" as well — so
+  // and en-CA — and, as W-E0 found (v0.91.2), a plain "en" as well — so
   // something has to pick. Picking alphabetically would hand an English
   // story en-AU and flag "color" for most of the people writing in it, and
   // taking the plain "en" because it matches exactly skips the choice the

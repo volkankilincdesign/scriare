@@ -92,7 +92,7 @@ export function resolveSpellcheckLanguage(
   if (!base) return { languages: [], reason: "none" };
 
   // A BARE tag with a preferred region goes to that region first, even when
-  // the list also offers the bare tag itself (v0.91.1). Electron's list does:
+  // the list also offers the bare tag itself (v0.91.2). Electron's list does:
   // it carries a plain "en" beside en-US, en-GB and en-AU, so the exact
   // match below used to win and an English story was checked in "en" rather
   // than the dictionary this table promises. Found by W-E0 on Windows and

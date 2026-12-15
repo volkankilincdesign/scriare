@@ -31,7 +31,7 @@ export default async function run({ page, api, check, seedProject, app }) {
   /**
    * Resize the real window, and prove the resize landed before measuring.
    *
-   * THE WINDOW THIS PAGE IS IN, not the first one Electron lists (v0.91.1).
+   * THE WINDOW THIS PAGE IS IN, not the first one Electron lists (v0.91.2).
    * The suite opens a hidden window of its own for exported pages, and once
    * the export specs have run, `getAllWindows()` can hand that one back
    * first. This spec then resized a window nobody was looking at, and in a
@@ -60,7 +60,7 @@ export default async function run({ page, api, check, seedProject, app }) {
         const style = getComputedStyle(box);
         return {
           above: Math.round(c.top - b.top),
-          // From the SCROLL ORIGIN rather than the visible top (v0.91.1). A
+          // From the SCROLL ORIGIN rather than the visible top (v0.91.2). A
           // box the browser has scrolled (scroll anchoring does it on its own
           // as the window shrinks) shows its column above the visible top by
           // exactly its scrollTop, and that is not content lost: it is
@@ -86,7 +86,7 @@ export default async function run({ page, api, check, seedProject, app }) {
   //
   // The Welcome is two different layouts: the shelf, when Recent Projects
   // has stories in it, and the empty screen a first launch sees. Until
-  // v0.91.1 this spec measured whichever one the machine running it
+  // v0.91.2 this spec measured whichever one the machine running it
   // happened to show, and named neither. On every machine whose recent
   // list was not empty it measured the shelf, and the empty screen (still
   // on justify-center with no scroll container, so a short window cut its
@@ -166,7 +166,7 @@ export default async function run({ page, api, check, seedProject, app }) {
       wTall && wTall.display === "flex" && wTall.direction === "column",
       wTall ? `display ${wTall.display}, direction ${wTall.direction}` : "column not found",
     );
-    // Free space on each side, INSIDE the padding (v0.91.1). The shelf's
+    // Free space on each side, INSIDE the padding (v0.91.2). The shelf's
     // padding is deliberately uneven (pt-7, pb-12), so comparing the raw
     // distances to the box edges asked for a centring the layout never
     // promised. Auto margins share out the free space in the content box,
@@ -216,7 +216,7 @@ export default async function run({ page, api, check, seedProject, app }) {
       wShort && wShort.aboveOrigin >= 0,
       wShort ? `${wShort.aboveOrigin}px above the scroll origin` : "not measured",
     );
-    // THE OTHER WAY TO LOSE CONTENT (v0.91.1), and the one the empty Welcome
+    // THE OTHER WAY TO LOSE CONTENT (v0.91.2), and the one the empty Welcome
     // actually had. With no scroll container, its <main> grew to the height
     // of what it held and ran off the bottom of the window, so the cards
     // were cut off with nothing to scroll. Its top was fine, which is why the
@@ -281,7 +281,7 @@ export default async function run({ page, api, check, seedProject, app }) {
     readFile(join(root, "src/renderer/src/components/welcome/WelcomeScreen.tsx"), "utf8"),
   ]);
   const centringWith = (text) => /justify-center|justify-content:\s*center/.test(text);
-  // EVERY <main> in the Welcome, not only the first (v0.91.1). The first is
+  // EVERY <main> in the Welcome, not only the first (v0.91.2). The first is
   // the shelf, and reading only it is how the empty screen kept
   // justify-center through two versions under a check that passed. Read up
   // to the end of the tag, so one <main> is never judged by the next.
