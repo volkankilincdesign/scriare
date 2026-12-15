@@ -88,13 +88,26 @@ export function resolveSpellcheckLanguage(
   const wanted = (tag ?? "").trim();
   if (!wanted) return { languages: [], reason: "none" };
 
+  const base = (wanted.split("-")[0] ?? "").toLowerCase();
+  if (!base) return { languages: [], reason: "none" };
+
+  // A BARE tag with a preferred region goes to that region first, even when
+  // the list also offers the bare tag itself (v0.91.1). Electron's list does:
+  // it carries a plain "en" beside en-US, en-GB and en-AU, so the exact
+  // match below used to win and an English story was checked in "en" rather
+  // than the dictionary this table promises. Found by W-E0 on Windows and
+  // reproduced on Linux, so not a platform quirk. A tag that already names
+  // a region ("en-GB") is the writer's own choice and skips this entirely.
+  const preferred = PREFERRED_REGION[base];
+  if (preferred && wanted.toLowerCase() === base) {
+    const regional = available.find((a) => a.toLowerCase() === preferred.toLowerCase());
+    if (regional) return { languages: [regional], reason: "region" };
+  }
+
   // Case-insensitively, because a hand-edited file can carry "EN-gb" and a
   // writer who did that meant English.
   const exact = available.find((a) => a.toLowerCase() === wanted.toLowerCase());
   if (exact) return { languages: [exact], reason: "exact" };
-
-  const base = (wanted.split("-")[0] ?? "").toLowerCase();
-  if (!base) return { languages: [], reason: "none" };
 
   const candidates = available
     .filter((a) => {
@@ -104,7 +117,6 @@ export function resolveSpellcheckLanguage(
     .sort();
   if (!candidates.length) return { languages: [], reason: "unsupported" };
 
-  const preferred = PREFERRED_REGION[base];
   const chosen =
     (preferred && candidates.find((c) => c.toLowerCase() === preferred.toLowerCase())) ||
     candidates[0];

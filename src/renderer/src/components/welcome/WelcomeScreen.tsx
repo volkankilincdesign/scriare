@@ -292,9 +292,18 @@ function EmptyShelf({ onStart }: { onStart: () => void }) {
     useTourStore.getState().offer(true);
   }, []);
 
+  // CENTRED THE WAY THE SHELF IS, NOT WITH justify-center (v0.91.1). v0.90.0
+  // fixed the shelf and left this branch with no scroll container: in a
+  // short window the pitch and both cards outgrew the space, this <main>
+  // grew to fit them and ran off the bottom of the window, and the cards
+  // (the New Project one included) were cut off with nothing to scroll.
+  // This is the very first screen a stranger sees. The suite never measured
+  // it because its own Recent Projects list was never empty. W-E0 ran on a
+  // machine where it was. Auto margins plus a scroll container, and
+  // symmetric padding so the centre stays where it was.
   return (
-    <main className="flex flex-grow flex-col justify-center px-8">
-      <div className="mx-auto w-full max-w-[var(--welcome-column)]">
+    <main className="flex flex-grow flex-col overflow-y-auto px-8 py-8">
+      <div className="scriare-welcome-column mx-auto my-auto w-full max-w-[var(--welcome-column)]">
       <div className="mb-8 max-w-[620px]">
         {/*
           The whole pitch in four words. The two lines under it answer the

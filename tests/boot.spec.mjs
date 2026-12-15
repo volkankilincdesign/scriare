@@ -89,14 +89,21 @@ export default async function run({ page, api, check, seedProject, app }) {
   // The precondition this whole spec rests on: if Recent Projects were
   // empty, "the empty Welcome never appeared" would be true for the wrong
   // reason. Stated as a check rather than assumed.
-  const recents = await api(
-    async (p) => (await window.api.recent.touch(p, { name: "The Long Hall" })) ?? [],
-    file,
-  );
+  //
+  // ADDED THE WAY OPENING A FILE ADDS IT (v0.91.1). This used `recent:touch`,
+  // which by design only updates a story already in the list and never adds
+  // one, so the story above was never in Recent Projects. The spec passed
+  // only because the machine running it had OTHER stories there. On W-E0's
+  // machine, with an empty list, the empty Welcome was the correct screen
+  // and four checks went red for it. The check now asks for THIS story by
+  // path, so other people's stories cannot satisfy it.
+  const recents = await api(async (p) => (await window.api.project.openPath(p)).recent ?? [], file);
   check(
     "there are stories in Recent Projects — otherwise the empty screen is the right one",
-    Array.isArray(recents) && recents.length > 0,
-    `${recents.length} recent`,
+    Array.isArray(recents) && recents.some((entry) => entry.filePath === file),
+    `${recents.length} recent, this spec's story ${
+      recents.some((entry) => entry.filePath === file) ? "among them" : "not among them"
+    }`,
   );
 
   // ── an ordinary launch ───────────────────────────────────────────────

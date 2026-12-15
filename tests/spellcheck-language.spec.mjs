@@ -22,8 +22,13 @@
  * nineteen have no Hunspell dictionary at all — but wrong is not. That is
  * the precise shape of what went wrong, so it is the precise thing stated.
  */
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 export default async function run({ page, api, check, seedProject, app }) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
   /** What the real Electron session is doing right now. */
   const sessionState = () =>
@@ -86,10 +91,12 @@ export default async function run({ page, api, check, seedProject, app }) {
 
   // ── 2. English gets an English dictionary, with a region chosen ──────
   //
-  // The story file carries a bare "en". Chromium has no dictionary by that
-  // name — it has en-US, en-GB, en-AU, en-CA — so something has to pick,
-  // and picking alphabetically would hand an English story en-AU and flag
-  // "color" for most of the people writing in it.
+  // The story file carries a bare "en". Electron offers en-US, en-GB, en-AU
+  // and en-CA — and, as W-E0 found (v0.91.1), a plain "en" as well — so
+  // something has to pick. Picking alphabetically would hand an English
+  // story en-AU and flag "color" for most of the people writing in it, and
+  // taking the plain "en" because it matches exactly skips the choice the
+  // resolver exists to make.
   await setStoryLanguage("en");
   const english = await sessionState();
   check(
@@ -104,6 +111,41 @@ export default async function run({ page, api, check, seedProject, app }) {
     `session says ${JSON.stringify(english.languages)}; en-US ${
       english.available.includes("en-US") ? "is" : "is not"
     } available`,
+  );
+
+  // ── 2b. the same rule, against lists this machine may not have ───────
+  //
+  // The check above can only see the dictionary list of the machine it
+  // runs on, and that list decides which branch of the resolver it walks.
+  // The bug W-E0 caught lived in a branch the original author's list never
+  // reached: a list that offers the bare tag AND its regions. So the pure
+  // function is asked directly, with that shape of list written out here.
+  // Compiled with the esbuild vite already ships, so this does not depend
+  // on which Node runs the suite.
+  const { transform } = await import("esbuild");
+  const resolverSource = await readFile(join(root, "src/main/spellcheck.ts"), "utf8");
+  const { code } = await transform(resolverSource, { loader: "ts", format: "esm" });
+  const { resolveSpellcheckLanguage: resolve } = await import(
+    `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
+  );
+  const bareAndRegions = ["de", "en", "en-AU", "en-CA", "en-GB", "en-US", "pt", "pt-BR", "pt-PT", "tr"];
+  const englishFromBoth = resolve("en", bareAndRegions);
+  check(
+    "a list offering a bare \"en\" beside its regions still gives an English story en-US",
+    JSON.stringify(englishFromBoth.languages) === '["en-US"]',
+    JSON.stringify(englishFromBoth),
+  );
+  const british = resolve("en-GB", bareAndRegions);
+  check(
+    "...while a story that names its own region keeps it",
+    JSON.stringify(british.languages) === '["en-GB"]' && british.reason === "exact",
+    JSON.stringify(british),
+  );
+  const german = resolve("de", bareAndRegions);
+  check(
+    "...and a bare tag with no preferred region still takes its exact match",
+    JSON.stringify(german.languages) === '["de"]' && german.reason === "exact",
+    JSON.stringify(german),
   );
 
   // ── 3. the invariant, across every language the app offers ───────────

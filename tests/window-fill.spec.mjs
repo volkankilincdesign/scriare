@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,15 +28,20 @@ export default async function run({ page, api, check, seedProject, app }) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-  /** Resize the real window, and prove the resize landed before measuring. */
+  /**
+   * Resize the real window, and prove the resize landed before measuring.
+   *
+   * THE WINDOW THIS PAGE IS IN, not the first one Electron lists (v0.91.1).
+   * The suite opens a hidden window of its own for exported pages, and once
+   * the export specs have run, `getAllWindows()` can hand that one back
+   * first. This spec then resized a window nobody was looking at, and in a
+   * full run the app stayed at 800px: four checks red with nothing wrong,
+   * green again whenever this spec ran on its own. kit.spec.mjs found the
+   * same trap and uses `app.browserWindow(page)`, which is what this does.
+   */
+  const appWindow = await app.browserWindow(page);
   const resize = async (w, h) => {
-    await app.evaluate(
-      ({ BrowserWindow }, size) => {
-        const win = BrowserWindow.getAllWindows().find((x) => !x.isDestroyed());
-        if (win) win.setSize(size.w, size.h);
-      },
-      { w, h },
-    );
+    await appWindow.evaluate((win, size) => win.setSize(size.w, size.h), { w, h });
     await wait(450);
     return page.evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
   };
@@ -55,10 +60,21 @@ export default async function run({ page, api, check, seedProject, app }) {
         const style = getComputedStyle(box);
         return {
           above: Math.round(c.top - b.top),
+          // From the SCROLL ORIGIN rather than the visible top (v0.91.1). A
+          // box the browser has scrolled (scroll anchoring does it on its own
+          // as the window shrinks) shows its column above the visible top by
+          // exactly its scrollTop, and that is not content lost: it is
+          // content scrolled past. Measured visibly, the shelf failed one run
+          // in a full suite at -44px with nothing wrong.
+          aboveOrigin: Math.round(c.top - b.top + box.scrollTop),
           below: Math.round(b.bottom - c.bottom),
           overflowing: box.scrollHeight > box.clientHeight + 1,
           scrollTop: box.scrollTop,
           padTop: Math.round(parseFloat(style.paddingTop)),
+          padBottom: Math.round(parseFloat(style.paddingBottom)),
+          colHeight: Math.round(c.height),
+          boxHeight: Math.round(b.height),
+          boxBottom: Math.round(b.bottom),
           display: style.display,
           direction: style.flexDirection,
         };
@@ -66,63 +82,159 @@ export default async function run({ page, api, check, seedProject, app }) {
       [containerSel, columnSel],
     );
 
-  // ── 1. the Welcome screen, with room to spare ────────────────────────
-  await api(() => {
-    window.__scriareProjectStore.setState({ project: null, filePath: null });
-  });
-  await wait(400);
-
-  const tall = await resize(1280, 960);
-  check(
-    "the window actually resized — the precondition for every measurement here",
-    tall.h > 700,
-    `innerHeight ${tall.h}`,
-  );
-
-  const wTall = await boxes("main", ".scriare-welcome-column");
-  check(
-    "the Welcome screen's column is inside a flex column",
-    wTall && wTall.display === "flex" && wTall.direction === "column",
-    wTall ? `display ${wTall.display}, direction ${wTall.direction}` : "column not found",
-  );
-  check(
-    "...and with room to spare it sits in the middle rather than against the top",
-    wTall && !wTall.overflowing && wTall.above > wTall.padTop + 8 && Math.abs(wTall.above - wTall.below) <= 2,
-    wTall ? `${wTall.above}px above, ${wTall.below}px below (padding ${wTall.padTop})` : "not measured",
-  );
-
-  // ── 2. ...and with more stories than fit ─────────────────────────────
+  // ── 1–2. the Welcome screen, in BOTH of its states ───────────────────
   //
-  // Shrinking the window rather than inventing twenty recent projects: the
-  // thing under test is what happens when the content is taller than the
-  // box, and a short box tests that honestly without this spec having to
-  // know the shape of a recent-projects record.
-  const short = await resize(1000, 380);
-  check(
-    "the window shrank — the precondition for the overflow case",
-    short.h < 500,
-    `innerHeight ${short.h}`,
+  // The Welcome is two different layouts: the shelf, when Recent Projects
+  // has stories in it, and the empty screen a first launch sees. Until
+  // v0.91.1 this spec measured whichever one the machine running it
+  // happened to show, and named neither. On every machine whose recent
+  // list was not empty it measured the shelf, and the empty screen (still
+  // on justify-center with no scroll container, so a short window cut its
+  // cards off) went unmeasured. W-E0 ran it with an empty list and got
+  // "column not found".
+  // Now the spec sets each state itself and says which one every number
+  // belongs to.
+  //
+  // The shelf needs one real story in Recent Projects. Added the way
+  // opening a file adds it (project:openPath), written to the temp folder,
+  // and taken back out at the end, as welcome.spec.mjs does.
+  const tempDir = await app.evaluate(({ app: a }) => a.getPath("temp"));
+  const sep = tempDir.includes("\\") ? "\\" : "/";
+  const storyFile = `${tempDir}${sep}scriare-window-fill-${Date.now()}.scriare`;
+  const now = new Date().toISOString();
+  await writeFile(
+    storyFile,
+    JSON.stringify({
+      name: "Window Fill",
+      createdAt: now,
+      updatedAt: now,
+      scenes: [
+        {
+          id: "s1",
+          title: "Window Fill",
+          order: 0,
+          position: { x: 0, y: 0 },
+          content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "It fits." }] }] },
+        },
+      ],
+      content: [{ id: "s1", kind: "leaf", category: "story", parentId: null, order: 0, refType: "scene" }],
+      favorites: [],
+      variables: [],
+      entities: [],
+      startSceneId: "s1",
+    }),
+    "utf-8",
   );
+  const priorList = await api(() => window.__scriareProjectStore.getState().recentProjects ?? []);
+  const shelfList = await api(async (file) => (await window.api.project.openPath(file)).recent ?? [], storyFile);
 
-  const wShort = await boxes("main", ".scriare-welcome-column");
-  check(
-    "once the content is taller than the window it stops centring",
-    wShort && wShort.overflowing && wShort.above <= wShort.padTop + 2,
-    wShort ? `overflowing ${wShort.overflowing}, ${wShort.above}px above (padding ${wShort.padTop})` : "not measured",
-  );
-  // THE CHECK THIS SPEC EXISTS FOR — with one caveat stated rather than
-  // buried: it is NOT negative-controlled, because no single-line sabotage
-  // of this markup can produce the failure. Clipping needs `justify-center`
-  // on the container AND the auto margin gone from the column, and the
-  // control harness applies one edit at a time. That the bug is hard to
-  // reintroduce is the design working; it is still a check nobody has seen
-  // go red, so it is worth less than the ones below it. The source guard at
-  // the end of this file is the controlled half of the same concern.
-  check(
-    "...and the top of it is still reachable, which is what centring would have cost",
-    wShort && wShort.above >= 0,
-    wShort ? `${wShort.above}px above the scroll origin` : "not measured",
-  );
+  /** Put the Welcome in one state and say which, rather than assume it. */
+  const showWelcome = async (list) => {
+    await api((l) => {
+      window.__scriareProjectStore.setState({ project: null, filePath: null, recentProjects: l });
+    }, list);
+    await wait(400);
+    return page.evaluate(() => document.querySelector("[data-screen]")?.getAttribute("data-welcome") ?? null);
+  };
+
+  const states = [
+    { label: "the shelf", list: shelfList, expect: "stories" },
+    { label: "the empty Welcome", list: [], expect: "empty" },
+  ];
+
+  let first = true;
+  for (const state of states) {
+    const shown = await showWelcome(state.list);
+    check(
+      `${state.label} is what is on screen — the precondition for measuring it`,
+      shown === state.expect,
+      `data-welcome ${JSON.stringify(shown)}`,
+    );
+
+    const tall = await resize(1280, 960);
+    if (first) {
+      check(
+        "the window actually resized — the precondition for every measurement here",
+        tall.h > 700,
+        `innerHeight ${tall.h}`,
+      );
+    }
+
+    const wTall = await boxes("main", ".scriare-welcome-column");
+    check(
+      `${state.label}: its column is inside a flex column`,
+      wTall && wTall.display === "flex" && wTall.direction === "column",
+      wTall ? `display ${wTall.display}, direction ${wTall.direction}` : "column not found",
+    );
+    // Free space on each side, INSIDE the padding (v0.91.1). The shelf's
+    // padding is deliberately uneven (pt-7, pb-12), so comparing the raw
+    // distances to the box edges asked for a centring the layout never
+    // promised. Auto margins share out the free space in the content box,
+    // and that is what is compared.
+    const freeAbove = wTall ? wTall.above - wTall.padTop : null;
+    const freeBelow = wTall ? wTall.below - wTall.padBottom : null;
+    check(
+      `${state.label}: with room to spare it sits in the middle rather than against the top`,
+      wTall && !wTall.overflowing && freeAbove > 8 && Math.abs(freeAbove - freeBelow) <= 2,
+      wTall
+        ? `${freeAbove}px free above, ${freeBelow}px free below (padding ${wTall.padTop}/${wTall.padBottom})`
+        : "not measured",
+    );
+
+    // Shrinking the window rather than inventing twenty recent projects:
+    // what is under test is the content being taller than the box. The
+    // height is worked out from what was just measured, so the box ends up
+    // a little over half the column's height whatever the state holds: one
+    // story on the shelf is short, and a fixed 380px window let it fit.
+    const target =
+      wTall && tall.h
+        ? Math.max(200, tall.h - wTall.boxHeight + Math.round(wTall.colHeight * 0.55))
+        : 380;
+    const short = await resize(1000, 960 - (tall.h - target));
+    if (first) {
+      check(
+        "the window shrank — the precondition for the overflow case",
+        short.h < tall.h - 100,
+        `innerHeight ${short.h}`,
+      );
+    }
+
+    const wShort = await boxes("main", ".scriare-welcome-column");
+    check(
+      `${state.label}: once the content is taller than the window it stops centring`,
+      wShort && wShort.overflowing && wShort.aboveOrigin <= wShort.padTop + 2,
+      wShort
+        ? `overflowing ${wShort.overflowing}, ${wShort.aboveOrigin}px above (padding ${wShort.padTop})`
+        : "not measured",
+    );
+    // THE CHECK THIS SPEC EXISTS FOR — and it is NOT negative-controlled for
+    // the shelf: clipping there needs `justify-center` on the container AND
+    // the auto margin gone, two separate edits, and the harness applies one.
+    // The source guard at the end of this file is the controlled half.
+    check(
+      `${state.label}: the top of it is still reachable, which is what centring would have cost`,
+      wShort && wShort.aboveOrigin >= 0,
+      wShort ? `${wShort.aboveOrigin}px above the scroll origin` : "not measured",
+    );
+    // THE OTHER WAY TO LOSE CONTENT (v0.91.1), and the one the empty Welcome
+    // actually had. With no scroll container, its <main> grew to the height
+    // of what it held and ran off the bottom of the window, so the cards
+    // were cut off with nothing to scroll. Its top was fine, which is why the
+    // check above could not see it. A box that scrolls has to fit in the
+    // window first. Negative-controlled: v0.91.0's markup turns this red.
+    const vh = await page.evaluate(() => window.innerHeight);
+    check(
+      `${state.label}: its scroll box ends inside the window, so whatever is past the edge can be scrolled to`,
+      wShort && wShort.boxBottom <= vh + 1,
+      wShort ? `box ends at ${wShort.boxBottom}px, window is ${vh}px tall` : "not measured",
+    );
+    first = false;
+  }
+
+  // Recent Projects back as it was, on disk and in the store.
+  await api((file) => window.api.recent.remove(file), storyFile);
+  await rm(storyFile, { force: true });
+  await api((l) => window.__scriareProjectStore.setState({ recentProjects: l }), priorList);
 
   // ── 3. Play Mode, short scene and long ───────────────────────────────
   await resize(1280, 960);
@@ -169,11 +281,18 @@ export default async function run({ page, api, check, seedProject, app }) {
     readFile(join(root, "src/renderer/src/components/welcome/WelcomeScreen.tsx"), "utf8"),
   ]);
   const centringWith = (text) => /justify-center|justify-content:\s*center/.test(text);
+  // EVERY <main> in the Welcome, not only the first (v0.91.1). The first is
+  // the shelf, and reading only it is how the empty screen kept
+  // justify-center through two versions under a check that passed. Read up
+  // to the end of the tag, so one <main> is never judged by the next.
+  const welcomeMains = [...welcome.matchAll(/<main\s[^>]*>/g)].map((m) => m[0]);
+  const clipping = welcomeMains.filter(centringWith).length;
   check(
     "neither surface centres with justify-center, which is the version that clips",
-    !centringWith(play.slice(play.indexOf("overflow-y-auto"), play.indexOf("overflow-y-auto") + 400)) &&
-      !centringWith(welcome.slice(welcome.indexOf("<main"), welcome.indexOf("<main") + 400)),
-    "both use auto margins",
+    welcomeMains.length >= 2 &&
+      clipping === 0 &&
+      !centringWith(play.slice(play.indexOf("overflow-y-auto"), play.indexOf("overflow-y-auto") + 400)),
+    `${welcomeMains.length} Welcome <main> tags read, ${clipping} centring with justify-center`,
   );
   check(
     "...and both still carry the auto margin that does the work",
