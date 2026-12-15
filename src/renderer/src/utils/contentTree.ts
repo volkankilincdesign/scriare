@@ -1,4 +1,4 @@
-import type { ContentCategory, ContentNode } from "../types/project";
+import type { ContentCategory, ContentFolder, ContentNode, Scene } from "../types/project";
 
 /** A node's direct children within its category, sorted for display. */
 export function childrenOf(
@@ -96,4 +96,43 @@ export function flattenVisible(
     }
   }
   return result;
+}
+
+/**
+ * Every scene in Content-tree order, with the groups it sits in (E2.1).
+ *
+ * The order the Script export prints and the Engine export writes:
+ * depth first, each level in the order the Content panel shows it. A scene
+ * the tree does not mention comes after the rest, in project order, with
+ * `inTree: false` — printed rather than lost. A scene listed twice is
+ * placed once, at its first place.
+ *
+ * One function for both exports, so "the same order as the script" is a
+ * fact about the code rather than a promise in a comment.
+ */
+export function storyOrder(
+  nodes: ContentNode[],
+  scenes: Scene[],
+): { scene: Scene; folders: ContentFolder[]; inTree: boolean }[] {
+  const sceneById = new Map(scenes.map((s) => [s.id, s]));
+  const placed = new Set<string>();
+  const out: { scene: Scene; folders: ContentFolder[]; inTree: boolean }[] = [];
+
+  (function walk(parentId: string | null, folders: ContentFolder[]): void {
+    for (const node of childrenOf(nodes, "story", parentId)) {
+      if (node.kind === "leaf" && node.refType === "scene") {
+        const scene = sceneById.get(node.id);
+        if (!scene || placed.has(scene.id)) continue;
+        placed.add(scene.id);
+        out.push({ scene, folders, inTree: true });
+      } else if (node.kind === "folder") {
+        walk(node.id, [...folders, node]);
+      }
+    }
+  })(null, []);
+
+  for (const scene of scenes) {
+    if (!placed.has(scene.id)) out.push({ scene, folders: [], inTree: false });
+  }
+  return out;
 }

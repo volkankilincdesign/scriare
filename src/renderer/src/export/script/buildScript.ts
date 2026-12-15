@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 import type { ContentNode, Project, Scene } from "../../types/project";
-import { childrenOf } from "../../utils/contentTree";
+import { childrenOf, storyOrder } from "../../utils/contentTree";
 import { mentionLabel } from "../../types/entities";
 import { isPlayerSpeaker, playerLabel } from "../../types/speaker";
 import { CHOICE_BLOCK_TYPE, CHOICE_OPTION_TYPE } from "../../types/nodeTypes";
@@ -102,46 +102,38 @@ export function buildScript(
   // scene that may come later.
   const ordered: { scene: Scene; chapter: ScriptChapter }[] = [];
   const chapters: ScriptChapter[] = [];
-  const placed = new Set<string>();
 
-  function walk(parentId: string | null, chapter: ScriptChapter): void {
-    for (const node of childrenOf(project.content, "story", parentId)) {
-      if (node.kind === "leaf" && node.refType === "scene") {
-        const scene = sceneById.get(node.id);
-        if (!scene || placed.has(scene.id)) continue;
-        placed.add(scene.id);
-        ordered.push({ scene, chapter });
-      } else if (node.kind === "folder") {
-        // A nested group does not get a page of its own — it is a shelf,
-        // not a chapter. Its scenes belong to the chapter above it, which
-        // is how they read in the Content panel.
-        walk(node.id, chapter);
-      }
-    }
+  // Every top-level group is a chapter, in the order the Content panel
+  // shows them, even an empty one. A nested group does not get a page of
+  // its own — it is a shelf, not a chapter. Its scenes belong to the
+  // chapter above it, which is how they read in the Content panel.
+  const chapterOf = new Map<string, ScriptChapter>();
+  const roots: ContentNode[] = childrenOf(project.content, "story", null);
+  for (const node of roots) {
+    if (node.kind !== "folder") continue;
+    const chapter: ScriptChapter = { id: node.id, name: node.name, scenes: [] };
+    chapters.push(chapter);
+    chapterOf.set(node.id, chapter);
   }
 
-  const roots: ContentNode[] = childrenOf(project.content, "story", null);
+  // The order itself is `storyOrder`'s (since E2.1), shared with the
+  // Engine export so the two can never print scenes in different orders.
   const looseChapter: ScriptChapter = { id: "__loose", name: "", scenes: [] };
-  for (const node of roots) {
-    if (node.kind === "folder") {
-      const chapter: ScriptChapter = { id: node.id, name: node.name, scenes: [] };
-      chapters.push(chapter);
-      walk(node.id, chapter);
-    } else if (node.kind === "leaf" && node.refType === "scene") {
-      const scene = sceneById.get(node.id);
-      if (!scene || placed.has(scene.id)) continue;
-      placed.add(scene.id);
+  let orphanChapter: ScriptChapter | null = null;
+  for (const { scene, folders, inTree } of storyOrder(project.content, project.scenes)) {
+    if (!inTree) {
+      // Anything the tree does not mention. Printed rather than lost.
+      if (!orphanChapter) {
+        orphanChapter = { id: "__orphans", name: "Not in the Content tree", scenes: [] };
+        chapters.push(orphanChapter);
+      }
+      ordered.push({ scene, chapter: orphanChapter });
+    } else if (folders.length === 0) {
       if (!chapters.includes(looseChapter)) chapters.unshift(looseChapter);
       ordered.push({ scene, chapter: looseChapter });
+    } else {
+      ordered.push({ scene, chapter: chapterOf.get(folders[0].id)! });
     }
-  }
-
-  // Anything the tree does not mention. Printed rather than lost.
-  const orphans = project.scenes.filter((s) => !placed.has(s.id));
-  if (orphans.length) {
-    const chapter: ScriptChapter = { id: "__orphans", name: "Not in the Content tree", scenes: [] };
-    chapters.push(chapter);
-    for (const scene of orphans) ordered.push({ scene, chapter });
   }
 
   const numberOf = new Map(ordered.map((entry, i) => [entry.scene.id, i + 1]));

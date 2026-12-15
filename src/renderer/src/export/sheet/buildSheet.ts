@@ -11,6 +11,17 @@ import { CONDITIONAL_BLOCK_TYPE } from "../../utils/choiceBlockEditing";
 import { extractDialogueLines } from "../../utils/dialogueBlocks";
 import { actionPhrase, conditionPhrase } from "../../../../shared/script/model";
 import { TYPE_LETTER, shortHash, slug } from "../../../../shared/sheet/model";
+import { flattenInline } from "../engine/toPlainText";
+import {
+  TEXT_KEYED_TYPES,
+  dialogueKey,
+  optionKey,
+  reasonKey,
+  replyKey,
+  sceneKey,
+  textKey,
+  variableDisplayKeys,
+} from "./sheetKeys";
 import type { SheetDocument, SheetRow, SheetRowType } from "../../../../shared/sheet/model";
 
 /**
@@ -35,28 +46,19 @@ import type { SheetDocument, SheetRow, SheetRowType } from "../../../../shared/s
  * those scenes; the sheet must not quietly contradict it.
  */
 
-/** Flatten inline content, resolving mentions to the entity's CURRENT name. */
-function flatten(
-  node: JSONContent,
-  resolve: (id: string | null, stored: string) => string,
-  mentions: Set<string>,
-): string {
-  if (node.type === "text") return node.text ?? "";
-  if (node.type === "mention") {
-    const name = resolve((node.attrs?.entityId as string) ?? null, (node.attrs?.label as string) ?? "");
-    // Column K exists because this is a one-way door: the name is baked
-    // into the string a translator works on, so renaming the character
-    // later desynchronises exactly these rows. Recording which rows they
-    // are turns invisible damage into one filter.
-    if (name) mentions.add(name);
-    return name;
-  }
-  // Shift+Enter is a node, not a character. A naive flatten joins the
-  // words either side of it into one — "the doorthe hallway" — which is
-  // wrong in the cell and wrong in the CSV.
-  if (node.type === "hardBreak") return "\n";
-  return (node.content ?? []).map((c) => flatten(c, resolve, mentions)).join("");
-}
+/**
+ * Inline content as text, resolving mentions to the entity's CURRENT name.
+ * Lives in export/engine/toPlainText.ts since E2.1, so the Engine export
+ * writes the same string under the same Key by construction.
+ */
+const flatten = flattenInline;
+
+/** How the Where column names each kind of keyed string. */
+const TEXT_PHRASE: Record<string, string> = {
+  paragraph: "paragraph",
+  heading: "heading",
+  codeBlock: "code block",
+};
 
 /** Every scene a choice or a dialogue line can lead to, in document order. */
 function exitsOf(scene: Scene): string[] {
@@ -246,7 +248,7 @@ export function buildSheet(project: Project, options: { language: string }): She
       if (whenUnmet !== "lock" || !reason?.trim()) return;
       reasons += 1;
       push("Reason", {
-        key: `${ownerKey}-why`,
+        key: reasonKey(ownerKey),
         refSuffix: `${ownerRef}w`,
         wherePhrase: `${ownerPhrase}, why it is locked`,
         speaker: "",
@@ -263,7 +265,7 @@ export function buildSheet(project: Project, options: { language: string }): She
       // this column is read — see utils/ids.ts. `normalizeProject` fills
       // the key in on open, so the fallback is only for a project the
       // session built in memory.
-      key: scene.titleKey || `s_${scene.id}`,
+      key: sceneKey(scene),
       refSuffix: TYPE_LETTER.Scene,
       wherePhrase: "scene title",
       speaker: "",
@@ -271,7 +273,10 @@ export function buildSheet(project: Project, options: { language: string }): She
       mentions: new Set(),
     });
 
-    /** One paragraph, optionally carrying a gate from the block above it. */
+    /**
+     * One keyed string — a paragraph, a heading or a code block — carrying
+     * the gate of every Conditional around it.
+     */
     const paragraph = (node: JSONContent, gate: string): void => {
       const mentions = new Set<string>();
       const text = flatten(node, resolve, mentions);
@@ -285,14 +290,49 @@ export function buildSheet(project: Project, options: { language: string }): She
         // A paragraph's lineId is its identity, guaranteed unique across
         // the project since v0.69.0. The fallback exists only for a
         // document mounted mid-edit, where the sweep has not run yet.
-        key: (node.attrs?.lineId as string) || `${scene.id}:t${counters.T}`,
+        key: textKey(node, scene.id, counters.T),
         refSuffix: `${TYPE_LETTER.Text}${counters.T}`,
-        wherePhrase: `paragraph ${counters.T}`,
+        wherePhrase: `${TEXT_PHRASE[node.type ?? "paragraph"] ?? "paragraph"} ${counters.T}`,
         speaker: speakerOf(node.attrs?.speaker),
         text,
         mentions,
         shownWhen: gate,
       });
+    };
+
+    /**
+     * Every keyed string at any depth, in document order (E2.1, W-E1
+     * answer 3).
+     *
+     * Until E2.1 only top-level paragraphs and paragraphs directly inside
+     * a Conditional were rows, so a paragraph in a list, a quote or a
+     * callout — and every heading — reached the reader and never reached
+     * the translator. The walk now goes all the way down.
+     *
+     * The condition lives on the BLOCK. Carried down to every string
+     * inside it, and joined with the gates of any Conditional around it,
+     * because otherwise gated prose arrives in the sheet looking like
+     * ordinary prose with an empty *Shown when* — blank in the one place a
+     * translator most needs the context.
+     *
+     * A Choice or Dialogue block below the top level is not walked: no
+     * runtime makes it interactive, and the Engine export leaves it out
+     * (docs/engine-format.md §4.4). Its rows would be strings no reader
+     * can reach as written.
+     */
+    const walkProse = (node: JSONContent, gate: string): void => {
+      if (node.type === CHOICE_BLOCK_TYPE || node.type === DIALOGUE_BLOCK_TYPE) return;
+      if (node.type && TEXT_KEYED_TYPES.has(node.type)) {
+        paragraph(node, gate);
+        return;
+      }
+      if (node.type === CONDITIONAL_BLOCK_TYPE) {
+        const own = conditionWords(node.attrs?.conditions);
+        const joined = [gate, own].filter(Boolean).join("; ");
+        for (const child of node.content ?? []) walkProse(child, joined);
+        return;
+      }
+      for (const child of node.content ?? []) walkProse(child, gate);
     };
 
     for (const node of scene.content.content ?? []) {
@@ -307,9 +347,9 @@ export function buildSheet(project: Project, options: { language: string }): She
           }
           counters.C += 1;
           choices += 1;
-          const optionKey = (option.attrs?.optionId as string) || `${scene.id}:c${counters.C}`;
+          const ownKey = optionKey(option, scene.id, counters.C);
           push("Choice", {
-            key: optionKey,
+            key: ownKey,
             refSuffix: `${TYPE_LETTER.Choice}${counters.C}`,
             wherePhrase: `choice ${counters.C}`,
             speaker: speakerOf(option.attrs?.speaker),
@@ -319,7 +359,7 @@ export function buildSheet(project: Project, options: { language: string }): She
             changes: actionWords(option.attrs?.actions),
           });
           pushReason(
-            optionKey,
+            ownKey,
             `${TYPE_LETTER.Choice}${counters.C}`,
             `choice ${counters.C}`,
             option.attrs?.whenUnmet as string,
@@ -347,8 +387,9 @@ export function buildSheet(project: Project, options: { language: string }): She
           if (line.node) flatten(line.node, resolve, lineMentions);
 
           dialogue += 1;
+          const lineKey = dialogueKey(line.id, scene.id, index);
           push("Dialogue", {
-            key: line.id,
+            key: lineKey,
             refSuffix: `${TYPE_LETTER.Dialogue}${index}`,
             wherePhrase: `dialogue ${index}`,
             speaker: speakerOf(line.speaker),
@@ -367,7 +408,7 @@ export function buildSheet(project: Project, options: { language: string }): She
           // reply that is not attached to its line is not anything.
           if (line.reply.trim()) replies += 1;
           push("Reply", {
-            key: `${line.id}-r`,
+            key: replyKey(lineKey),
             refSuffix: `${TYPE_LETTER.Reply}${index}r`,
             wherePhrase: `dialogue ${index}, reply`,
             speaker: speakerOf(line.replySpeaker),
@@ -375,24 +416,15 @@ export function buildSheet(project: Project, options: { language: string }): She
             mentions: new Set(),
           });
           pushReason(
-            line.id,
+            lineKey,
             `${TYPE_LETTER.Dialogue}${index}`,
             `dialogue ${index}`,
             line.whenUnmet,
             line.lockReason,
           );
         }
-      } else if (node.type === CONDITIONAL_BLOCK_TYPE) {
-        // The condition lives on the BLOCK. Carried down to every
-        // paragraph inside it, because otherwise gated prose arrives in the
-        // sheet looking like ordinary prose with an empty *Shown when* —
-        // blank in the one place a translator most needs the context.
-        const gate = conditionWords(node.attrs?.conditions);
-        for (const child of node.content ?? []) {
-          if (child.type === "paragraph") paragraph(child, gate);
-        }
-      } else if (node.type === "paragraph") {
-        paragraph(node, "");
+      } else {
+        walkProse(node, "");
       }
     }
   }
@@ -416,13 +448,10 @@ export function buildSheet(project: Project, options: { language: string }): She
    * it IS; for a variable's display name, the words ARE the whole thing.
    * Rename it and you have not moved a string, you have written a new one.
    */
-  const named = project.variables.filter((v) => v.displayName?.trim());
-  named.forEach((variable, index) => {
-    const label = variable.displayName?.trim() || variable.name || "untitled";
+  for (const { variable, label, key, index } of variableDisplayKeys(project.variables, taken)) {
     variableNames += 1;
-    const slugged = `v_${slug(label)}`;
     rows.push({
-      key: taken.has(slugged) ? `${slugged}-${index + 1}` : slugged,
+      key,
       ref: `V${index + 1}`,
       where: `Variables · ${variable.name || "untitled"}`,
       scene: "",
@@ -437,8 +466,7 @@ export function buildSheet(project: Project, options: { language: string }): She
       voFile: "",
       hash: shortHash(label),
     });
-    taken.add(slugged);
-  });
+  }
 
   return {
     title: project.name || "Untitled Story",

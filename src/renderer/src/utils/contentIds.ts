@@ -59,6 +59,12 @@ import {
 /** Which attribute carries the id, per node type. */
 export const ID_ATTRS: Readonly<Record<string, string>> = {
   paragraph: "lineId",
+  // E2.1 (W-E1 answer 3): every string a reader sees has a Key. A heading
+  // and a code block are named from their words, stamped on open and kept
+  // from then on, exactly as a paragraph is — `t_` like a paragraph,
+  // because to a translator they are all Text rows.
+  heading: "lineId",
+  codeBlock: "lineId",
   [DIALOGUE_LINE_TYPE]: "lineId",
   [DIALOGUE_BLOCK_TYPE]: "blockId",
   [CHOICE_OPTION_TYPE]: "optionId",

@@ -28,6 +28,95 @@ const shared = (p) => join(root, "src/shared", p);
 const mainScript = (p) => join(root, "src/main", p);
 
 const CONTROLS = [
+  // ── E2.1 — the Engine export's builder ──────────────────────────────
+  {
+    // (a) The drift the whole engine plan exists to prevent: a Key worked
+    // out locally, one character different from the sheet's. The join is
+    // the only thing that can notice, because each file is fine alone.
+    name: "a reply Key derived locally instead of imported from the sheet",
+    file: src("export/engine/buildEngineStory.ts"),
+    from:
+      "  reasonKey,\n  replyKey,\n  sceneKey,\n  textKey,\n  variableDisplayKeys,\n} from \"../sheet/sheetKeys\";\n",
+    to:
+      "  reasonKey,\n  sceneKey,\n  textKey,\n  variableDisplayKeys,\n} from \"../sheet/sheetKeys\";\n" +
+      "const replyKey = (lineKey: string): string => `${lineKey}_r`;\n",
+    spec: "engine-export",
+    expect: "KEY JOIN — every Key in the purpose-built story's engine file",
+  },
+  {
+    // (b) A clock in the header. Every re-export becomes a diff in the
+    // writer's version control and a re-import in every engine.
+    name: "a timestamp written into the engine file's header",
+    file: src("export/engine/buildEngineStory.ts"),
+    from: '    generator: version ? `Scriare ${version}` : "Scriare",\n',
+    to: '    generator: `${version ? `Scriare ${version}` : "Scriare"} ${Date.now()}`,\n',
+    spec: "engine-export",
+    expect: "BYTE-IDENTICAL",
+  },
+  {
+    // (c) A mention printed as the entity's id. Both exports would agree
+    // with each other (they share the flatten), so the join cannot see it;
+    // the rename check must.
+    name: "a mention emitted as its entity id",
+    file: src("export/engine/toPlainText.ts"),
+    from: "    const name = resolve ? resolve(id, stored) : stored;\n",
+    to: "    const name = id ?? stored;\n",
+    spec: "engine-export",
+    expect: "RENAME REFLECTED",
+  },
+  {
+    // (d) The lock sentence rebuilt by hand instead of by `lockSentence`:
+    // plausible, and it says "Requires resolve" where the page says
+    // "Requires Courage".
+    name: "a lock reason built without lockSentence",
+    file: src("export/engine/buildEngineStory.ts"),
+    from: "    const text = lockSentence(written, list, variables);\n",
+    to:
+      "    const text = written?.trim() || (list?.length ? `Requires ${list.map((c) => variableById.get(c.variableId)?.name ?? \"something\").join(\", and \")}` : \"\");\n",
+    spec: "engine-export",
+    expect: "LOCK REASON — every locked option in the purpose-built story",
+  },
+  {
+    // (e) Marks dropped and not counted: the notice in E2.2 would say
+    // nothing was lost, and Gate F would be decided on a zero.
+    name: "formatting marks dropped without being counted",
+    file: src("export/engine/toPlainText.ts"),
+    from: '        if (COUNTED_MARKS.has(mark.type ?? "")) dropped += 1;\n',
+    to: "        if (false) dropped += 1;\n",
+    spec: "engine-export",
+    expect: "FORMATTING DROPPED equals the hand count",
+  },
+  {
+    // (f) Scenes in id order, which happens to be tree order in any story
+    // whose ids were minted in the order the scenes were made.
+    name: "engine scenes in id order instead of Content-tree order",
+    file: src("export/engine/buildEngineStory.ts"),
+    from: "  const ordered = storyOrder(project.content ?? [], project.scenes ?? []);\n",
+    to:
+      "  const ordered = storyOrder(project.content ?? [], project.scenes ?? []).sort((a, b) => a.scene.id.localeCompare(b.scene.id));\n",
+    spec: "engine-export",
+    expect: "SCENE ORDER — the purpose-built story's scenes",
+  },
+  {
+    // The sheet back to its pre-E2.1 reach: only what sits directly in the
+    // scene or a Conditional. Lists, quotes and callouts go quiet again.
+    name: "the sheet no longer walking into lists, quotes and callouts",
+    file: src("export/sheet/buildSheet.ts"),
+    from: "      for (const child of node.content ?? []) walkProse(child, gate);\n",
+    to: "",
+    spec: "sheet-export",
+    expect: "EVERY STRING A READER SEES IS A ROW",
+  },
+  {
+    // Headings without a Key: stamped on open no more, so an older file's
+    // heading reaches neither the sheet nor the engine file.
+    name: "headings taken out of the Key table",
+    file: src("utils/contentIds.ts"),
+    from: '  heading: "lineId",\n',
+    to: "",
+    spec: "content-ids",
+    expect: "A HEADING IN AN OLDER FILE",
+  },
   // ── v0.91.2 — W-E0: what Volkan's own machine found ─────────────────
   {
     // Electron's list offers a plain "en" beside en-US, so the exact match
@@ -2591,8 +2680,9 @@ const CONTROLS = [
   {
     name: "the paste stripping paragraphs but not the Dialogue's lines",
     file: src("utils/contentIds.ts"),
-    from: '  paragraph: "lineId",\n  [DIALOGUE_LINE_TYPE]: "lineId",',
-    to: '  paragraph: "lineId",',
+    // E2.1: headings and code blocks now sit between the two lines.
+    from: '  codeBlock: "lineId",\n  [DIALOGUE_LINE_TYPE]: "lineId",',
+    to: '  codeBlock: "lineId",',
     spec: "content-ids",
     expect: "PASTING INTO ANOTHER SCENE leaves no id claimed by two scenes",
   },
@@ -2652,14 +2742,16 @@ const CONTROLS = [
   {
     name: "a gate that stops being carried down to the paragraphs it gates",
     file: src("export/sheet/buildSheet.ts"),
-    from: "          if (child.type === \"paragraph\") paragraph(child, gate);",
-    to: "          if (child.type === \"paragraph\") paragraph(child, \"\");",
+    // E2.1: the walk goes all the way down now, and a Conditional joins its
+    // own gate to the ones around it. Dropping its own is the same fault.
+    from: '        const joined = [gate, own].filter(Boolean).join("; ");',
+    to: "        const joined = gate;",
     spec: "sheet-export",
     expect: "GATED PROSE CARRIES ITS CONDITION",
   },
   {
     name: "a soft line break flattened away, joining the words either side of it",
-    file: src("export/sheet/buildSheet.ts"),
+    file: src("export/engine/toPlainText.ts"), // moved there in E2.1, shared with the Engine export
     from: '  if (node.type === "hardBreak") return "\\n";',
     to: '  if (node.type === "hardBreak") return "";',
     spec: "sheet-export",
@@ -2950,9 +3042,9 @@ const CONTROLS = [
   },
   {
     name: "variable names left out of the spreadsheet",
-    file: src("export/sheet/buildSheet.ts"),
-    from: "  const named = project.variables.filter((v) => v.displayName?.trim());",
-    to: "  const named: typeof project.variables = [];",
+    file: src("export/sheet/sheetKeys.ts"), // the rule moved there in E2.1
+    from: "  const named = variables.filter((v) => v.displayName?.trim());",
+    to: "  const named: typeof variables = [];",
     spec: "sheet-export",
     expect: "A VARIABLE'S READER-FACING NAME IS A ROW",
   },
@@ -2962,9 +3054,9 @@ const CONTROLS = [
     // nothing and the suite stayed green. What decides whether an
     // identifier reaches a translator is which variables get a row at all.
     name: "an UNNAMED variable handed to a translator as an identifier",
-    file: src("export/sheet/buildSheet.ts"),
-    from: "  const named = project.variables.filter((v) => v.displayName?.trim());",
-    to: "  const named = project.variables;",
+    file: src("export/sheet/sheetKeys.ts"), // the rule moved there in E2.1
+    from: "  const named = variables.filter((v) => v.displayName?.trim());",
+    to: "  const named = variables;",
     spec: "sheet-export",
     expect: "an UNNAMED variable is not handed to a translator",
   },

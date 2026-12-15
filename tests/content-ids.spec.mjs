@@ -38,6 +38,10 @@ export default async function run({ page, api, check, seedProject }) {
     dialogueBlock: "blockId",
     choiceOption: "optionId",
     choiceBlock: "blockId",
+    // E2.1 (W-E1 answer 3): a heading and a code block are strings a reader
+    // sees, so they carry a Key too.
+    heading: "lineId",
+    codeBlock: "lineId",
   };
 
   /** Every id in the document, in document order, across all five kinds. */
@@ -464,6 +468,72 @@ export default async function run({ page, api, check, seedProject }) {
     "A KEY IS A BIRTHMARK — rewriting the line does not rename it",
     born === "t_dust-on-the-sill" && afterRewrite === born,
     `${born} → ${afterRewrite}`,
+  );
+
+  // ── headings and code blocks have Keys (E2.1) ────────────────────────
+  // Typed in the editor: the live sweep must name them as it names a
+  // paragraph, or a heading written today has no row tomorrow.
+  await setScene(() => {
+    const editor = window.__scriareEditorStore.getState().editor;
+    editor.commands.setContent(
+      {
+        type: "doc",
+        content: [
+          { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "The Long Hall" }] },
+          { type: "codeBlock", content: [{ type: "text", text: "door.open()" }] },
+          { type: "paragraph", content: [{ type: "text", text: "Under the heading." }] },
+        ],
+      },
+      true,
+    );
+  });
+  await wait(800);
+  const headed = await allIds();
+  const headingId = headed.find((r) => r.kind === "heading")?.id;
+  const codeId = headed.find((r) => r.kind === "codeBlock")?.id;
+  check(
+    "A HEADING TYPED IN THE EDITOR gets a Key named from its words, like a paragraph",
+    headingId === "t_the-long-hall",
+    String(headingId),
+  );
+  check(
+    "...and so does a code block, every Key in the scene distinct",
+    typeof codeId === "string" && /^t_/.test(codeId) && report(headed).unique === headed.length,
+    `${codeId}, ${report(headed).unique}/${headed.length} unique`,
+  );
+
+  // Opened from a file written before E2.1: the open-time stamp names it.
+  const opened = await api(() => {
+    const { normalizeProject } = window.__scriareProjectTypes;
+    const project = normalizeProject({
+      name: "Old",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      variables: [],
+      entities: [],
+      favorites: [],
+      startSceneId: "o1",
+      scenes: [
+        {
+          id: "o1",
+          title: "Old Scene",
+          position: { x: 0, y: 0 },
+          frameId: null,
+          order: 0,
+          content: {
+            type: "doc",
+            content: [{ type: "heading", attrs: { level: 1 }, content: [{ type: "text", text: "Before Keys" }] }],
+          },
+        },
+      ],
+      content: [],
+    });
+    return project.scenes[0].content.content[0].attrs?.lineId ?? null;
+  });
+  check(
+    "A HEADING IN AN OLDER FILE is given its Key when the file is opened",
+    opened === "t_before-keys",
+    String(opened),
   );
 
   await seedProject();

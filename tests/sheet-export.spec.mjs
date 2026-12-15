@@ -699,6 +699,80 @@ export default async function run({ page, api, check, seedProject, app }) {
     `entry years: ${stamps.join(", ")}`,
   );
 
+  // ── every keyed string, at any depth (E2.1, W-E1 answer 3) ───────────
+  // Until E2.1 a paragraph in a list, a quote or a callout, and every
+  // heading, reached the reader and never reached the translator. Built
+  // from its own small story so the rows above keep their numbers.
+  const deep = await api(() => {
+    const { normalizeProject } = window.__scriareProjectTypes;
+    const { buildSheet } = window.__scriareSheet;
+    const words = (t) => ({ type: "paragraph", content: [{ type: "text", text: t }] });
+    const when = (id, value) => ({ id, variableId: "v1", comparator: "gte", value });
+    const project = normalizeProject({
+      name: "Deep",
+      createdAt: "2026-12-16T00:00:00.000Z",
+      updatedAt: "2026-12-16T00:00:00.000Z",
+      variables: [{ id: "v1", name: "resolve", type: "number", defaultValue: 0 }],
+      entities: [],
+      choiceStyles: window.__scriareChoiceStyles.normalizeChoiceStyles(undefined),
+      favorites: [],
+      startSceneId: "d1",
+      scenes: [
+        {
+          id: "d1",
+          title: "Deep Scene",
+          position: { x: 0, y: 0 },
+          frameId: null,
+          order: 0,
+          content: {
+            type: "doc",
+            content: [
+              { type: "heading", attrs: { level: 1 }, content: [{ type: "text", text: "A heading" }] },
+              { type: "bulletList", content: [{ type: "listItem", content: [words("In a list")] }] },
+              { type: "blockquote", content: [words("In a quote")] },
+              {
+                type: "callout",
+                content: [
+                  { type: "conditionalBlock", attrs: { conditions: [when("q1", 1)] }, content: [words("Gated in a callout")] },
+                ],
+              },
+              {
+                type: "conditionalBlock",
+                attrs: { conditions: [when("q2", 2)] },
+                content: [
+                  { type: "conditionalBlock", attrs: { conditions: [when("q3", 3)] }, content: [words("Twice gated")] },
+                ],
+              },
+              { type: "codeBlock", content: [{ type: "text", text: "let x = 1" }] },
+            ],
+          },
+        },
+      ],
+      content: [{ id: "d1", kind: "leaf", category: "story", parentId: null, order: 0, refType: "scene" }],
+    });
+    return buildSheet(project, { language: "" })
+      .rows.filter((r) => r.type === "Text")
+      .map((r) => ({ key: r.key, text: r.text, shownWhen: r.shownWhen, where: r.where }));
+  });
+  check(
+    "EVERY STRING A READER SEES IS A ROW — headings, list items, quotes, callouts, code, in document order",
+    deep.map((r) => r.text).join(" | ") ===
+      "A heading | In a list | In a quote | Gated in a callout | Twice gated | let x = 1",
+    deep.map((r) => r.text).join(" | "),
+  );
+  check(
+    "...each with its own named Key, a heading's included",
+    deep.length === 6 && deep.every((r) => /^t_[a-z0-9-]+$/.test(r.key)) && new Set(deep.map((r) => r.key)).size === 6 &&
+      deep[0].key === "t_a-heading",
+    deep.map((r) => r.key).join(", "),
+  );
+  check(
+    "...and a string inside two Conditionals carries BOTH gates in Shown when",
+    /resolve/.test(deep[4]?.shownWhen ?? "") && (deep[4]?.shownWhen ?? "").split("; ").length === 2 &&
+      /resolve/.test(deep[3]?.shownWhen ?? ""),
+    `${deep[3]?.shownWhen} / ${deep[4]?.shownWhen}`,
+  );
+
   // ── the address moves when the story does ────────────────────────────
   // The Ref is an address, not an identity. Changing which scene the reader
   // starts in changes what scene 1 means, and the sheet has to agree.

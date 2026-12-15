@@ -50,7 +50,11 @@ export const LineId = Extension.create({
   addGlobalAttributes() {
     return [
       {
-        types: ["paragraph"],
+        // Headings and code blocks since E2.1: they are strings a reader
+        // sees, so the Spreadsheet and the Engine export both need a Key
+        // for them. The list matches TEXT_KEYED_TYPES in
+        // export/sheet/sheetKeys.ts.
+        types: ["paragraph", "heading", "codeBlock"],
         attributes: {
           lineId: {
             default: null,

@@ -132,7 +132,7 @@ favourites, variable descriptions, the project's `createdAt`/`updatedAt`.
 | `blocksDropped` | integer ≥ 0 | How many blocks had no place in the file at all (§4.4). |
 | `variables` | array of Variable | §3.3, in the project's own order. |
 | `characters` | array of Character | §3.4 **(W-E1)**. |
-| `scenes` | array of Scene, at least one | §3.5, in Content-tree order (the order the Script export prints). |
+| `scenes` | array of Scene, at least one | §3.5, in Content-tree order: depth first, each level as the Content panel shows it, scenes the tree does not mention last. The order the Script export **numbers** its scenes (it prints loose root scenes first, as an unnamed chapter, but numbers them in this order); both exports call one function, `storyOrder`. |
 
 ### 3.3 Variable
 
@@ -216,7 +216,7 @@ Option:
 | `key` | string | The Spreadsheet's Key (`optionId`). |
 | `text` | string | The label, plain. **May be empty**: the writer left it blank. A UI supplies its own word; the exported page prints "Continue". |
 | `speaker` | string \| null | Who says it, when the writer attributed it. Informational: the page does not print it. |
-| `target` | string | The scene it leads to. Always a scene in `scenes`: an option with no destination is not exported (§4.4). |
+| `target` | string | The scene it leads to. Always a scene in `scenes`: an option with no destination, or whose destination scene was deleted, is not exported (§4.4). |
 | `when` | array of Condition | Empty means always available. |
 | `whenUnmet` | `"hide"` \| `"lock"` | What a reader sees while `when` fails. |
 | `lockReason` | LockReason \| null | Present only when `whenUnmet` is `lock` and there is a sentence to show. |
@@ -239,7 +239,7 @@ DialogueLine:
 | `speaker` | string \| null | Who says it, usually `"@player"`. |
 | `reply` | Reply \| null | What comes back. Null when there is no reply **or** when `after` is `leave` (the page never shows a leaving line's reply). |
 | `after` | `"stay"` \| `"end"` \| `"leave"` | §6.4. |
-| `target` | string \| null | Only for `leave`: the scene it goes to, or null when the writer has not linked one yet. Null for `stay` and `end`. |
+| `target` | string \| null | Only for `leave`: the scene it goes to, or null when the writer has not linked one yet (or linked a scene since deleted). Null for `stay` and `end`. |
 | `repeatable` | boolean | Does not become spent when said. |
 | `when` | array of Condition | As an option's. |
 | `whenUnmet` | `"hide"` \| `"lock"` | As an option's. |
@@ -327,7 +327,7 @@ was lost and Gate F can decide whether it mattered.
 `formattingDropped` is the number of these, over every string the file
 carries (lines, option labels, dialogue lines):
 
-- each mark on each text node: `bold`, `italic`, `underline`, `strike`,
+- each mark on each text or mention node: `bold`, `italic`, `underline`, `strike`,
   `code`, `highlight`;
 - each **set** attribute of a `textStyle` mark: `color`, `fontFamily`,
   `fontSize` (a `textStyle` with all three empty counts zero);
@@ -354,8 +354,9 @@ Counted in `blocksDropped`, one per block:
 Not exported and **not** counted, because a reader can never reach them
 either:
 
-- a choice option with no destination (the page skips it as a dead button,
-  and Check Story reports it);
+- a choice option with no destination, or whose destination was deleted
+  (the page skips the first as a dead button, and Check Story reports
+  both);
 - a `choiceBlock` left with no options after that, or a `dialogueBlock`
   with no lines;
 - a Conditional with no content;
@@ -387,15 +388,23 @@ Where each Key comes from:
 | A locked option's own sentence | the owner's Key + `-why` | Reason |
 | Variable display name | `v_` + slug of the name (collisions suffixed) | Variable |
 
-**Known gap, found in E1 and fixed in E2.1 (W-E1).** Today only paragraphs
-carry a `lineId`, and the Spreadsheet export walks only top-level paragraphs
-and paragraphs directly inside a Conditional. So headings and code blocks
-have no Key at all, and paragraphs inside lists, quotes and callouts have a
-Key but **no sheet row**: a translator is never sent them, although every
-reader sees them. E2.1 gives headings and code blocks a Key the same way a
-paragraph gets one (named once from its words, stamped on open, never
-renamed), and widens the sheet to every keyed string, so both exports cover
-every string a reader sees.
+**A gap found in E1, closed in E2.1 (W-E1).** Until E2.1 only paragraphs
+carried a `lineId`, and the Spreadsheet export walked only top-level
+paragraphs and paragraphs directly inside a Conditional. So headings and
+code blocks had no Key at all, and paragraphs inside lists, quotes and
+callouts had a Key but **no sheet row**: a translator was never sent them,
+although every reader saw them. Since E2.1 headings and code blocks get a
+Key the same way a paragraph does (`t_`, named once from their words,
+stamped on open and while typing, never renamed), and the sheet walks every
+keyed string at any depth outside a Choice or Dialogue block, in document
+order, carrying the gates of every Conditional around it. Both exports now
+cover every string a reader sees, and `tests/engine-export.spec.mjs` joins
+them Key by Key on every fixture.
+
+**Where this is built.** `src/renderer/src/export/engine/buildEngineStory.ts`
+(the builder), `toPlainText.ts` beside it (the one flatten both exports
+use, and the formatting count), and `export/sheet/sheetKeys.ts` (the Keys,
+moved out of the sheet builder so both exports import them).
 
 **Save compatibility across story edits is out of scope for 0.1**: Keys
 survive rewording and moving, but a save made against one export and loaded

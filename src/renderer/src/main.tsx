@@ -78,6 +78,10 @@ if (import.meta.env.DEV || import.meta.env.MODE === "test") {
     import("./types/languages"),
     import("./state/tourStore"),
     import("./tour/tourSteps"),
+    import("./export/engine/buildEngineStory"),
+    import("./export/engine/toPlainText"),
+    import("./export/sheet/sheetKeys"),
+    import("./tour/practiceStory"),
   ]).then(
     ([
       projectStore,
@@ -134,6 +138,10 @@ if (import.meta.env.DEV || import.meta.env.MODE === "test") {
       languages,
       tourStore,
       tourSteps,
+      engineBuilder,
+      plainText,
+      sheetKeys,
+      practiceStory,
     ]) => {
       Object.assign(window, {
         __scriareProjectStore: projectStore.useProjectStore,
@@ -170,7 +178,13 @@ if (import.meta.env.DEV || import.meta.env.MODE === "test") {
         __scriareScriptHtml: scriptHtml.buildScriptHtml,
         __scriareDialogue: dialogueBlocks,
         __scriareContentIds: contentIds,
-        __scriareSheet: { ...sheetBuilder, ...sheetModel },
+        __scriareSheet: { ...sheetBuilder, ...sheetModel, ...sheetKeys },
+        // E2.1 — the Engine export's builder, pure like the sheet's, so the
+        // spec builds a story, runs the real exporter and validates what it
+        // wrote. The practice story is here so the tour's own story is one
+        // of the fixtures the engine file is checked against.
+        __scriareEngine: { ...engineBuilder, ...plainText },
+        __scriarePracticeStory: practiceStory,
         __scriareReuse: reuseBySignature,
         __scriareUIStore: uiStore.useUIStore,
         // v0.86.0 — the save-failed question, so a spec can answer it and so

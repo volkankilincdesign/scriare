@@ -298,22 +298,31 @@ function selfTest() {
 
 /* ── command line ────────────────────────────────────────────────────── */
 
-const args = process.argv.slice(2);
-if (args.length === 0) {
-  console.error("usage: node tools/conformance/validate.mjs <file.scriare-engine>... | --self-test");
-  process.exit(2);
-}
-if (args[0] === "--self-test") {
-  process.exit(selfTest() ? 0 : 1);
-}
-let ok = true;
-for (const file of args) {
-  const problems = validate(fs.readFileSync(file, "utf8"));
-  if (problems.length === 0) console.log(`valid    ${file}`);
-  else {
-    ok = false;
-    console.log(`INVALID  ${file}`);
-    for (const p of problems) console.log(`  [${p.code}] ${p.message}`);
+// Only when run as a command. E2.1's spec imports `validate` from this file,
+// and a module that read the importer's argv and called process.exit would
+// end the test run the moment it was imported.
+const invokedDirectly =
+  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const args = invokedDirectly ? process.argv.slice(2) : null;
+if (args !== null) main(args);
+
+function main(args) {
+  if (args.length === 0) {
+    console.error("usage: node tools/conformance/validate.mjs <file.scriare-engine>... | --self-test");
+    process.exit(2);
   }
+  if (args[0] === "--self-test") {
+    process.exit(selfTest() ? 0 : 1);
+  }
+  let ok = true;
+  for (const file of args) {
+    const problems = validate(fs.readFileSync(file, "utf8"));
+    if (problems.length === 0) console.log(`valid    ${file}`);
+    else {
+      ok = false;
+      console.log(`INVALID  ${file}`);
+      for (const p of problems) console.log(`  [${p.code}] ${p.message}`);
+    }
+  }
+  process.exit(ok ? 0 : 1);
 }
-process.exit(ok ? 0 : 1);

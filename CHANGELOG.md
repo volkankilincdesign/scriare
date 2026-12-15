@@ -18,6 +18,120 @@ omitting them.
 
 ---
 
+## Unreleased (E2.1) — The engine file's builder, and every string a reader sees gets a Key
+
+**No version, no release.** Session E2.1 of the engine plan. It adds
+`buildEngineStory`, the pure function that turns a project into a
+`.scriare-engine` file, and closes the gap E1 found in the Spreadsheet
+export. Folded into v0.92.0 "Engine export" with the E1 entry below; the
+Export dialog's Engine tab is E2.2.
+
+### Translators are now sent strings they were never sent before
+
+This is the one change a writer can notice today, and it reaches people
+who are not the writer, so it comes first.
+
+Until now the Spreadsheet export walked top-level paragraphs and
+paragraphs directly inside a Conditional, and nothing else. A paragraph in
+a bulleted or numbered list, in a quote, in a callout or in a Conditional
+inside any of those was shown to every reader and never sent to a
+translator. Headings had no Key at all, so they could not have been sent
+even if the walk had reached them. W-E1 answer 3 asked for both to be
+fixed, and they are:
+
+- **Headings and code blocks carry a Key**, exactly as a paragraph does: a
+  `t_` Key named once from their words, stamped when an older file is
+  opened and while the writer types, and never renamed afterwards. It is
+  the same `lineId` attribute in the same one namespace, so the paste,
+  split and duplicate rules from v0.69.0 cover them with no new code.
+- **The sheet walks every keyed string at any depth**, in document order,
+  outside a Choice or Dialogue block. A string inside two Conditionals
+  carries both gates in *Shown when*, joined with "; ", where it used to
+  carry one or none.
+
+**What a translator will see:** the first export after updating has more
+Text rows than the last one, in the places listed above. Rows that already
+existed keep their Keys and their Refs' meaning, though Text numbers
+inside a scene (`3.T4`) can shift when a heading or list line now counts
+before them, because the Ref is an address and the address of everything
+after a new row moves. Keys never move.
+
+A Choice or Dialogue block below the top level (inside a callout, say)
+still gets no rows. No runtime makes one interactive, the Engine export
+leaves it out and counts it, and a row for a string no reader can reach as
+written would be a translation nobody uses.
+
+### The builder
+
+`src/renderer/src/export/engine/buildEngineStory.ts`, held to
+`docs/engine-format.md` by a new spec. The rule it follows is the plan's:
+**reuse, never re-derive.** Everything the app already decides somewhere is
+asked of the code that decides it:
+
+- **The Keys and the strings are the sheet's, by construction.** The
+  sheet's private `flatten` and its inline Key rules were *moved*, not
+  copied: the flatten to `export/engine/toPlainText.ts`, the Keys to
+  `export/sheet/sheetKeys.ts`, and the sheet imports both back. A copy
+  would have been identical on the day it was made and different the first
+  time somebody fixed one of them, and that is the exact failure the engine
+  plan exists to prevent. A negative control proves it would be caught: a
+  reply Key derived locally with `_r` for `-r` turns the Key join red.
+- **Scene order is shared with the Script export.** Its Content-tree walk
+  became `storyOrder` in `utils/contentTree.ts`, and both exports call it.
+  One thing was found doing it: the Script **prints** loose root scenes
+  first, as an unnamed chapter, but **numbers** every scene in tree order,
+  so a loose scene after a group prints first with a later number. That is
+  how it has always behaved and it is left alone here; the engine file uses
+  the numbering order, and the spec now says so rather than "the order the
+  Script prints".
+- Lock sentences come from `lockSentence`, the function that fills the
+  page's `r`; names from `resolveMentions`; attributions from
+  `speakerName`; choices and lines from `readChoiceBlockOptions` and
+  `extractDialogueLines`; which blocks are runtime blocks from
+  `splitDocumentIntoSegments`.
+
+What it decides for itself is only what the format adds: the plain-text
+`form` of each line, values coerced once at export (a NaN or Infinity,
+which JSON cannot hold, becomes the 0 the app falls back to elsewhere), and
+comparators and operations normalised to what the app's evaluator would do
+with them anyway. No clock and no randomness: exporting an unchanged story
+twice gives the same bytes.
+
+Two small decisions, recorded in the spec: an option (or a leaving line)
+whose destination scene was **deleted** is treated like one with no
+destination, so a runtime never meets a dangling target; and formatting on
+a **mention** counts towards `formattingDropped` like formatting on text,
+because a bold name is emphasis lost all the same.
+
+### How it is held
+
+`tests/engine-export.spec.mjs`, over a purpose-built story, the
+feature-tour fixture and the tour's practice story:
+
+- **schema-valid** through `tools/conformance/validate.mjs`, the validator
+  a runtime author uses (now importable: it only acts as a command when
+  run as one);
+- **the Key join** both ways: every Key in the engine file is a sheet row
+  with the same string, and every sheet row a reader can reach is in the
+  engine file. The rows no reader can reach (an option with nowhere to go,
+  a leaving line's reply) are worked out from the source project, not from
+  either export;
+- **byte-identical** re-export; **rename reflected** (a renamed character
+  is renamed in a paragraph, an option label and a dialogue line, and no
+  entity id is ever printed); **lock reason equals the page's `r`**, both
+  built from one project; **`formattingDropped` equals a hand count** of 8;
+  scene order equals the Script's numbering.
+
+Eight new negative controls, all red: the six the plan names (a local Key,
+a timestamp, a mention as its id, a lock sentence built by hand, marks not
+counted, scenes in id order), the sheet's walk cut back to its old reach,
+and headings taken out of the Key table. Five older controls pointed at
+code that moved (the gate carried down, the soft line break, the two
+variable-name rules, the paste stripping Dialogue lines) and were
+repointed, not weakened.
+
+---
+
 ## Unreleased (E1) — The engine format, written down before anything reads it
 
 **No version, no release.** Session E1 of the engine plan changes no app
