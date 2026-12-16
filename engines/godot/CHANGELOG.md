@@ -6,8 +6,8 @@ app's download link is built on Latest.
 
 ## 0.1.0-dev (unreleased)
 
-Built in the engine sessions G1.1–G2, inside the Scriare repo (app
-v0.92.1–v0.92.5). Nothing is published yet: 0.1.0 ships at G4, with a
+Built in the engine sessions G1.1–G3.1, inside the Scriare repo (app
+v0.92.1–v0.92.6). Nothing is published yet: 0.1.0 ships at G4, with a
 playable web demo and the app's own public release.
 
 **What it does.** Reads a `.scriare-engine` file (format version 1) and
@@ -62,7 +62,7 @@ one (08), and after a conversation closed, just before a choice loops back
 into the same scene (17). Those saves are in the playthroughs every
 runtime is held to, Unity's included, not only in this addon's own tests.
 
-**Proved by breaking it.** Twenty-two sabotages, each applied to the
+**Proved by breaking it.** Twenty-two sabotages (G1.3–G2), each applied to the
 GDScript in turn, every one turning the checks red
 (`node tools/conformance/runtime-controls.mjs --runtime godot`): one per
 rule (said is spent, repeatable lines, the page waits, conversations not
@@ -79,3 +79,38 @@ script and a 5,000-pick random walk. It plays everything twice and fails
 only when the same call is over budget both times, so a pause from the OS
 cannot fail it and a slow call cannot pass it. Loading that 740 KB file
 takes 25–45 ms, once.
+
+**The importer (G3.1).** With the plugin enabled, a `.scriare-engine` file
+in the project is imported as a `ScriareStoryResource`, and imported again
+whenever Scriare exports over it: switch back to the editor and the next
+run plays the new version, with no restart. `ScriareStory.from_resource()`
+makes a story from it (each story with its own copy of the data, since
+Godot shares one loaded resource between everyone who loads it). A story
+from the resource plays exactly as one from the file: the import test plays
+all 24 conformance scripts from imported resources and compares them with
+the goldens byte for byte.
+
+A broken file names itself in the editor's Output as it is imported, with
+its code and the runtime's sentence (*Scriare: res://story.scriare-engine
+will not play. parse_error: The file is not valid JSON: Expected ','
+(line 84).*). It is **still imported**, as a resource that holds the
+problem instead of a story, and that is deliberate. Godot never retries an
+import that failed (its scanner skips a file marked invalid, "to avoid a
+reimport loop", until someone presses Reimport by hand). The first version
+of the importer failed the import, and the headless test showed what that
+costs: a file broken once and then fixed was never imported again, and a
+good file broken by a re-export kept its old resource, so the game would
+have played the previous version of the story without a word. Now the game
+gets the same code and sentence from `validate()` as from the file, and
+the next good export over it imports as usual.
+
+`load_from_file` also learned where an exported game keeps the story. An
+export packs what the importer made, not the file's text, so reading the
+text from `res://` works in the editor and fails in the shipped game. When
+the file cannot be opened but an imported story is there, `load_from_file`
+reads that, so the README's ten lines work in both.
+
+Six more sabotages (twenty-eight in all), each turning the import test red:
+no importer registered, the importer returning OK without saving, a broken
+file imported as a story, a broken file failing its import, two stories
+sharing one resource's data, and `load_from_file` without the fallback.

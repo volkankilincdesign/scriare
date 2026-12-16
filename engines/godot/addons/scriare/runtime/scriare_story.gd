@@ -29,6 +29,10 @@ const READS_FEATURE_LEVEL: int = 1
 
 const KNOWN_KINDS: PackedStringArray = ["line", "conditional", "choice", "dialogue"]
 
+## What the importer makes of a .scriare-engine file (G3.1). Preloaded, not
+## named by class, so this script works before Godot's class cache exists.
+const StoryResource := preload("res://addons/scriare/runtime/scriare_story_resource.gd")
+
 ## Largest whole number a JavaScript number holds exactly (2^53).
 const _SAFE_INTEGER: float = 9007199254740992.0
 
@@ -50,14 +54,46 @@ var _check_message: String = ""
 
 ## Read and parse a file. Always returns a story; call [method validate]
 ## before playing it, which also reports a file that could not be read.
+##
+## In an exported game the .scriare-engine text is not packed, only what
+## the importer made of it (G3.1). So when the file cannot be opened but a
+## resource exists at [param path], the story is read from that resource:
+## the same call works in the editor and in the exported game.
 static func load_from_file(path: String) -> ScriareStory:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
+		var open_error: Error = FileAccess.get_open_error()
+		if ResourceLoader.exists(path):
+			var imported: Resource = ResourceLoader.load(path)
+			if imported != null and imported.get_script() == StoryResource:
+				return from_resource(imported)
 		var missing := ScriareStory.new()
 		missing._load_code = "empty"
-		missing._load_message = "The file \"%s\" could not be opened (%s)." % [path, error_string(FileAccess.get_open_error())]
+		missing._load_message = "The file \"%s\" could not be opened (%s)." % [path, error_string(open_error)]
 		return missing
 	return load_from_text(file.get_as_text())
+
+
+## The story an imported .scriare-engine file holds (a
+## [ScriareStoryResource], from load() or preload()). Always returns a
+## story; call [method validate] as for a file. A file the importer found
+## broken gives the same code and message here that the file itself gives.
+##
+## Each story gets its own copy of the data: Godot shares one loaded
+## resource between everyone who loads it, and a game that changes the
+## dictionaries a story hands out must not change another story's.
+static func from_resource(resource: StoryResource) -> ScriareStory:
+	var story := ScriareStory.new()
+	if resource == null:
+		story._load_code = "empty"
+		story._load_message = "No story resource was given."
+		return story
+	if resource.error_code != "":
+		story._load_code = resource.error_code
+		story._load_message = resource.error_message
+		return story
+	story.data = resource.data.duplicate(true)
+	return story
 
 
 ## Parse engine-file text. Always returns a story; call [method validate].

@@ -1,8 +1,8 @@
 # Scriare for Godot
 
-*Draft, written in G1.3 and finished for the runtime in G2 (error
-messages, broken files, performance). Scriare for Godot 0.1.0-dev. G3.1
-adds the importer; G3.2 the drop-in dialogue box and the sample.*
+*Draft, written in G1.3, finished for the runtime in G2 (error messages,
+broken files, performance) and for the importer in G3.1. Scriare for
+Godot 0.1.0-dev. G3.2 adds the drop-in dialogue box and the sample.*
 
 Plays stories written in [Scriare](https://github.com/volkankilincdesign/scriare)
 inside a Godot game: lines, choices, conditions, effects and
@@ -26,9 +26,10 @@ player may pick, and your game draws it.
 ## Install
 
 1. Copy `addons/scriare/` into your project's `addons/` folder.
-2. Optional for now: **Project ▸ Project Settings ▸ Plugins**, tick
-   *Scriare*. The runtime works without the plugin; the plugin will add
-   the importer (automatic re-import when you re-export from Scriare).
+2. **Project ▸ Project Settings ▸ Plugins**, tick *Scriare*. The plugin
+   adds the importer: every `.scriare-engine` file in the project is
+   imported as a story, and imported again whenever you export over it
+   from Scriare (see *Importing*).
 3. Put your exported `.scriare-engine` file anywhere under `res://`.
 
 ## Ten lines
@@ -45,6 +46,10 @@ while runner.can_continue():
     var line := runner.next()
     print(line.text if line.name == null else "%s: %s" % [line.name, line.text])
 ```
+
+`load_from_file` works in the editor and in an exported game alike: an
+export packs the imported story, not the file's text, and
+`load_from_file` reads the imported story when the text is not there.
 
 Then show `runner.options()` as buttons, and when the player picks one,
 call `runner.choose(option.i)` and read on with `can_continue()` /
@@ -71,6 +76,36 @@ func pick(i: int) -> void:
     show_what_is_next()
 ```
 
+## Importing
+
+With the plugin enabled, Godot imports each `.scriare-engine` file as a
+`ScriareStoryResource`, the way it imports a PNG as a texture. Load it
+like any resource and make a story from it:
+
+```gdscript
+const STORY := preload("res://story.scriare-engine")
+var story := ScriareStory.from_resource(STORY)
+```
+
+- **Export again, play again.** Export from Scriare over the same file
+  and switch back to Godot: the editor notices the file changed and
+  imports it again, so the next run plays the new version. No restart.
+  (Scriare writes the export to a hidden temporary file and renames it,
+  so Godot never sees a half-written file.)
+- **A broken file says so at once.** If a file cannot be played, the
+  editor's **Output** shows its error code and a sentence naming the
+  problem when it is imported, for example *Scriare:
+  res://story.scriare-engine will not play. parse_error: The file is not
+  valid JSON: Expected ',' (line 84).* The game gets the same code and
+  sentence from `validate()`; it never plays the old version instead.
+- **Fixing it is enough.** Godot does not retry an import that failed, so
+  the importer never fails one: a broken file is imported as a resource
+  holding its problem. Fix the file, or export it again, and it is
+  imported again on its own, with no manual *Reimport*.
+- **Same story either way.** A story from an imported resource plays
+  exactly as one read from the file: the tests play every conformance
+  script both ways and compare them byte for byte.
+
 ## API
 
 ### `ScriareStory` (RefCounted)
@@ -79,11 +114,24 @@ func pick(i: int) -> void:
 |---|---|
 | `ScriareStory.load_from_file(path)` | Reads and parses a file. Always returns a story; check it with `validate()`. |
 | `ScriareStory.load_from_text(text)` | The same, from a String. A leading byte-order mark is ignored. |
+| `ScriareStory.from_resource(resource)` | The story an imported file holds (a `ScriareStoryResource` from `load()` or `preload()`), with its own copy of the data. Check it with `validate()`; a file the importer found broken gives its code and message here. |
 | `validate() -> Dictionary` | `{code, message}`; `code` is `""` when the story can be played. See *Error codes*. |
 | `is_valid() -> bool` | `validate().code == ""`. |
 | `get_title() -> String` | The story's title. |
 | `speaker_name(speaker) -> Variant` | The name to show for a speaker id: a character's, the player's name for `"@player"`, or `null` for narration. |
 | `data` | The parsed file, for anything the API does not cover. Treat it as read only. |
+
+### `ScriareStoryResource` (Resource)
+
+What the importer makes of a `.scriare-engine` file. You rarely touch its
+fields: pass it to `ScriareStory.from_resource`.
+
+| Member | What it holds |
+|---|---|
+| `title` | The story's title. |
+| `format_version` | The file's `formatVersion` (`0` for a broken file). |
+| `error_code`, `error_message` | Empty for a playable story; otherwise the code and sentence `validate()` gives. |
+| `data` | The parsed file (stored, not shown in the inspector). |
 
 ### `ScriareRunner` (RefCounted)
 
@@ -213,8 +261,9 @@ Each call is meant to fit in a frame. On the 300-scene stress story (a
   play that story through its test script and a 5,000-pick random walk,
   twice, and fail if any one call takes 16 ms or more both times.
 - **Loading is not per frame**: reading and checking that file takes
-  about 25–45 ms. Load a story once, at a loading screen or when the
-  scene opens, not inside `_process`.
+  about 25–45 ms, or about 75 ms from the imported resource (loading it
+  and copying its data). Load a story once, at a loading screen or when
+  the scene opens, not inside `_process`.
 
 ## Versions
 

@@ -40,6 +40,12 @@
  * for save and load, which the goldens see since G2 put saves into scripts
  * 08, 09 and 17; and one to Godot for the 16 ms budget (unit tests).
  *
+ * G3.1 adds six Godot rows for the importer (NAME=g3.1 runs them), marked
+ * `check: "import"`: the goldens and unit tests never load the importer,
+ * so for these rows "the check" is engines/godot/tests/import/test_import.mjs
+ * alone (a scratch project imported headless by Godot's own importer). The
+ * baseline and the final check run all three parts.
+ *
  * Every `from` must occur EXACTLY ONCE in its file (G1.2's rule): a
  * pattern that matches twice would break the wrong place, or two places,
  * and still look like a control. Such a row is reported and not run.
@@ -52,6 +58,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const engine = (p) => join(root, "src/shared/engine", p);
 const godot = (p) => join(root, "engines/godot/addons/scriare/runtime", p);
+const addon = (p) => join(root, "engines/godot/addons/scriare", p);
 const godotBinary = process.env.GODOT ?? "godot";
 
 const TABLES = {
@@ -327,6 +334,49 @@ const TABLES = {
       from: "func next() -> Dictionary:\n\tif _pending.is_empty():\n",
       to: "func next() -> Dictionary:\n\tOS.delay_usec(17_000)\n\tif _pending.is_empty():\n",
     },
+    // G3.1: the importer. Judged by the import test alone (see the header).
+    {
+      name: "G3.1 import: the plugin registers no importer",
+      check: "import",
+      file: addon("plugin.gd"),
+      from: "\tadd_import_plugin(_importer)\n",
+      to: "\tpass # (control: no importer registered)\n",
+    },
+    {
+      name: "G3.1 import: the importer returns OK without saving",
+      check: "import",
+      file: addon("import/scriare_import_plugin.gd"),
+      from: "\treturn ResourceSaver.save(resource, \"%s.%s\" % [save_path, _get_save_extension()])\n",
+      to: "\treturn OK\n",
+    },
+    {
+      name: "G3.1 import: a broken file imported as a story, its problem dropped",
+      check: "import",
+      file: addon("import/scriare_import_plugin.gd"),
+      from: "\tif problem.code == \"\":\n",
+      to: "\tif true:\n",
+    },
+    {
+      name: "G3.1 import: a broken file's import fails (stuck until a manual Reimport)",
+      check: "import",
+      file: addon("import/scriare_import_plugin.gd"),
+      from: "\t\tresource.error_code = problem.code\n",
+      to: "\t\tpush_error(\"Scriare: %s will not play. %s: %s\" % [source_file, problem.code, problem.message])\n\t\treturn ERR_PARSE_ERROR\n",
+    },
+    {
+      name: "G3.1 import: from_resource shares the resource's data",
+      check: "import",
+      file: godot("scriare_story.gd"),
+      from: "\tstory.data = resource.data.duplicate(true)\n",
+      to: "\tstory.data = resource.data\n",
+    },
+    {
+      name: "G3.1 import: load_from_file without the imported-resource fallback",
+      check: "import",
+      file: godot("scriare_story.gd"),
+      from: "\t\tif ResourceLoader.exists(path):\n",
+      to: "\t\tif false:\n",
+    },
   ],
 };
 
@@ -358,8 +408,14 @@ function run(command, args) {
   });
 }
 
-/** The conformance check against the goldens; for Godot, its unit tests too. Red when any part is. */
-async function check() {
+/**
+ * The conformance check against the goldens; for Godot, its unit tests too,
+ * and the import test (G3.1). Red when any part is. `kind` "import" runs
+ * the import test alone (rows marked `check: "import"`); "all" runs every
+ * part (the baseline and the final check).
+ */
+async function check(kind = "conformance") {
+  if (kind === "import") return importTest();
   const golden = await run(process.execPath, [join(root, "conformance/check.mjs"), "--runtime", runtime, "--quiet"]);
   // The errors pass (G2) prints its own summary before the goldens'.
   const lines = golden.stdout.trim().split("\n");
@@ -376,7 +432,17 @@ async function check() {
     const failing = unit.stdout.split("\n").filter((l) => l.startsWith("✗")).map((l) => l.replace(/^✗ /, ""));
     parts.push({ red: !passed, out: passed ? "unit tests green" : `unit tests RED${failing.length ? `: ${failing.join("; ")}` : ""}` });
   }
+  if (kind === "all" && CONTROLS.some((c) => c.check === "import")) parts.push(await importTest());
   return { red: parts.some((p) => p.red), out: parts.map((p) => p.out).join(" | ") };
+}
+
+/** engines/godot/tests/import/test_import.mjs: green only on its own "N/N" with N = N. */
+async function importTest() {
+  const r = await run(process.execPath, [join(root, "engines/godot/tests/import/test_import.mjs")]);
+  const summary = r.stdout.match(/^(\d+)\/(\d+) import checks passed$/m);
+  const green = !r.error && summary !== null && summary[1] === summary[2];
+  const failing = r.stdout.split("\n").filter((l) => l.startsWith("✗")).map((l) => l.replace(/^✗ /, "").replace(/ — .*/, ""));
+  return { red: !green, out: green ? `import ${summary[0].split(" ")[0]}` : `import RED${failing.length ? `: ${failing.join("; ")}` : ""}` };
 }
 
 const occurrences = (text, from) => (from === "" ? 0 : text.split(from).length - 1);
@@ -406,7 +472,7 @@ const occurrences = (text, from) => (from === "" ? 0 : text.split(from).length -
   }
 }
 
-const baseline = await check();
+const baseline = await check("all");
 if (baseline.red) {
   console.log(`The check is red before any sabotage (${baseline.out}); fix that first.`);
   process.exit(2);
@@ -424,7 +490,7 @@ for (const c of selected) {
   try {
     await writeFile(c.file, original.replace(c.from, c.to), "utf8");
     await rebuild();
-    result = await check();
+    result = await check(c.check);
   } finally {
     await writeFile(c.file, original, "utf8");
   }
@@ -433,6 +499,6 @@ for (const c of selected) {
 }
 await rebuild();
 
-const after = await check();
+const after = await check("all");
 console.log(`\n${caught}/${selected.length} controls went red; restored, the check is ${after.red ? "RED (!)" : "green again"}.`);
 process.exit(caught === selected.length && !after.red ? 0 : 1);

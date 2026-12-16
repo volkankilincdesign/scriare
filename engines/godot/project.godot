@@ -14,6 +14,9 @@
 ; without it the rule above would check only the tests (found in G1.1). A
 ; game that copies addons/scriare/ keeps its own settings, so this
 ; strictness never reaches anyone else's project.
+;
+; The Scriare plugin is enabled here (G3.1), so the editor imports
+; .scriare-engine files in this project (the sample's story, from G3.2).
 
 config_version=5
 
@@ -28,3 +31,6 @@ config/features=PackedStringArray("4.8")
 gdscript/warnings/untyped_declaration=2
 gdscript/warnings/exclude_addons=false
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/scriare/plugin.cfg")

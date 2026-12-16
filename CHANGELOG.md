@@ -18,6 +18,112 @@ omitting them.
 
 ---
 
+## v0.92.6 — Godot imports the story, and keeps up when it changes (G3.1)
+
+**Nothing in the app changed.** Pushed, not released: the Engine export's
+public release waits for Scriare for Godot 0.1.0 (G4). Everything here is
+in `engines/godot/` and its tests.
+
+### Drop the file in, export over it, play again
+
+The Godot addon now has an importer. With the plugin enabled, a
+`.scriare-engine` file anywhere in a Godot project is imported as a
+`ScriareStoryResource`, the way Godot imports a PNG as a texture, and
+imported again whenever the file changes on disk. For a writer that means
+the loop the plan asked for: export from Scriare over the file, switch to
+the Godot editor, press Play, and the new version plays, with no restart.
+Scriare already writes the export to a hidden temporary file and renames it
+into place (E2.2), so the editor never catches a half-written file.
+
+A game makes a story from the resource with `ScriareStory.from_resource()`.
+Each story gets its own copy of the data, because Godot hands every
+`load()` of a path the same resource object, and one story changing what
+it was given must not change another. A story from the resource plays
+exactly as one read from the file: the new import test plays all 24
+conformance scripts from imported resources and compares them with the
+goldens byte for byte.
+
+The plugin is enabled in the repo's own Godot project, so W-G3's "tick
+Enabled" step will find it ticked already.
+
+### The importer's first version failed broken files, and that was wrong
+
+The plan said: validate on import, surface the error codes. The obvious
+way is to fail the import, and the first version did. The headless test
+then showed what that costs, and Godot's source confirmed it: **Godot
+never retries an import that failed.** Its scanner skips a file marked
+invalid "and lets the user attempt a manual reimport, to avoid a reimport
+loop". So a file broken once (an export cut short, a hand edit) and then
+fixed stays broken in the editor until someone finds the Reimport button.
+Worse, when a good file is broken by a later save, Godot keeps the old
+imported resource: the game would play the previous version of the story,
+and nothing would say so.
+
+So a broken file is now imported too, as a resource that holds its problem
+(`error_code`, `error_message`) instead of a story. The editor's Output
+still names it the moment it is imported, with the code and the runtime's
+own sentence: *Scriare: res://story.scriare-engine will not play.
+parse_error: The file is not valid JSON: Expected ',' (line 84).* The game
+gets the same code and sentence from `validate()`, exactly as from the
+file. And because the import succeeded, the next good export over it
+imports as usual. W-G3 step 6 (break a copy by hand in Notepad and look at
+the Output) would have hit this exact trap.
+
+### Where an exported game keeps the story
+
+Found while writing the README: a Godot export packs what the importer
+made, not the file's text. So the README's own ten-line example,
+`ScriareStory.load_from_file("res://story.scriare-engine")`, worked in the
+editor and would have failed in every shipped game, the web demo G4 builds
+included. `load_from_file` now falls back to the imported story when the
+file's text is not there. The test removes the raw file the way an export
+leaves it out and checks the story still loads.
+
+### How it is tested
+
+`engines/godot/tests/import/test_import.mjs` builds a scratch Godot
+project the way a game would hold the addon (`addons/scriare/` copied in,
+plugin enabled, as strict about typing as the repo's own project), adds
+all 18 conformance stories and all 11 broken-file fixtures, and runs
+Godot's own `--import`. Then `probe.gd`, run inside that project, loads the
+results as a game would. Thirteen checks: everything imports through
+Scriare's importer and is saved; the Output names each of the 10 broken
+files with its code and the words `expected.json` lists, and nothing else;
+each import loads as a `ScriareStoryResource`; the 24 scripts played from
+resources equal the goldens; a broken file's resource refuses with the
+file's code and sentence (the byte-order-mark file plays); two stories
+from one resource share nothing; a second `--import` after changing three
+files re-imports exactly those three, the re-exported story plays its new
+version, the fixed file plays, and the newly broken one refuses; with the
+raw file gone, `load_from_file` still reads the story; and the repo
+project has the plugin enabled. About 12 seconds.
+
+A scratch project, not `engines/godot/tests/import_fixture/` as the session
+plan said: a broken fixture kept in the repo's own project would print a
+red error every time anyone opened it (W-G3 included), and a scratch
+project is closer to what a game that copies the addon actually does.
+
+Two of the six new controls first went red the slow way: the probe hit a
+script error in `_init`, never reached `quit()`, and headless Godot sat
+there until the test's 240-second timeout killed it. Red, but a test that
+hangs for four minutes when something breaks is a bad test. The probe now
+guards every job, each Godot run is stopped after 90 seconds with a line
+saying so, and a missing resource is reported as a failed check instead of
+a crash. All six now go red in about 12 seconds.
+
+### Checks
+
+Godot: 11/11 error fixtures, 24/24 goldens, unit tests green (evaluator
+1,059 cases, save/load 975 round trips, 11 fixtures through
+`load_from_text`, the frame budget), import test 13/13. Reference: 24/24.
+Controls `--runtime godot` 28/28 red (`NAME=g3.1` runs the six new ones,
+judged by the import test alone, since the goldens never load the
+importer), restored and green after. Story 14 loads from its imported
+resource in about 75 ms (load, copy, validate), against 25–45 ms from the
+text. The app suite was not run: no app file changed.
+
+---
+
 ## v0.92.5 — Broken files are refused in a sentence, and Godot keeps to a frame (G2)
 
 **Nothing in the app the writer sees changed.** Pushed, not released: the
