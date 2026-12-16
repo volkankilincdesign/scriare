@@ -1,0 +1,382 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "06 Conditional Text, Nested",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "You",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [
+    {
+      "id": "v-nerve",
+      "name": "nerve",
+      "displayName": "Nerve",
+      "displayKey": "v_nerve",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "id": "v-flag",
+      "name": "flag",
+      "displayName": "Flag",
+      "displayKey": "v_flag",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "characters": [],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_the-hall",
+      "title": "The Hall",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "HALL-OPENS"
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-nerve",
+              "compare": "gte",
+              "value": 1,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k2",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "ABOVE-LATE"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-nerve",
+              "compare": "lt",
+              "value": 1,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k3",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "ABOVE-EARLY"
+            }
+          ]
+        },
+        {
+          "kind": "line",
+          "key": "t_k4",
+          "form": "callout",
+          "speaker": null,
+          "text": "CALLOUT-PLAIN"
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-flag",
+              "compare": "eq",
+              "value": true,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k5",
+              "form": "callout",
+              "speaker": null,
+              "text": "CALLOUT-GATED-SHUT"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-nerve",
+              "compare": "eq",
+              "value": 0,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k6",
+              "form": "callout",
+              "speaker": null,
+              "text": "CALLOUT-GATED-OPEN"
+            }
+          ]
+        },
+        {
+          "kind": "line",
+          "key": "t_k7",
+          "form": "quote",
+          "speaker": null,
+          "text": "QUOTE-PLAIN"
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-flag",
+              "compare": "eq",
+              "value": true,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k8",
+              "form": "quote",
+              "speaker": null,
+              "text": "QUOTE-SHUT"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-nerve",
+              "compare": "lt",
+              "value": 1,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k9",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "OUTER-OPEN"
+            },
+            {
+              "kind": "conditional",
+              "when": [
+                {
+                  "variable": "v-flag",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "steps": [
+                {
+                  "kind": "line",
+                  "key": "t_k10",
+                  "form": "paragraph",
+                  "speaker": null,
+                  "text": "INNER-SHUT"
+                }
+              ]
+            },
+            {
+              "kind": "conditional",
+              "when": [
+                {
+                  "variable": "v-nerve",
+                  "compare": "eq",
+                  "value": 0,
+                  "not": false
+                }
+              ],
+              "steps": [
+                {
+                  "kind": "line",
+                  "key": "t_k11",
+                  "form": "paragraph",
+                  "speaker": null,
+                  "text": "INNER-OPEN"
+                },
+                {
+                  "kind": "conditional",
+                  "when": [
+                    {
+                      "variable": "v-flag",
+                      "compare": "eq",
+                      "value": true,
+                      "not": false
+                    }
+                  ],
+                  "steps": [
+                    {
+                      "kind": "line",
+                      "key": "t_k12",
+                      "form": "paragraph",
+                      "speaker": null,
+                      "text": "INNERMOST-SHUT"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "line",
+          "key": "t_k13",
+          "form": "bullet",
+          "speaker": null,
+          "text": "LIST-PLAIN"
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-flag",
+              "compare": "eq",
+              "value": true,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k14",
+              "form": "bullet",
+              "speaker": null,
+              "text": "LIST-SHUT"
+            }
+          ]
+        },
+        {
+          "kind": "dialogue",
+          "id": "b_k11",
+          "lines": [
+            {
+              "key": "d_k1",
+              "text": "Be brave.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k1-r",
+                "speaker": null,
+                "text": "BRAVE-REPLY"
+              },
+              "after": "stay",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-nerve",
+                  "op": "set",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "key": "d_k2",
+              "text": "That is all.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k2-r",
+                "speaker": null,
+                "text": "DONE-REPLY"
+              },
+              "after": "end",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-nerve",
+              "compare": "gte",
+              "value": 1,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k15",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "BELOW-BRAVE"
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "Look again.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-flag",
+                  "op": "set",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "key": "c_k2",
+              "text": "Go out.",
+              "speaker": null,
+              "target": "s2",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "key": "s_the-street",
+      "title": "The Street",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k16",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Out in the street."
+        }
+      ]
+    }
+  ]
+}

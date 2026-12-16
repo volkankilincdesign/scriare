@@ -3,6 +3,7 @@ import type { JSONContent } from "@tiptap/react";
 import type { Variable, VariableAction, VariableValue } from "../types/variables";
 import type { ChoiceStyle } from "../types/choiceStyles";
 import type { Entity } from "../types/entities";
+import type { GateDecider } from "./gates";
 
 /**
  * The minimal set of capabilities a runtime block's render function can call
@@ -61,6 +62,13 @@ export interface RuntimeContext {
   closedDialogues?: Record<string, boolean>;
   sayLine?: (lineId: string) => void;
   closeDialogue?: (blockId: string) => void;
+  /**
+   * v0.92.0 — "shown is shown": asks a gate once per walk and keeps the
+   * answer (see runtime/gates.ts). Optional: a context without it evaluates
+   * every gate live, which is what a narrower caller (a test, a preview)
+   * wants anyway.
+   */
+  decideGate?: GateDecider;
 }
 
 /**

@@ -1,0 +1,138 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "13 Unicode",
+  "author": "Scriare conformance kit",
+  "language": "tr",
+  "playerName": "You",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [
+    {
+      "id": "v-city",
+      "name": "city",
+      "displayName": "Şehir",
+      "displayKey": "v_sehir",
+      "type": "string",
+      "default": "İzmir"
+    }
+  ],
+  "characters": [],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_turkce-sahne",
+      "title": "Türkçe Sahne",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "İstanbul'da ılık bir sabah: şeker, dağ, üzüm, göl, çay."
+        },
+        {
+          "kind": "line",
+          "key": "t_k2",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Ay ışığı 🌙 ve yıldızlar ✨🙂"
+        },
+        {
+          "kind": "line",
+          "key": "t_k3",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Birinci satır\nİkinci satır"
+        },
+        {
+          "kind": "line",
+          "key": "t_k4",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Uzun bir cümle, numara 1, kıyıdan kıyıya giden. Uzun bir cümle, numara 2, kıyıdan kıyıya giden. Uzun bir cümle, numara 3, kıyıdan kıyıya giden. Uzun bir cümle, numara 4, kıyıdan kıyıya giden. Uzun bir cümle, numara 5, kıyıdan kıyıya giden. Uzun bir cümle, numara 6, kıyıdan kıyıya giden. Uzun bir cümle, numara 7, kıyıdan kıyıya giden. Uzun bir cümle, numara 8, kıyıdan kıyıya giden. Uzun bir cümle, numara 9, kıyıdan kıyıya giden. Uzun bir cümle, numara 10, kıyıdan kıyıya giden. Uzun bir cümle, numara 11, kıyıdan kıyıya giden. Uzun bir cümle, numara 12, kıyıdan kıyıya giden. Uzun bir cümle, numara 13, kıyıdan kıyıya giden. Uzun bir cümle, numara 14, kıyıdan kıyıya giden. Uzun bir cümle, numara 15, kıyıdan kıyıya giden. Uzun bir cümle, numara 16, kıyıdan kıyıya giden. Uzun bir cümle, numara 17, kıyıdan kıyıya giden. Uzun bir cümle, numara 18, kıyıdan kıyıya giden. Uzun bir cümle, numara 19, kıyıdan kıyıya giden. Uzun bir cümle, numara 20, kıyıdan kıyıya giden. Uzun bir cümle, numara 21, kıyıdan kıyıya giden. Uzun bir cümle, numara 22, kıyıdan kıyıya giden. Uzun bir cümle, numara 23, kıyıdan kıyıya giden. Uzun bir cümle, numara 24, kıyıdan kıyıya giden."
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-city",
+              "compare": "eq",
+              "value": "İzmir",
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k5",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "EŞİT: İzmir"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-city",
+              "compare": "eq",
+              "value": "izmir",
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k6",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "ASLA: izmir"
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "Devam et — ğüşıöç İ",
+              "speaker": null,
+              "target": "s2",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-city",
+                  "op": "set",
+                  "value": "Çeşme"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "key": "s_son",
+      "title": "Son 🌙",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k7",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Çeşme'de akşam."
+        }
+      ]
+    }
+  ]
+}

@@ -28,6 +28,82 @@ const shared = (p) => join(root, "src/shared", p);
 const mainScript = (p) => join(root, "src/main", p);
 
 const CONTROLS = [
+  // ── E3.1 step 0 — the app's two runtimes brought to the spec ─────────
+  {
+    // Shown is shown, the page: every render asks every gate again, which
+    // is what the page did before v0.92.0.
+    name: "the page re-asking a gate on every render instead of once per walk",
+    file: src("export/pageRuntime.ts"),
+    from: "    if (Object.prototype.hasOwnProperty.call(gates, path)) return gates[path];\n",
+    to: "    if (false) return gates[path];\n",
+    spec: "runtime-gates",
+    expect: "the page: SHOWN IS SHOWN — text already read is not taken back",
+  },
+  {
+    // Every gate counts, the page: nested Conditionals drawn as the static
+    // HTML has them, conditions unread.
+    name: "the page leaving nested Conditionals in the prose unasked",
+    file: src("export/pageRuntime.ts"),
+    from: "      if (!gate(path + \"/\" + n, conditions)) box.parentNode.removeChild(box);\n",
+    to: "      if (false) box.parentNode.removeChild(box);\n",
+    spec: "runtime-gates",
+    expect: "the page: EVERY GATE COUNTS — a shut Conditional inside a callout",
+  },
+  {
+    // A choice back into the same scene not starting a new walk: the hub
+    // scene would keep the answers of the walk before.
+    name: "the page not starting a new walk on a choice",
+    file: src("export/pageRuntime.ts"),
+    from: "    state.scene = choice.t;\n    newWalk();\n",
+    to: "    state.scene = choice.t;\n",
+    spec: "runtime-gates",
+    expect: "the page: SELF-LOOP is a new walk",
+  },
+  {
+    // Restart onto the scene the reader is in, keeping its conversation.
+    name: "the page's restart keeping the visit when it lands on the same scene",
+    file: src("export/pageRuntime.ts"),
+    from: "    talkScene = null;\n    state.scene = STORY.start;\n",
+    to: "    state.scene = STORY.start;\n",
+    spec: "runtime-gates",
+    expect: "the page: RESTART on the same scene is a new visit",
+  },
+  {
+    // Shown is shown, Play Mode.
+    name: "Play Mode re-asking a gate on every render",
+    file: src("runtime/PlayRuntime.tsx"),
+    from: "      if (known !== undefined) return known;\n",
+    to: "      if (false) return known;\n",
+    spec: "runtime-gates",
+    expect: "Play Mode: SHOWN IS SHOWN — text already read is not taken back",
+  },
+  {
+    // Every gate counts, Play Mode, inside a top-level Conditional.
+    name: "Play Mode drawing a Conditional's nested gates without asking them",
+    file: src("runtime/blocks/conditionalRuntimeBlock.tsx"),
+    from: "  const html = generateHTML(pruneGates({ type: \"doc\", content }, path, decide), RUNTIME_EXTENSIONS);\n",
+    to: "  const html = generateHTML({ type: \"doc\", content }, RUNTIME_EXTENSIONS);\n",
+    spec: "runtime-gates",
+    expect: "Play Mode: EVERY GATE COUNTS — a shut Conditional inside an open one",
+  },
+  {
+    // Every gate counts, Play Mode, in ordinary prose (callouts, lists).
+    name: "Play Mode drawing prose without asking the gates nested in it",
+    file: src("runtime/PlayRuntime.tsx"),
+    from: "      return generateHTML(pruneGates(content, `p${index}`, decideGate), RUNTIME_EXTENSIONS);\n",
+    to: "      return generateHTML(content, RUNTIME_EXTENSIONS);\n",
+    spec: "runtime-gates",
+    expect: "Play Mode: EVERY GATE COUNTS — a shut Conditional inside a callout",
+  },
+  {
+    // A self-loop in Play Mode not starting a new walk.
+    name: "Play Mode not starting a new walk on navigation",
+    file: src("runtime/PlayRuntime.tsx"),
+    from: "      setWalk((w) => w + 1);\n",
+    to: "      /* walk not advanced */\n",
+    spec: "runtime-gates",
+    expect: "Play Mode: SELF-LOOP is a new walk",
+  },
   // ── E2.2 — the Engine tab ────────────────────────────────────────────
   {
     // (a) The notice drawn whatever the count. "0 pieces of formatting are

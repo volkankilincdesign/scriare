@@ -1,0 +1,439 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "03 Conditions and Comparators",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "You",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [
+    {
+      "id": "v-n",
+      "name": "count",
+      "displayName": "Count",
+      "displayKey": "v_count",
+      "type": "number",
+      "default": 5
+    },
+    {
+      "id": "v-b",
+      "name": "lamp",
+      "displayName": "Lamp lit",
+      "displayKey": "v_lamp_lit",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "id": "v-s",
+      "name": "colour",
+      "displayName": "Colour",
+      "displayKey": "v_colour",
+      "type": "string",
+      "default": "red"
+    }
+  ],
+  "characters": [],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_the-gates",
+      "title": "The Gates",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Every option here is a gate."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "count eq 5",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-n",
+                  "compare": "eq",
+                  "value": 5,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Count"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k2",
+              "text": "count neq 5",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-n",
+                  "compare": "neq",
+                  "value": 5,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires not Count"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k3",
+              "text": "count gt 4",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-n",
+                  "compare": "gt",
+                  "value": 4,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Count"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k4",
+              "text": "count gte 6",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-n",
+                  "compare": "gte",
+                  "value": 6,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Count"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k5",
+              "text": "count lt 6",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-n",
+                  "compare": "lt",
+                  "value": 6,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Count"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k6",
+              "text": "count lte 4",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-n",
+                  "compare": "lte",
+                  "value": 4,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Count"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k7",
+              "text": "not count eq 5",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-n",
+                  "compare": "eq",
+                  "value": 5,
+                  "not": true
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires not Count"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k8",
+              "text": "lamp eq true",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-b",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Lamp lit"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k9",
+              "text": "lamp neq true",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-b",
+                  "compare": "neq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires not Lamp lit"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k10",
+              "text": "not lamp eq false",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-b",
+                  "compare": "eq",
+                  "value": false,
+                  "not": true
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Lamp lit"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k11",
+              "text": "colour eq red",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-s",
+                  "compare": "eq",
+                  "value": "red",
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Colour"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k12",
+              "text": "colour neq red",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-s",
+                  "compare": "neq",
+                  "value": "red",
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires not Colour"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k13",
+              "text": "colour eq Red",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-s",
+                  "compare": "eq",
+                  "value": "Red",
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Colour"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k14",
+              "text": "count gt 1 and lamp eq false",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": "v-n",
+                  "compare": "gt",
+                  "value": 1,
+                  "not": false
+                },
+                {
+                  "variable": "v-b",
+                  "compare": "eq",
+                  "value": false,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Count, and not Lamp lit"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k15",
+              "text": "a deleted variable, negated",
+              "speaker": null,
+              "target": "s3",
+              "when": [
+                {
+                  "variable": null,
+                  "compare": "eq",
+                  "value": 1,
+                  "not": true
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires something"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k16",
+              "text": "Change the values.",
+              "speaker": null,
+              "target": "s2",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "key": "s_the-lever",
+      "title": "The Lever",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k2",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "A lever changes all three."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k17",
+              "text": "Back to the gates.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-n",
+                  "op": "set",
+                  "value": 6
+                },
+                {
+                  "variable": "v-b",
+                  "op": "set",
+                  "value": false
+                },
+                {
+                  "variable": "v-s",
+                  "op": "set",
+                  "value": "Red"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "key": "s_through",
+      "title": "Through",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k3",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "You are through."
+        }
+      ]
+    }
+  ]
+}

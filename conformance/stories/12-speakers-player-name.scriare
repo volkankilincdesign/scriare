@@ -1,0 +1,372 @@
+{
+  "id": "conformance-12",
+  "name": "12 Speakers and Player Name",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "Captain",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "On Deck",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The ship rocks."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": "e-ada",
+              "textAlign": null,
+              "lineId": "t_k2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "We are late."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": "e-ada",
+              "textAlign": null,
+              "lineId": "t_k3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Very late."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k4"
+            },
+            "content": [
+              {
+                "type": "mention",
+                "attrs": {
+                  "entityId": "e-tom",
+                  "label": "Old Tom"
+                }
+              },
+              {
+                "type": "text",
+                "text": " waves from "
+              },
+              {
+                "type": "mention",
+                "attrs": {
+                  "entityId": "e-harbour",
+                  "label": "the docks"
+                }
+              },
+              {
+                "type": "text",
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": "e-tom",
+              "textAlign": null,
+              "lineId": "t_k5"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Coming!"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": "@player",
+              "textAlign": null,
+              "lineId": "t_k6"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Hold the rope."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": "e-deleted",
+              "textAlign": null,
+              "lineId": "t_k7"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "A line from someone deleted."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": "e-blank",
+              "textAlign": null,
+              "lineId": "t_k8"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "A line from a blank name."
+              }
+            ]
+          },
+          {
+            "type": "dialogueBlock",
+            "attrs": {
+              "blockId": "b_k1"
+            },
+            "content": [
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k1",
+                  "speaker": "@player",
+                  "reply": "North.",
+                  "replySpeaker": "e-ada",
+                  "after": "end",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Where to?"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": "e-ada",
+              "textAlign": null,
+              "lineId": "t_k9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "North it is."
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k2"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k1",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Sail."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_on-deck"
+    },
+    {
+      "id": "s2",
+      "title": "Open Water",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k10"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Nothing but water."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 120
+      },
+      "order": 1,
+      "titleKey": "s_open-water"
+    }
+  ],
+  "content": [
+    {
+      "id": "f-act",
+      "kind": "folder",
+      "category": "story",
+      "parentId": null,
+      "order": 0,
+      "name": "Act One",
+      "rect": {
+        "x": 40,
+        "y": 40,
+        "width": 600,
+        "height": 400
+      }
+    },
+    {
+      "id": "f-harbour",
+      "kind": "folder",
+      "category": "story",
+      "parentId": "f-act",
+      "order": 0,
+      "name": "At the Harbour",
+      "rect": {
+        "x": 60,
+        "y": 60,
+        "width": 600,
+        "height": 400
+      }
+    },
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": "f-harbour",
+      "order": 0
+    },
+    {
+      "id": "s2",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": "f-act",
+      "order": 1
+    }
+  ],
+  "favorites": [],
+  "variables": [],
+  "entities": [
+    {
+      "id": "e-ada",
+      "kind": "character",
+      "name": "Ada Brooks",
+      "aliases": [
+        "Ada"
+      ],
+      "content": {
+        "type": "doc",
+        "content": []
+      }
+    },
+    {
+      "id": "e-tom",
+      "kind": "character",
+      "name": "Tom Hale",
+      "aliases": [],
+      "content": {
+        "type": "doc",
+        "content": []
+      }
+    },
+    {
+      "id": "e-harbour",
+      "kind": "location",
+      "name": "The Harbour",
+      "aliases": [],
+      "content": {
+        "type": "doc",
+        "content": []
+      }
+    },
+    {
+      "id": "e-blank",
+      "kind": "character",
+      "name": "   ",
+      "aliases": [],
+      "content": {
+        "type": "doc",
+        "content": []
+      }
+    },
+    {
+      "id": "e-note",
+      "kind": "note",
+      "name": "A writer's note",
+      "aliases": [],
+      "content": {
+        "type": "doc",
+        "content": []
+      }
+    }
+  ],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

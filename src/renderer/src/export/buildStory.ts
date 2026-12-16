@@ -47,6 +47,14 @@ import { RUNTIME_EXTENSIONS } from "../runtime/extensions";
 /** A choice as the exported page needs it. Short keys: this is serialized
  *  into the file, and a 200-scene story writes these a few thousand times. */
 export interface ExportChoice {
+  /**
+   * The option's Key (its optionId), v0.92.0. Nothing on the page reads it
+   * for behaviour: it is painted onto the button as `data-key` so the
+   * conformance driver (tests/conformance.spec.mjs) can say which option a
+   * reader was offered, the way a Dialogue line's button already says
+   * which line it is.
+   */
+  i: string;
   /** Pre-rendered label, with the writer's own formatting. */
   l: string;
   /** Destination scene id. */
@@ -276,6 +284,7 @@ export function buildExportStory(project: Project): ExportStory {
           // Check Story exists to catch them before it gets this far.
           .filter((option) => option.targetSceneId)
           .map<ExportChoice>((option) => ({
+            i: option.id,
             l: renderLabel(option.node, option.text),
             t: option.targetSceneId as string,
             c: option.conditions ?? [],

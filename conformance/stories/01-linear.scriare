@@ -1,0 +1,215 @@
+{
+  "id": "conformance-01",
+  "name": "01 Linear",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Gate",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "You stand at the gate."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Rain on the stones."
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k1"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k1",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Go in."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-gate"
+    },
+    {
+      "id": "s2",
+      "title": "The Yard",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "level": 2,
+              "textAlign": null,
+              "lineId": "t_k3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The yard"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The yard is empty."
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k2"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k2",
+                  "targetSceneId": "s3",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 120
+      },
+      "order": 1,
+      "titleKey": "s_the-yard"
+    },
+    {
+      "id": "s3",
+      "title": "The Door",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k5"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The door is shut. This is the end."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 760,
+        "y": 120
+      },
+      "order": 2,
+      "titleKey": "s_the-door"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "s2",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 1
+    },
+    {
+      "id": "s3",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 2
+    }
+  ],
+  "favorites": [],
+  "variables": [],
+  "entities": [],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

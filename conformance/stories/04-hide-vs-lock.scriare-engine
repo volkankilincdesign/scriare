@@ -1,0 +1,187 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "04 Hide versus Lock",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "You",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [
+    {
+      "id": "v-key",
+      "name": "key",
+      "displayName": "The brass key",
+      "displayKey": "v_the_brass_key",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "v-tok",
+      "name": "tokens",
+      "displayName": null,
+      "displayKey": null,
+      "type": "number",
+      "default": 0
+    }
+  ],
+  "characters": [],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_the-doors",
+      "title": "The Doors",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Four doors, and a key on a hook."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "A door you never see.",
+              "speaker": null,
+              "target": "s2",
+              "when": [
+                {
+                  "variable": "v-key",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "c_k2",
+              "text": "The locked door.",
+              "speaker": null,
+              "target": "s2",
+              "when": [
+                {
+                  "variable": "v-key",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires The brass key"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k3",
+              "text": "The sealed door.",
+              "speaker": null,
+              "target": "s2",
+              "when": [
+                {
+                  "variable": "v-tok",
+                  "compare": "gte",
+                  "value": 3,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": "c_k3-why",
+                "text": "The seal wants three tokens."
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k4",
+              "text": "The unnamed door.",
+              "speaker": null,
+              "target": "s2",
+              "when": [
+                {
+                  "variable": "v-tok",
+                  "compare": "gt",
+                  "value": 0,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires tokens"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k5",
+              "text": "Take the key.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-key",
+                  "op": "set",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "key": "c_k6",
+              "text": "Leave.",
+              "speaker": null,
+              "target": "s3",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "key": "s_behind-the-door",
+      "title": "Behind the Door",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k2",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "A small room, and nothing in it."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "key": "s_outside",
+      "title": "Outside",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k3",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "You leave the doors alone."
+        }
+      ]
+    }
+  ]
+}

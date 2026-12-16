@@ -1,0 +1,253 @@
+{
+  "id": "conformance-13",
+  "name": "13 Unicode",
+  "author": "Scriare conformance kit",
+  "language": "tr",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "Türkçe Sahne",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "İstanbul'da ılık bir sabah: şeker, dağ, üzüm, göl, çay."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Ay ışığı 🌙 ve yıldızlar ✨🙂"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Birinci satır"
+              },
+              {
+                "type": "hardBreak"
+              },
+              {
+                "type": "text",
+                "text": "İkinci satır"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Uzun bir cümle, numara 1, kıyıdan kıyıya giden. Uzun bir cümle, numara 2, kıyıdan kıyıya giden. Uzun bir cümle, numara 3, kıyıdan kıyıya giden. Uzun bir cümle, numara 4, kıyıdan kıyıya giden. Uzun bir cümle, numara 5, kıyıdan kıyıya giden. Uzun bir cümle, numara 6, kıyıdan kıyıya giden. Uzun bir cümle, numara 7, kıyıdan kıyıya giden. Uzun bir cümle, numara 8, kıyıdan kıyıya giden. Uzun bir cümle, numara 9, kıyıdan kıyıya giden. Uzun bir cümle, numara 10, kıyıdan kıyıya giden. Uzun bir cümle, numara 11, kıyıdan kıyıya giden. Uzun bir cümle, numara 12, kıyıdan kıyıya giden. Uzun bir cümle, numara 13, kıyıdan kıyıya giden. Uzun bir cümle, numara 14, kıyıdan kıyıya giden. Uzun bir cümle, numara 15, kıyıdan kıyıya giden. Uzun bir cümle, numara 16, kıyıdan kıyıya giden. Uzun bir cümle, numara 17, kıyıdan kıyıya giden. Uzun bir cümle, numara 18, kıyıdan kıyıya giden. Uzun bir cümle, numara 19, kıyıdan kıyıya giden. Uzun bir cümle, numara 20, kıyıdan kıyıya giden. Uzun bir cümle, numara 21, kıyıdan kıyıya giden. Uzun bir cümle, numara 22, kıyıdan kıyıya giden. Uzun bir cümle, numara 23, kıyıdan kıyıya giden. Uzun bir cümle, numara 24, kıyıdan kıyıya giden."
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k1",
+              "conditions": [
+                {
+                  "id": "q_k1",
+                  "variableId": "v-city",
+                  "comparator": "eq",
+                  "value": "İzmir"
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k5"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "EŞİT: İzmir"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k2",
+              "conditions": [
+                {
+                  "id": "q_k2",
+                  "variableId": "v-city",
+                  "comparator": "eq",
+                  "value": "izmir"
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k6"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "ASLA: izmir"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k3"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k1",
+                  "targetSceneId": "s2",
+                  "actions": [
+                    {
+                      "id": "a_k1",
+                      "variableId": "v-city",
+                      "operation": "set",
+                      "value": "Çeşme"
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Devam et — ğüşıöç İ"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_turkce-sahne"
+    },
+    {
+      "id": "s2",
+      "title": "Son 🌙",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k7"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Çeşme'de akşam."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 120
+      },
+      "order": 1,
+      "titleKey": "s_son"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "s2",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 1
+    }
+  ],
+  "favorites": [],
+  "variables": [
+    {
+      "id": "v-city",
+      "name": "city",
+      "displayName": "Şehir",
+      "type": "string",
+      "defaultValue": "İzmir"
+    }
+  ],
+  "entities": [],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

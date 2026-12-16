@@ -1,0 +1,353 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "05 Effects",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "You",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [
+    {
+      "id": "v-n",
+      "name": "number",
+      "displayName": "Number",
+      "displayKey": "v_number",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "id": "v-b",
+      "name": "switch",
+      "displayName": "Switch",
+      "displayKey": "v_switch",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "v-s",
+      "name": "word",
+      "displayName": "Word",
+      "displayKey": "v_word",
+      "type": "string",
+      "default": ""
+    }
+  ],
+  "characters": [],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_the-workbench",
+      "title": "The Workbench",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "The bench shows what the last choice did."
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-n",
+              "compare": "eq",
+              "value": 10,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k2",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "N-TEN"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-n",
+              "compare": "eq",
+              "value": 13,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k3",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "N-THIRTEEN"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-n",
+              "compare": "eq",
+              "value": 12,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k4",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "N-TWELVE"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-n",
+              "compare": "eq",
+              "value": 7,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k5",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "N-SEVEN"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-b",
+              "compare": "eq",
+              "value": true,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k6",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "B-ON"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-b",
+              "compare": "eq",
+              "value": false,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k7",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "B-OFF"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-s",
+              "compare": "eq",
+              "value": "blue",
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k8",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "S-BLUE"
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "Set to ten.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-n",
+                  "op": "set",
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "key": "c_k2",
+              "text": "Add three.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-n",
+                  "op": "add",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "key": "c_k3",
+              "text": "Subtract one.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-n",
+                  "op": "subtract",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "key": "c_k4",
+              "text": "Toggle the switch.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-b",
+                  "op": "toggle"
+                }
+              ]
+            },
+            {
+              "key": "c_k5",
+              "text": "Switch on.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-b",
+                  "op": "set",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "key": "c_k6",
+              "text": "Say blue.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-s",
+                  "op": "set",
+                  "value": "blue"
+                }
+              ]
+            },
+            {
+              "key": "c_k7",
+              "text": "Two in a row.",
+              "speaker": null,
+              "target": "s1",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-n",
+                  "op": "set",
+                  "value": 2
+                },
+                {
+                  "variable": "v-n",
+                  "op": "add",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "key": "c_k8",
+              "text": "Finish.",
+              "speaker": null,
+              "target": "s2",
+              "when": [
+                {
+                  "variable": "v-n",
+                  "compare": "eq",
+                  "value": 7,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Number"
+              },
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "key": "s_done",
+      "title": "Done",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k9",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "The bench is quiet."
+        }
+      ]
+    }
+  ]
+}

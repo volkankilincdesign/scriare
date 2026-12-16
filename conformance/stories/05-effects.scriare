@@ -1,0 +1,555 @@
+{
+  "id": "conformance-05",
+  "name": "05 Effects",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Workbench",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The bench shows what the last choice did."
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k1",
+              "conditions": [
+                {
+                  "id": "q_k1",
+                  "variableId": "v-n",
+                  "comparator": "eq",
+                  "value": 10
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k2"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "N-TEN"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k2",
+              "conditions": [
+                {
+                  "id": "q_k2",
+                  "variableId": "v-n",
+                  "comparator": "eq",
+                  "value": 13
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k3"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "N-THIRTEEN"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k3",
+              "conditions": [
+                {
+                  "id": "q_k3",
+                  "variableId": "v-n",
+                  "comparator": "eq",
+                  "value": 12
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k4"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "N-TWELVE"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k4",
+              "conditions": [
+                {
+                  "id": "q_k4",
+                  "variableId": "v-n",
+                  "comparator": "eq",
+                  "value": 7
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k5"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "N-SEVEN"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k5",
+              "conditions": [
+                {
+                  "id": "q_k5",
+                  "variableId": "v-b",
+                  "comparator": "eq",
+                  "value": true
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k6"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "B-ON"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k6",
+              "conditions": [
+                {
+                  "id": "q_k6",
+                  "variableId": "v-b",
+                  "comparator": "eq",
+                  "value": false
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k7"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "B-OFF"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k7",
+              "conditions": [
+                {
+                  "id": "q_k7",
+                  "variableId": "v-s",
+                  "comparator": "eq",
+                  "value": "blue"
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k8"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "S-BLUE"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k8"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k1",
+                  "targetSceneId": "s1",
+                  "actions": [
+                    {
+                      "id": "a_k1",
+                      "variableId": "v-n",
+                      "operation": "set",
+                      "value": 10
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Set to ten."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k2",
+                  "targetSceneId": "s1",
+                  "actions": [
+                    {
+                      "id": "a_k2",
+                      "variableId": "v-n",
+                      "operation": "add",
+                      "value": 3
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Add three."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k3",
+                  "targetSceneId": "s1",
+                  "actions": [
+                    {
+                      "id": "a_k3",
+                      "variableId": "v-n",
+                      "operation": "subtract",
+                      "value": 1
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Subtract one."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k4",
+                  "targetSceneId": "s1",
+                  "actions": [
+                    {
+                      "id": "a_k4",
+                      "variableId": "v-b",
+                      "operation": "toggle"
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Toggle the switch."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k5",
+                  "targetSceneId": "s1",
+                  "actions": [
+                    {
+                      "id": "a_k5",
+                      "variableId": "v-b",
+                      "operation": "set",
+                      "value": true
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Switch on."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k6",
+                  "targetSceneId": "s1",
+                  "actions": [
+                    {
+                      "id": "a_k6",
+                      "variableId": "v-s",
+                      "operation": "set",
+                      "value": "blue"
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Say blue."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k7",
+                  "targetSceneId": "s1",
+                  "actions": [
+                    {
+                      "id": "a_k7",
+                      "variableId": "v-n",
+                      "operation": "set",
+                      "value": 2
+                    },
+                    {
+                      "id": "a_k8",
+                      "variableId": "v-n",
+                      "operation": "add",
+                      "value": 5
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Two in a row."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k8",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k8",
+                      "variableId": "v-n",
+                      "comparator": "eq",
+                      "value": 7
+                    }
+                  ],
+                  "whenUnmet": "lock",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Finish."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-workbench"
+    },
+    {
+      "id": "s2",
+      "title": "Done",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The bench is quiet."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 120
+      },
+      "order": 1,
+      "titleKey": "s_done"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "s2",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 1
+    }
+  ],
+  "favorites": [],
+  "variables": [
+    {
+      "id": "v-n",
+      "name": "number",
+      "displayName": "Number",
+      "type": "number",
+      "defaultValue": 0
+    },
+    {
+      "id": "v-b",
+      "name": "switch",
+      "displayName": "Switch",
+      "type": "boolean",
+      "defaultValue": false
+    },
+    {
+      "id": "v-s",
+      "name": "word",
+      "displayName": "Word",
+      "type": "string",
+      "defaultValue": ""
+    }
+  ],
+  "entities": [],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

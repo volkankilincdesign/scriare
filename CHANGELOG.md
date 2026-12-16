@@ -18,6 +18,97 @@ omitting them.
 
 ---
 
+## Unreleased (E3.1) — Play Mode and the page keep the spec's two rules, and the conformance stories exist
+
+**No version, no release.** Session E3.1 of the engine plan, first half
+(E3.1b writes the page driver). Folded into v0.92.0 "Engine export" with
+the entries below.
+
+### Why the app changed before the kit was written
+
+The exported page is about to become the oracle every engine runtime is
+judged against. An oracle that disagrees with the written spec would teach
+every runtime the disagreement, so the two places E1 found where the app
+and the spec part ways were closed first, in both of the app's runtimes
+(Play Mode in React, the page in its own plain script).
+
+**Every gate counts.** A Conditional nested inside another Conditional, a
+callout, a quote or a list used to reach the reader through the static HTML
+pass, which draws a node's children and never reads its conditions, so its
+text always showed. A writer who gated a line inside a callout was promised
+something nothing kept. Play Mode now prunes the document before drawing it
+(`runtime/gates.ts`); the page reads the conditions off the very div the
+editor schema already draws for a nested Conditional and removes the ones
+that fail. No export format change was needed for that: the conditions had
+been in the page's HTML all along, unread.
+
+**Shown is shown.** Saying a line redraws the scene, and the redraw used
+to ask every gate again, so conditional text above an open conversation
+could vanish, or appear, the moment a line changed a variable: text taken
+back from a reader mid-scene. Each gate is now asked once per walk, when
+the walk first reaches it, and keeps its answer. Gates below the
+conversation are asked when it closes and the walk reaches them, with the
+values the conversation left.
+
+**The self-loop, settled from Play Mode.** The spec had guessed that a
+choice back into the same scene is a new visit, and asked E3.1 to check.
+Play Mode never reset anything on a self-loop (the store keeps the same
+scene id), and the page agreed, so the spec now says what the writer has
+always seen: the **visit** continues (what was said stays said, a closed
+conversation stays closed) and a new **walk** starts (every gate is asked
+again, against the values the choice just set). The second half is what
+keeps a hub scene a reader returns to by a choice reading its conditional
+text afresh, as it always did.
+
+**A restart on the same scene is a new visit, on the page too.** Found
+while lining the two up: Play Mode resets conversations on restart even
+when the story starts in the scene the reader is already in (it keys the
+reset on its play token, for exactly that reason), but the page kept them,
+so restarting from the start scene left its conversation spent. Fixed.
+
+`tests/runtime-gates.spec.mjs` plays one scene through four beats in Play
+Mode and in the exported page and checks each rule in each runtime, then
+that both show the same text at every beat: 23 checks. Eight negative
+controls (four per runtime: re-asking a gate every render, leaving nested
+gates unasked, no new walk on a choice, and for the page the restart)
+all go red.
+
+### The page now says what it is showing, for whoever reads it
+
+Behaviour unchanged; four `data-` attributes for the conformance driver:
+`data-scene` on the page, `data-key` on every option and dialogue line
+button (locked ones included), and `data-said` / `data-reply-of` on the
+conversation's transcript. A choice's Key had to be shipped to do it
+(`ExportChoice.i`, its optionId): a title is not an identity, and a button
+label is not a Key.
+
+### Fourteen stories, generated
+
+`tools/conformance/make-stories.mjs` writes the conformance stories into
+`conformance/stories/`, each as a `.scriare` and the `.scriare-engine` the
+exporter makes of it, and the scripted playthroughs into
+`conformance/scripts/` (20 scripts). Never hand-written: every node is
+built by `story-kit.mjs` in the shape the app saves, every id comes from a
+per-story counter in the app's named shape, and each story goes through the
+app's own `normalizeProject` before it is written, so opening one in the
+app changes nothing. The engine files are made by the exporter itself,
+bundled for Node with the esbuild vite already ships. `--check` regenerates
+in memory and fails on any difference; two runs are byte-identical.
+
+Story 14 is `make-stress-story.mjs` (E0 step 7, picked up here): 300
+scenes in ten chapters from a seeded generator, gates, locks, hides and
+effects of every kind on everything off the scripted path. The path is
+known without evaluating a rule (no fifth copy of them): a conversation is
+always first with an unconditioned closing line, and a choice's first
+option is always unconditioned and leads forward, so the script is "0"
+until an ending, 195 steps. `OUT=<path>` writes just the project, which is
+also the Auto Layout STRESS fixture missing since the Blue Hour went.
+
+The conformance engine files carry `generator: "Scriare"` with no version,
+so they do not change with every release.
+
+---
+
 ## Unreleased (E2.2) — The Engine tab: a file for a game, and an honest count of what it leaves behind
 
 **No version, no release.** Session E2.2 of the engine plan. Export gains

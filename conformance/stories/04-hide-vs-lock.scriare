@@ -1,0 +1,310 @@
+{
+  "id": "conformance-04",
+  "name": "04 Hide versus Lock",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Doors",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Four doors, and a key on a hook."
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k1"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k1",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k1",
+                      "variableId": "v-key",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A door you never see."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k2",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k2",
+                      "variableId": "v-key",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "whenUnmet": "lock",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The locked door."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k3",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k3",
+                      "variableId": "v-tok",
+                      "comparator": "gte",
+                      "value": 3
+                    }
+                  ],
+                  "whenUnmet": "lock",
+                  "lockReason": "The seal wants three tokens.",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The sealed door."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k4",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k4",
+                      "variableId": "v-tok",
+                      "comparator": "gt",
+                      "value": 0
+                    }
+                  ],
+                  "whenUnmet": "lock",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The unnamed door."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k5",
+                  "targetSceneId": "s1",
+                  "actions": [
+                    {
+                      "id": "a_k1",
+                      "variableId": "v-key",
+                      "operation": "set",
+                      "value": true
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Take the key."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k6",
+                  "targetSceneId": "s3",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Leave."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-doors"
+    },
+    {
+      "id": "s2",
+      "title": "Behind the Door",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "A small room, and nothing in it."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 120
+      },
+      "order": 1,
+      "titleKey": "s_behind-the-door"
+    },
+    {
+      "id": "s3",
+      "title": "Outside",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "You leave the doors alone."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 760,
+        "y": 120
+      },
+      "order": 2,
+      "titleKey": "s_outside"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "s2",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 1
+    },
+    {
+      "id": "s3",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 2
+    }
+  ],
+  "favorites": [],
+  "variables": [
+    {
+      "id": "v-key",
+      "name": "key",
+      "displayName": "The brass key",
+      "type": "boolean",
+      "defaultValue": false
+    },
+    {
+      "id": "v-tok",
+      "name": "tokens",
+      "type": "number",
+      "defaultValue": 0
+    }
+  ],
+  "entities": [],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

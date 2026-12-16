@@ -1,0 +1,411 @@
+{
+  "id": "conformance-11",
+  "name": "11 Endings and Dead Gates",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Crossroads",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Four ways."
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k1"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k1",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "To the end."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k2",
+                  "targetSceneId": "s3",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "To the locked gate."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k3",
+                  "targetSceneId": "s4",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "To the hidden gate."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k4",
+                  "targetSceneId": "s5",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "To the silent room."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-crossroads"
+    },
+    {
+      "id": "s2",
+      "title": "An Ending",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "It ends well."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 120
+      },
+      "order": 1,
+      "titleKey": "s_an-ending"
+    },
+    {
+      "id": "s3",
+      "title": "The Locked Gate",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Locked."
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k2"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k5",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k1",
+                      "variableId": "v-x",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "whenUnmet": "lock",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Open it."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 760,
+        "y": 120
+      },
+      "order": 2,
+      "titleKey": "s_the-locked-gate"
+    },
+    {
+      "id": "s4",
+      "title": "The Hidden Gate",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Nothing to do here."
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k3"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k6",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k2",
+                      "variableId": "v-x",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Unseen."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 1100,
+        "y": 120
+      },
+      "order": 3,
+      "titleKey": "s_the-hidden-gate"
+    },
+    {
+      "id": "s5",
+      "title": "The Silent Room",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k5"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Someone is here."
+              }
+            ]
+          },
+          {
+            "type": "dialogueBlock",
+            "attrs": {
+              "blockId": "b_k4"
+            },
+            "content": [
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k1",
+                  "speaker": "@player",
+                  "reply": "...",
+                  "replySpeaker": null,
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [
+                    {
+                      "id": "q_k3",
+                      "variableId": "v-x",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "actions": [],
+                  "whenUnmet": "lock",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Speak."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 1440,
+        "y": 120
+      },
+      "order": 4,
+      "titleKey": "s_the-silent-room"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "s2",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 1
+    },
+    {
+      "id": "s3",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 2
+    },
+    {
+      "id": "s4",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 3
+    },
+    {
+      "id": "s5",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 4
+    }
+  ],
+  "favorites": [],
+  "variables": [
+    {
+      "id": "v-x",
+      "name": "never",
+      "displayName": "Never",
+      "type": "boolean",
+      "defaultValue": false
+    }
+  ],
+  "entities": [],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

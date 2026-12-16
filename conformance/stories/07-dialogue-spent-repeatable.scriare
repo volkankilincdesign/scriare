@@ -1,0 +1,251 @@
+{
+  "id": "conformance-07",
+  "name": "07 Dialogue, Spent and Repeatable",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Table",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "She waits for you to speak."
+              }
+            ]
+          },
+          {
+            "type": "dialogueBlock",
+            "attrs": {
+              "blockId": "b_k1"
+            },
+            "content": [
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k1",
+                  "speaker": "@player",
+                  "reply": "A friend.",
+                  "replySpeaker": "e-ada",
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [
+                    {
+                      "id": "a_k1",
+                      "variableId": "v-trust",
+                      "operation": "add",
+                      "value": 1
+                    }
+                  ],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Who are you?"
+                  }
+                ]
+              },
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k2",
+                  "speaker": "@player",
+                  "reply": "Still a friend.",
+                  "replySpeaker": "e-ada",
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": true,
+                  "conditions": [],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Again, who?"
+                  }
+                ]
+              },
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k3",
+                  "speaker": "@player",
+                  "reply": "The truth is long.",
+                  "replySpeaker": "e-ada",
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [
+                    {
+                      "id": "q_k1",
+                      "variableId": "v-trust",
+                      "comparator": "gte",
+                      "value": 1
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "id": "a_k2",
+                      "variableId": "v-trust",
+                      "operation": "add",
+                      "value": 1
+                    }
+                  ],
+                  "whenUnmet": "lock",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Tell me the truth."
+                  }
+                ]
+              },
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k4",
+                  "speaker": "@player",
+                  "reply": "You found it.",
+                  "replySpeaker": "e-ada",
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [
+                    {
+                      "id": "q_k2",
+                      "variableId": "v-trust",
+                      "comparator": "gte",
+                      "value": 2
+                    }
+                  ],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The hidden question."
+                  }
+                ]
+              },
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k5",
+                  "speaker": "@player",
+                  "reply": "Go well.",
+                  "replySpeaker": "e-ada",
+                  "after": "end",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Goodbye."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "She looks away."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-table"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    }
+  ],
+  "favorites": [],
+  "variables": [
+    {
+      "id": "v-trust",
+      "name": "trust",
+      "displayName": "Trust",
+      "type": "number",
+      "defaultValue": 0
+    }
+  ],
+  "entities": [
+    {
+      "id": "e-ada",
+      "kind": "character",
+      "name": "Ada Brooks",
+      "aliases": [
+        "Ada"
+      ],
+      "content": {
+        "type": "doc",
+        "content": []
+      }
+    }
+  ],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

@@ -5,8 +5,12 @@ import { evaluateConditions } from "../../types/variables";
 import type { RuntimeBlockDefinition, RuntimeContext } from "../types";
 import { READING_PROSE_CLASS } from "../../utils/readingColumn";
 import { RUNTIME_EXTENSIONS } from "../extensions";
+import { pruneGates } from "../gates";
+import type { GateDecider } from "../gates";
 
 interface ConditionalProps {
+  /** This gate's path in the scene (see runtime/gates.ts). */
+  path: string;
   conditions: VariableCondition[];
   content: JSONContent[];
   context: RuntimeContext;
@@ -24,11 +28,16 @@ interface ConditionalProps {
  * a choice: a greyed-out paragraph saying "you don't know this yet" tells
  * the player something the writer specifically chose not to tell them.
  */
-function ConditionalText({ conditions, content, context }: ConditionalProps) {
-  if (!evaluateConditions(conditions, context.variables, context.values)) return null;
+function ConditionalText({ path, conditions, content, context }: ConditionalProps) {
+  // v0.92.0 — asked through the walk's decider, so the answer is kept for
+  // the rest of the walk ("shown is shown"), and every gate nested inside
+  // is asked too ("every gate counts"). See runtime/gates.ts.
+  const decide: GateDecider =
+    context.decideGate ?? ((_path, c) => evaluateConditions(c, context.variables, context.values));
+  if (!decide(path, conditions)) return null;
   if (content.length === 0) return null;
 
-  const html = generateHTML({ type: "doc", content }, RUNTIME_EXTENSIONS);
+  const html = generateHTML(pruneGates({ type: "doc", content }, path, decide), RUNTIME_EXTENSIONS);
   return <div className={READING_PROSE_CLASS} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
@@ -38,6 +47,7 @@ export const conditionalRuntimeBlock: RuntimeBlockDefinition = {
   render: (node, context, key) => (
     <ConditionalText
       key={key}
+      path={`g${key}`}
       conditions={(node.attrs?.conditions as VariableCondition[] | undefined) ?? []}
       content={node.content ?? []}
       context={context}

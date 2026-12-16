@@ -1,0 +1,226 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "11 Endings and Dead Gates",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "You",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [
+    {
+      "id": "v-x",
+      "name": "never",
+      "displayName": "Never",
+      "displayKey": "v_never",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "characters": [],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_the-crossroads",
+      "title": "The Crossroads",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Four ways."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "To the end.",
+              "speaker": null,
+              "target": "s2",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "c_k2",
+              "text": "To the locked gate.",
+              "speaker": null,
+              "target": "s3",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "c_k3",
+              "text": "To the hidden gate.",
+              "speaker": null,
+              "target": "s4",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "c_k4",
+              "text": "To the silent room.",
+              "speaker": null,
+              "target": "s5",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "key": "s_an-ending",
+      "title": "An Ending",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k2",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "It ends well."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "key": "s_the-locked-gate",
+      "title": "The Locked Gate",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k3",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Locked."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k5",
+              "text": "Open it.",
+              "speaker": null,
+              "target": "s2",
+              "when": [
+                {
+                  "variable": "v-x",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Never"
+              },
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "key": "s_the-hidden-gate",
+      "title": "The Hidden Gate",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k4",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Nothing to do here."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k6",
+              "text": "Unseen.",
+              "speaker": null,
+              "target": "s2",
+              "when": [
+                {
+                  "variable": "v-x",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "key": "s_the-silent-room",
+      "title": "The Silent Room",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k5",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Someone is here."
+        },
+        {
+          "kind": "dialogue",
+          "id": "b_k4",
+          "lines": [
+            {
+              "key": "d_k1",
+              "text": "Speak.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k1-r",
+                "speaker": null,
+                "text": "..."
+              },
+              "after": "stay",
+              "target": null,
+              "repeatable": false,
+              "when": [
+                {
+                  "variable": "v-x",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires Never"
+              },
+              "effects": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "08 Dialogue, After",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "You",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [],
+  "characters": [
+    {
+      "id": "e-tom",
+      "name": "Tom Hale"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_stay-and-end",
+      "title": "Stay and End",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Two conversations, one after the other."
+        },
+        {
+          "kind": "dialogue",
+          "id": "b_k1",
+          "lines": [
+            {
+              "key": "d_k1",
+              "text": "Stay a while.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k1-r",
+                "speaker": "e-tom",
+                "text": "Fine."
+              },
+              "after": "stay",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "d_k2",
+              "text": "That is all.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k2-r",
+                "speaker": "e-tom",
+                "text": "Then go."
+              },
+              "after": "end",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        },
+        {
+          "kind": "line",
+          "key": "t_k2",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "AFTER-A"
+        },
+        {
+          "kind": "dialogue",
+          "id": "b_k2",
+          "lines": [
+            {
+              "key": "d_k3",
+              "text": "Leave, but nowhere.",
+              "speaker": "@player",
+              "reply": null,
+              "after": "leave",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "d_k4",
+              "text": "Unused.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k4-r",
+                "speaker": null,
+                "text": "Unused reply."
+              },
+              "after": "stay",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        },
+        {
+          "kind": "line",
+          "key": "t_k3",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "AFTER-B"
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "Next.",
+              "speaker": null,
+              "target": "s2",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "key": "s_leave",
+      "title": "Leave",
+      "group": [],
+      "steps": [
+        {
+          "kind": "dialogue",
+          "id": "b_k4",
+          "lines": [
+            {
+              "key": "d_k5",
+              "text": "Walk out.",
+              "speaker": "@player",
+              "reply": null,
+              "after": "leave",
+              "target": "s3",
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "d_k6",
+              "text": "Wait.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k6-r",
+                "speaker": "e-tom",
+                "text": "Waiting."
+              },
+              "after": "stay",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        },
+        {
+          "kind": "line",
+          "key": "t_k4",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "NEVER-SEEN-BELOW"
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k2",
+              "text": "Never offered.",
+              "speaker": null,
+              "target": "s3",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "key": "s_outside",
+      "title": "Outside",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k5",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "The door shuts behind you."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,623 @@
+{
+  "id": "conformance-06",
+  "name": "06 Conditional Text, Nested",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Hall",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "HALL-OPENS"
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k1",
+              "conditions": [
+                {
+                  "id": "q_k1",
+                  "variableId": "v-nerve",
+                  "comparator": "gte",
+                  "value": 1
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k2"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "ABOVE-LATE"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k2",
+              "conditions": [
+                {
+                  "id": "q_k2",
+                  "variableId": "v-nerve",
+                  "comparator": "lt",
+                  "value": 1
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k3"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "ABOVE-EARLY"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "callout",
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k4"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "CALLOUT-PLAIN"
+                  }
+                ]
+              },
+              {
+                "type": "conditionalBlock",
+                "attrs": {
+                  "blockId": "b_k3",
+                  "conditions": [
+                    {
+                      "id": "q_k3",
+                      "variableId": "v-flag",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ]
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "speaker": null,
+                      "textAlign": null,
+                      "lineId": "t_k5"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "CALLOUT-GATED-SHUT"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "conditionalBlock",
+                "attrs": {
+                  "blockId": "b_k4",
+                  "conditions": [
+                    {
+                      "id": "q_k4",
+                      "variableId": "v-nerve",
+                      "comparator": "eq",
+                      "value": 0
+                    }
+                  ]
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "speaker": null,
+                      "textAlign": null,
+                      "lineId": "t_k6"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "CALLOUT-GATED-OPEN"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "blockquote",
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k7"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "QUOTE-PLAIN"
+                  }
+                ]
+              },
+              {
+                "type": "conditionalBlock",
+                "attrs": {
+                  "blockId": "b_k5",
+                  "conditions": [
+                    {
+                      "id": "q_k5",
+                      "variableId": "v-flag",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ]
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "speaker": null,
+                      "textAlign": null,
+                      "lineId": "t_k8"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "QUOTE-SHUT"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k9",
+              "conditions": [
+                {
+                  "id": "q_k6",
+                  "variableId": "v-nerve",
+                  "comparator": "lt",
+                  "value": 1
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k9"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "OUTER-OPEN"
+                  }
+                ]
+              },
+              {
+                "type": "conditionalBlock",
+                "attrs": {
+                  "blockId": "b_k6",
+                  "conditions": [
+                    {
+                      "id": "q_k7",
+                      "variableId": "v-flag",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ]
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "speaker": null,
+                      "textAlign": null,
+                      "lineId": "t_k10"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "INNER-SHUT"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "conditionalBlock",
+                "attrs": {
+                  "blockId": "b_k8",
+                  "conditions": [
+                    {
+                      "id": "q_k8",
+                      "variableId": "v-nerve",
+                      "comparator": "eq",
+                      "value": 0
+                    }
+                  ]
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "speaker": null,
+                      "textAlign": null,
+                      "lineId": "t_k11"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "INNER-OPEN"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "conditionalBlock",
+                    "attrs": {
+                      "blockId": "b_k7",
+                      "conditions": [
+                        {
+                          "id": "q_k9",
+                          "variableId": "v-flag",
+                          "comparator": "eq",
+                          "value": true
+                        }
+                      ]
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "speaker": null,
+                          "textAlign": null,
+                          "lineId": "t_k12"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "INNERMOST-SHUT"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "speaker": null,
+                      "textAlign": null,
+                      "lineId": "t_k13"
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "LIST-PLAIN"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "conditionalBlock",
+                    "attrs": {
+                      "blockId": "b_k10",
+                      "conditions": [
+                        {
+                          "id": "q_k10",
+                          "variableId": "v-flag",
+                          "comparator": "eq",
+                          "value": true
+                        }
+                      ]
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "speaker": null,
+                          "textAlign": null,
+                          "lineId": "t_k14"
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "LIST-SHUT"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "dialogueBlock",
+            "attrs": {
+              "blockId": "b_k11"
+            },
+            "content": [
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k1",
+                  "speaker": "@player",
+                  "reply": "BRAVE-REPLY",
+                  "replySpeaker": null,
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [
+                    {
+                      "id": "a_k1",
+                      "variableId": "v-nerve",
+                      "operation": "set",
+                      "value": 1
+                    }
+                  ],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Be brave."
+                  }
+                ]
+              },
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k2",
+                  "speaker": "@player",
+                  "reply": "DONE-REPLY",
+                  "replySpeaker": null,
+                  "after": "end",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "That is all."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k12",
+              "conditions": [
+                {
+                  "id": "q_k11",
+                  "variableId": "v-nerve",
+                  "comparator": "gte",
+                  "value": 1
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k15"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "BELOW-BRAVE"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k13"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k1",
+                  "targetSceneId": "s1",
+                  "actions": [
+                    {
+                      "id": "a_k2",
+                      "variableId": "v-flag",
+                      "operation": "set",
+                      "value": true
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Look again."
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k2",
+                  "targetSceneId": "s2",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Go out."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-hall"
+    },
+    {
+      "id": "s2",
+      "title": "The Street",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k16"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Out in the street."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 120
+      },
+      "order": 1,
+      "titleKey": "s_the-street"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "s2",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 1
+    }
+  ],
+  "favorites": [],
+  "variables": [
+    {
+      "id": "v-nerve",
+      "name": "nerve",
+      "displayName": "Nerve",
+      "type": "number",
+      "defaultValue": 0
+    },
+    {
+      "id": "v-flag",
+      "name": "flag",
+      "displayName": "Flag",
+      "type": "boolean",
+      "defaultValue": false
+    }
+  ],
+  "entities": [],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

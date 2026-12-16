@@ -24,9 +24,9 @@ on all six questions:
 | 5 | Conditional text above an open conversation | **Shown is shown**: checked once, when reached. Play Mode and the exported page change to match in v0.92.0 |
 | 6 | Conditionals nested in Conditionals, callouts or lists | **Every gate counts.** Play Mode and the exported page get the same fix in v0.92.0 |
 
-Answers 5 and 6 are app changes as well as engine rules: until v0.92.0
-ships, the app's two runtimes differ from this document in exactly those
-two places, and nowhere else that E1 found.
+Answers 5 and 6 are app changes as well as engine rules. The app's two
+runtimes were brought to them in E3.1 (v0.92.0), before the exported page
+became the conformance oracle.
 
 ---
 
@@ -480,10 +480,17 @@ conformance kit (E3) checks each rule with a scripted playthrough.
   lines have been said, and which conversations are closed. A conversation
   is **not remembered between visits**; a writer who wants a topic gone for
   good uses a variable.
-- Entering a scene by a choice that leads back to the **same** scene is a
-  new visit. *(To confirm against Play Mode in E3.1: the page keeps visit
-  state on a self-loop. Whichever the writer sees in Play Mode wins, and
-  the other is fixed.)*
+- **Walk state**, reset every time a scene is entered **or re-entered**:
+  the answer each `conditional` gave when the walk reached it (§6.2,
+  "shown is shown").
+- **A choice (or a leaving line) that leads back into the same scene
+  continues the visit and starts a new walk** *(settled in E3.1, from Play
+  Mode, 16 Dec 2026)*: what was said stays said and a closed conversation
+  stays closed, while every gate is asked again against the values the
+  choice just set, so a hub scene a reader returns to reads its
+  conditional text afresh. Play Mode and the exported page both behave
+  this way. A restart is always a new visit, even onto the scene the
+  reader is in.
 
 ### 6.2 The page and what is visible
 
@@ -504,17 +511,17 @@ choices and dialogue lines on offer, on the other hand, are re-evaluated
 every time the reader is asked to pick, because they are controls rather
 than text.
 
-*Today's app differs here:* Play Mode and the exported page redraw the
-whole scene after every said line, so conditional text above an open
-conversation can appear or vanish. Both are changed to this rule in
-v0.92.0 (E3), before the page becomes the conformance oracle.
+*Until v0.92.0 the app differed here:* Play Mode and the exported page
+redrew the whole scene after every said line, so conditional text above an
+open conversation could appear or vanish. Both keep this rule since v0.92.0
+(E3.1), checked by `tests/runtime-gates.spec.mjs` in both runtimes.
 
 **Every gate counts (W-E1).** A `conditional` inside a `conditional` is
 evaluated in its turn, so its steps show only when every gate around them
-holds. *Today's app differs here too:* a Conditional nested in another
-Conditional, a callout, a quote or a list is drawn by a static HTML pass
-that never reads its conditions, so its text always shows. Fixed in
-v0.92.0 with answer 5.
+holds. *Until v0.92.0 the app differed here too:* a Conditional nested in
+another Conditional, a callout, a quote or a list was drawn by a static
+HTML pass that never read its conditions, so its text always showed. Both
+runtimes ask every nested gate since v0.92.0 (E3.1).
 
 ### 6.3 Choices
 

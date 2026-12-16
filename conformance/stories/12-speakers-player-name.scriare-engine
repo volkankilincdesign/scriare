@@ -1,0 +1,155 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "12 Speakers and Player Name",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "Captain",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [],
+  "characters": [
+    {
+      "id": "e-ada",
+      "name": "Ada Brooks"
+    },
+    {
+      "id": "e-tom",
+      "name": "Tom Hale"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_on-deck",
+      "title": "On Deck",
+      "group": [
+        "Act One",
+        "At the Harbour"
+      ],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "The ship rocks."
+        },
+        {
+          "kind": "line",
+          "key": "t_k2",
+          "form": "paragraph",
+          "speaker": "e-ada",
+          "text": "We are late."
+        },
+        {
+          "kind": "line",
+          "key": "t_k3",
+          "form": "paragraph",
+          "speaker": "e-ada",
+          "text": "Very late."
+        },
+        {
+          "kind": "line",
+          "key": "t_k4",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Tom Hale waves from The Harbour."
+        },
+        {
+          "kind": "line",
+          "key": "t_k5",
+          "form": "paragraph",
+          "speaker": "e-tom",
+          "text": "Coming!"
+        },
+        {
+          "kind": "line",
+          "key": "t_k6",
+          "form": "paragraph",
+          "speaker": "@player",
+          "text": "Hold the rope."
+        },
+        {
+          "kind": "line",
+          "key": "t_k7",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "A line from someone deleted."
+        },
+        {
+          "kind": "line",
+          "key": "t_k8",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "A line from a blank name."
+        },
+        {
+          "kind": "dialogue",
+          "id": "b_k1",
+          "lines": [
+            {
+              "key": "d_k1",
+              "text": "Where to?",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k1-r",
+                "speaker": "e-ada",
+                "text": "North."
+              },
+              "after": "end",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        },
+        {
+          "kind": "line",
+          "key": "t_k9",
+          "form": "paragraph",
+          "speaker": "e-ada",
+          "text": "North it is."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "Sail.",
+              "speaker": null,
+              "target": "s2",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "key": "s_open-water",
+      "title": "Open Water",
+      "group": [
+        "Act One"
+      ],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k10",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Nothing but water."
+        }
+      ]
+    }
+  ]
+}

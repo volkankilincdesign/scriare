@@ -116,6 +116,22 @@ export function pageRuntime(): string {
      want. Deliberately NOT in saveProgress for the same reason. */
   var talk = { said: {}, order: [], closed: {} };
   var talkScene = null;
+  /* ── the walk's gate answers (v0.92.0) ───────────────────────────
+     SHOWN IS SHOWN: a gate is asked once per walk, when the walk first
+     reaches it, and keeps its answer, so a line said in a conversation
+     below cannot take back or bring in text already read above it. A walk
+     is one pass down a scene: every navigation starts a new one, a choice
+     back into the same scene included. The conversation (talk, above)
+     belongs to the visit instead, and survives that self-loop, exactly as
+     in Play Mode. Mirrors runtime/gates.ts. */
+  var gates = {};
+  function newWalk() { gates = {}; }
+  function gate(path, conditions) {
+    if (Object.prototype.hasOwnProperty.call(gates, path)) return gates[path];
+    var answer = evaluateConditions(conditions, state.values);
+    gates[path] = answer;
+    return answer;
+  }
   var pendingSave = null;
   var firstRender = true;
 
@@ -185,9 +201,24 @@ export function pageRuntime(): string {
     return node;
   }
 
-  function prose(html) {
+  /* EVERY GATE COUNTS (v0.92.0). A Conditional nested in a callout, a
+     quote, a list or another Conditional arrives inside the prose HTML as
+     the div the editor schema draws for it, conditions and all. Each one
+     is asked here, outermost first (querySelectorAll is document order,
+     which is pre-order), and one that fails leaves with everything inside
+     it. A gate inside a removed one is not reached, but keeps its number,
+     so no gate's path depends on what was pruned around it. */
+  function prose(html, path) {
     var node = element("div", "scriare-prose");
     node.innerHTML = html;
+    var nested = node.querySelectorAll('[data-type="conditional-block"]');
+    for (var n = 0; n < nested.length; n++) {
+      var box = nested[n];
+      if (!node.contains(box)) continue;
+      var conditions;
+      try { conditions = JSON.parse(box.getAttribute("data-conditions") || "[]"); } catch (e) { conditions = []; }
+      if (!gate(path + "/" + n, conditions)) box.parentNode.removeChild(box);
+    }
     return node;
   }
 
@@ -212,6 +243,9 @@ export function pageRuntime(): string {
   function choiceButton(choice) {
     var button = element("button", "scriare-choice " + choice.bx);
     button.type = "button";
+    // The Key, for whoever reads the page rather than plays it: the
+    // conformance driver (v0.92.0). Behaviour never reads it.
+    button.setAttribute("data-key", choice.i);
     button.innerHTML = choice.l;
     button.addEventListener("click", function () { choose(choice); });
     return button;
@@ -227,6 +261,7 @@ export function pageRuntime(): string {
     var button = element("button", "scriare-choice is-locked " + choice.bx);
     button.type = "button";
     button.disabled = true;
+    button.setAttribute("data-key", choice.i);
     var line = element("span", null);
     var cross = element("span", "scriare-lock-x");
     cross.setAttribute("aria-hidden", "true");
@@ -297,6 +332,7 @@ export function pageRuntime(): string {
     var button = element("button", "scriare-choice " + line.bx);
     button.type = "button";
     button.setAttribute("data-dialogue-line", line.i);
+    button.setAttribute("data-key", line.i);
     button.setAttribute("data-after", line.f);
     button.innerHTML = line.l;
     button.addEventListener("click", function () { sayIt(line, segment); });
@@ -342,8 +378,16 @@ export function pageRuntime(): string {
     for (var t = 0; t < talk.order.length; t++) {
       var spoken = byId[talk.order[t]];
       if (!spoken) continue;
-      wrap.appendChild(saidLine(spoken.s, stripTags(spoken.l), true));
-      if (spoken.f !== "leave" && spoken.y) wrap.appendChild(saidLine(spoken.ys, spoken.y, false));
+      // data- attributes for the conformance driver (v0.92.0): which line
+      // each entry of the transcript is. Behaviour never reads them.
+      var echo = saidLine(spoken.s, stripTags(spoken.l), true);
+      echo.setAttribute("data-said", spoken.i);
+      wrap.appendChild(echo);
+      if (spoken.f !== "leave" && spoken.y) {
+        var reply = saidLine(spoken.ys, spoken.y, false);
+        reply.setAttribute("data-reply-of", spoken.i);
+        wrap.appendChild(reply);
+      }
     }
 
     if (!talk.closed[segment.id]) {
@@ -396,6 +440,9 @@ export function pageRuntime(): string {
 
     var scene = SCENES[state.scene];
     var page = element("article", "scriare-page scriare-scene");
+    // Which scene this is, for the conformance driver (v0.92.0): a title
+    // is not an identity, two scenes can share one.
+    if (scene) page.setAttribute("data-scene", scene.id);
 
     if (!scene) {
       var missing = element("p", "scriare-prose");
@@ -431,12 +478,13 @@ export function pageRuntime(): string {
     for (var i = 0; i < scene.seg.length; i++) {
       var segment = scene.seg[i];
       if (segment.k === "p") {
-        page.appendChild(prose(segment.h));
+        page.appendChild(prose(segment.h, "p" + i));
       } else if (segment.k === "if") {
         // Conditions that fail render NOTHING — no placeholder, no gap. A
         // greyed-out paragraph would tell the reader something the writer
-        // specifically chose not to tell them.
-        if (evaluateConditions(segment.c, state.values)) page.appendChild(prose(segment.h));
+        // specifically chose not to tell them. Asked through gate(), so
+        // the answer holds for the rest of the walk (v0.92.0).
+        if (gate("g" + i, segment.c)) page.appendChild(prose(segment.h, "g" + i));
       } else if (segment.k === "c") {
         var list = choiceList(segment.o);
         if (list) page.appendChild(list);
@@ -477,6 +525,7 @@ export function pageRuntime(): string {
       state.trail = pendingSave.trail || [];
       pendingSave = null;
       firstRender = false;
+      newWalk();
       render();
     });
     var no = element("button", null);
@@ -506,6 +555,7 @@ export function pageRuntime(): string {
       state.values[action.variableId] = applyVariableAction(state.values[action.variableId], variable, action);
     }
     state.scene = choice.t;
+    newWalk();
     render();
   }
 
@@ -514,15 +564,23 @@ export function pageRuntime(): string {
     if (!previous) return;
     state.scene = previous.scene;
     state.values = previous.values;
+    newWalk();
     render();
   }
 
   function restart() {
+    // A restart is a new VISIT even when it lands on the scene the reader
+    // is already in: without this, restarting from the start scene kept
+    // its conversation spent (Play Mode keys the same reset on its play
+    // token for the same reason). Found in E3.1 while lining the page up
+    // with Play Mode.
+    talkScene = null;
     state.scene = STORY.start;
     state.values = freshValues();
     state.trail = [];
     pendingSave = null;
     firstRender = false;
+    newWalk();
     render();
   }
 

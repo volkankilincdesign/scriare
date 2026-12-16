@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { generateHTML } from "@tiptap/core";
 import { useProjectStore } from "../state/projectStore";
 import { EMPTY_DOC } from "../types/project";
@@ -17,6 +17,9 @@ import { LAYER_ORDER, boxLayerCss, collectProjectBoxes } from "../styles/choiceB
 import { usePlayGroundStore } from "../state/playGroundStore";
 import { READING_GROUNDS } from "../export/readingThemes";
 import type { RuntimeContext } from "./types";
+import { pruneGates } from "./gates";
+import type { GateDecider } from "./gates";
+import { evaluateConditions } from "../types/variables";
 
 export function PlayRuntime() {
   const project = useProjectStore((s) => s.project);
@@ -80,9 +83,53 @@ export function PlayRuntime() {
     setClosedDialogues((prev) => (prev[blockId] ? prev : { ...prev, [blockId]: true }));
   }, []);
 
+  /**
+   * The WALK (v0.92.0) — one pass down the scene, from entering it to
+   * leaving it. Conversation state above belongs to the VISIT and survives
+   * a choice that leads back into the same scene (it always has: the store
+   * keeps the same scene id, so nothing above resets). Gate answers belong
+   * to the walk, which every navigation starts afresh — a self-loop
+   * included — so a hub scene a reader returns to by a choice reads its
+   * conditional text against the values that choice just set.
+   */
+  const [walk, setWalk] = useState(0);
+  const goToScene = useCallback(
+    (sceneId: string) => {
+      setWalk((w) => w + 1);
+      goToPlayScene(sceneId);
+    },
+    [goToPlayScene],
+  );
+
+  /**
+   * SHOWN IS SHOWN (v0.92.0, W-E1). Each gate is asked once per walk, the
+   * first time the walk reaches it, and keeps its answer — so a line said
+   * in a conversation below cannot take back, or bring in, text the reader
+   * has already read above it. Held in a ref and filled during render: the
+   * answer must be fixed by the same pass that first draws the gate, and a
+   * state update there would draw it twice. See runtime/gates.ts.
+   */
+  const walkKey = `${playSceneId ?? ""}|${playToken}|${walk}`;
+  const gateAnswers = useRef<{ key: string; answers: Map<string, boolean> }>({
+    key: "",
+    answers: new Map(),
+  });
+  if (gateAnswers.current.key !== walkKey) gateAnswers.current = { key: walkKey, answers: new Map() };
+  const decideGate: GateDecider = useCallback(
+    (path, conditions) => {
+      const answers = gateAnswers.current.answers;
+      const known = answers.get(path);
+      if (known !== undefined) return known;
+      const answer = evaluateConditions(conditions, project?.variables ?? [], playVariableValues);
+      answers.set(path, answer);
+      return answer;
+    },
+    [project?.variables, playVariableValues],
+  );
+
   const runtimeContext: RuntimeContext = useMemo(
     () => ({
-      goToScene: goToPlayScene,
+      goToScene,
       applyActions: applyVariableActions,
       // The read side, added with Conditions (v0.30.0) — see runtime/types.ts.
       variables: project?.variables ?? [],
@@ -95,9 +142,10 @@ export function PlayRuntime() {
       closedDialogues,
       sayLine,
       closeDialogue,
+      decideGate,
     }),
     [
-      goToPlayScene,
+      goToScene,
       applyVariableActions,
       project?.variables,
       project?.choiceStyles,
@@ -108,6 +156,7 @@ export function PlayRuntime() {
       closedDialogues,
       sayLine,
       closeDialogue,
+      decideGate,
     ],
   );
 
@@ -126,15 +175,24 @@ export function PlayRuntime() {
     // read from the entity list directly, so the order only matters in
     // that both must happen before the document becomes HTML.
     const spoken = applySpeakerPrefixes(resolved, project?.entities ?? [], project?.playerName);
-    return splitDocumentIntoSegments(spoken).map((segment) => {
-      if (segment.kind === "block") return segment;
-      try {
-        return { ...segment, html: generateHTML(segment.content, RUNTIME_EXTENSIONS) };
-      } catch {
-        return { ...segment, html: "" };
-      }
-    });
+    // v0.92.0 — prose is no longer turned into HTML here, once per scene:
+    // a Conditional nested in a callout, quote or list is asked at render
+    // time like any other gate (see proseHtml below).
+    return splitDocumentIntoSegments(spoken);
   }, [scene, project?.entities]);
+
+  /**
+   * A prose segment's HTML with every nested gate asked first ("every gate
+   * counts"). Its gates are keyed `p<index>/<n>`, a top-level Conditional's
+   * `g<index>`, so the two kinds can never share an answer.
+   */
+  function proseHtml(content: Parameters<typeof generateHTML>[0], index: number): string {
+    try {
+      return generateHTML(pruneGates(content, `p${index}`, decideGate), RUNTIME_EXTENSIONS);
+    } catch {
+      return "";
+    }
+  }
 
   /**
    * The segments the reader is allowed to see right now: everything up to
@@ -306,7 +364,7 @@ export function PlayRuntime() {
                     // preview. Additive: nothing in the app styles
                     // .scriare-prose, so this changes no pixel.
                     className={`scriare-prose ${READING_PROSE_CLASS}`}
-                    dangerouslySetInnerHTML={{ __html: segment.html }}
+                    dangerouslySetInnerHTML={{ __html: proseHtml(segment.content, index) }}
                   />
                 ),
               )}

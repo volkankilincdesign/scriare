@@ -1,0 +1,1 @@
+{"story":"07-dialogue-spent-repeatable","steps":[{"choose":2,"expectError":"locked"},0,0,"save","load",0,1,1,1]}
