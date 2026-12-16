@@ -46,6 +46,12 @@
  * alone (a scratch project imported headless by Godot's own importer). The
  * baseline and the final check run all three parts.
  *
+ * G3.2 adds ten Godot rows for the drop-in dialogue box and the sample
+ * (NAME=g3.2 runs them), marked `check: "ui"`: judged by
+ * engines/godot/tests/ui/test_dialogue_box.gd alone, which plays stories
+ * 04, 07, 12, 13 and the sample through the box with key presses and
+ * clicks. The baseline and the final check run it too.
+ *
  * Every `from` must occur EXACTLY ONCE in its file (G1.2's rule): a
  * pattern that matches twice would break the wrong place, or two places,
  * and still look like a control. Such a row is reported and not run.
@@ -377,6 +383,78 @@ const TABLES = {
       from: "\t\tif ResourceLoader.exists(path):\n",
       to: "\t\tif false:\n",
     },
+    // G3.2: the drop-in dialogue box and the sample. Judged by the box's
+    // smoke test alone (see the header).
+    {
+      name: "G3.2 ui: a locked option's reason is not drawn",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\t\t\trow.add_child(reason)\n",
+      to: "\t\t\treason.queue_free() # (control: reason not drawn)\n",
+    },
+    {
+      name: "G3.2 ui: Enter and Space do not go on",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\tif _state == State.READING and event.is_action_pressed(\"ui_accept\"):\n",
+      to: "\tif false:\n",
+    },
+    {
+      name: "G3.2 ui: a click on the box does not go on",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\t\taccept_event()\n\t\t_advance()\n",
+      to: "\t\taccept_event()\n",
+    },
+    {
+      name: "G3.2 ui: narration shows a (blank) speaker name",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\t_speaker.visible = speaker != \"\"\n",
+      to: "\t_speaker.visible = true\n",
+    },
+    {
+      name: "G3.2 ui: options appear with nothing focused",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\t\t\tbutton.grab_focus()\n",
+      to: "\t\t\tpass # (control: no focus)\n",
+    },
+    {
+      name: "G3.2 ui: a locked option is drawn enabled",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\t\tbutton.disabled = option.locked\n",
+      to: "\t\tbutton.disabled = false\n",
+    },
+    {
+      name: "G3.2 ui: the line picked in a conversation is not drawn",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\t\t_queue.append({\"name\": picked.name, \"text\": picked.text})\n",
+      to: "\t\tpass # (control: picked line dropped)\n",
+    },
+    {
+      name: "G3.2 ui: keep_lines ignored",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\tif keep_lines > 0 and not _shown.is_empty():\n",
+      to: "\tif false:\n",
+    },
+    {
+      name: "G3.2 ui: story_finished never emitted",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\tstory_finished.emit(kind)\n",
+      to: "\tpass # (control: never finished)\n",
+    },
+    {
+      name: "G3.2 sample: not the project's main scene",
+      check: "ui",
+      file: join(root, "engines/godot/project.godot"),
+      from: "run/main_scene=\"res://sample/main.tscn\"\n",
+      to: "",
+    },
   ],
 };
 
@@ -416,6 +494,7 @@ function run(command, args) {
  */
 async function check(kind = "conformance") {
   if (kind === "import") return importTest();
+  if (kind === "ui") return uiTest();
   const golden = await run(process.execPath, [join(root, "conformance/check.mjs"), "--runtime", runtime, "--quiet"]);
   // The errors pass (G2) prints its own summary before the goldens'.
   const lines = golden.stdout.trim().split("\n");
@@ -433,6 +512,7 @@ async function check(kind = "conformance") {
     parts.push({ red: !passed, out: passed ? "unit tests green" : `unit tests RED${failing.length ? `: ${failing.join("; ")}` : ""}` });
   }
   if (kind === "all" && CONTROLS.some((c) => c.check === "import")) parts.push(await importTest());
+  if (kind === "all" && CONTROLS.some((c) => c.check === "ui")) parts.push(await uiTest());
   return { red: parts.some((p) => p.red), out: parts.map((p) => p.out).join(" | ") };
 }
 
@@ -443,6 +523,22 @@ async function importTest() {
   const green = !r.error && summary !== null && summary[1] === summary[2];
   const failing = r.stdout.split("\n").filter((l) => l.startsWith("✗")).map((l) => l.replace(/^✗ /, "").replace(/ — .*/, ""));
   return { red: !green, out: green ? `import ${summary[0].split(" ")[0]}` : `import RED${failing.length ? `: ${failing.join("; ")}` : ""}` };
+}
+
+/**
+ * engines/godot/tests/ui/test_dialogue_box.gd (G3.2): green only on its own
+ * "N/N" with N = N, exit 0 and no script error (Godot's exit code alone is
+ * not trusted, G1.1). The test quits itself after 60 s if it hangs.
+ */
+async function uiTest() {
+  const r = await run(godotBinary, [
+    "--headless", "--no-header", "--path", join(root, "engines/godot"),
+    "--script", "res://tests/ui/test_dialogue_box.gd",
+  ]);
+  const summary = r.stdout.match(/^(\d+)\/(\d+) dialogue box checks passed$/m);
+  const green = !r.error && summary !== null && summary[1] === summary[2] && !/SCRIPT ERROR|Parse Error/.test(r.stderr);
+  const failing = r.stdout.split("\n").filter((l) => l.startsWith("✗")).map((l) => l.replace(/^✗ /, "").replace(/ — .*/, ""));
+  return { red: !green, out: green ? `ui ${summary[1]}/${summary[2]}` : `ui RED${failing.length ? `: ${failing.slice(0, 3).join("; ")}${failing.length > 3 ? ` (+${failing.length - 3})` : ""}` : summary ? "" : " (no summary: script error or hang)"}` };
 }
 
 const occurrences = (text, from) => (from === "" ? 0 : text.split(from).length - 1);

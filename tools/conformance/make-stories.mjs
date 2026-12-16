@@ -37,43 +37,18 @@
 import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { storyKit } from "./story-kit.mjs";
+import { loadApp } from "./app-bundle.mjs";
 import { makeStressStory } from "./make-stress-story.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
 const storiesDir = join(root, "conformance/stories");
 const scriptsDir = join(root, "conformance/scripts");
-const buildDir = join(root, "conformance/.build");
 const CHECK = process.argv.includes("--check");
 
-/* ── the app's code, bundled ───────────────────────────────────────── */
-
-async function loadApp() {
-  const { build } = await import(pathToFileURL(join(root, "node_modules/esbuild/lib/main.js")).href);
-  await mkdir(buildDir, { recursive: true });
-  const entry = join(buildDir, "app-entry.ts");
-  await writeFile(
-    entry,
-    [
-      'export { normalizeProject } from "../../src/renderer/src/types/project";',
-      'export { buildEngineStory, serializeEngineStory } from "../../src/renderer/src/export/engine/buildEngineStory";',
-      "",
-    ].join("\n"),
-  );
-  const outfile = join(buildDir, "app.mjs");
-  await build({
-    entryPoints: [entry],
-    bundle: true,
-    platform: "node",
-    format: "esm",
-    outfile,
-    jsx: "automatic",
-    logLevel: "error",
-  });
-  return import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
-}
+/* ── the app's code, bundled (tools/conformance/app-bundle.mjs) ───── */
 
 /* ── the stories ───────────────────────────────────────────────────── */
 
@@ -717,7 +692,7 @@ story("18-effects-before-close", () => {
 
 /* ── write (or check) ───────────────────────────────────────────── */
 
-const app = await loadApp();
+const app = await loadApp(join(root, "conformance/.build"));
 const files = new Map();
 for (const { name, make } of STORIES) {
   const { project, scripts } = make();

@@ -1,8 +1,9 @@
 ; Scriare for Godot — the runtime's own project (engine/plan.md §4.2).
 ;
-; No main scene yet: G3.2 sets the sample. This project exists so the
-; runtime can be run headless by the conformance check and the unit tests,
-; and so Volkan can open it in the Godot 4.8 editor (W-G3).
+; The main scene is the sample (G3.2): F5 plays sample/stories/
+; sample.scriare-engine in the drop-in dialogue box. The project also exists
+; so the runtime can be run headless by the conformance check and the unit
+; tests, and so Volkan can open it in the Godot 4.8 editor (W-G3).
 ;
 ; Every untyped declaration is an ERROR, not a warning (engine/sessions.md,
 ; Phase G): a runtime that other people's games call should say what each
@@ -24,6 +25,7 @@ config_version=5
 
 config/name="Scriare for Godot"
 config/description="Plays stories exported from Scriare's Engine tab (.scriare-engine)."
+run/main_scene="res://sample/main.tscn"
 config/features=PackedStringArray("4.8")
 
 [debug]

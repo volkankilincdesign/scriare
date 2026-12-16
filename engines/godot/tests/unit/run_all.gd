@@ -8,7 +8,9 @@ extends SceneTree
 ## so a shell or CI can rely on it. (The conformance transcripts are a
 ## separate check: node conformance/check.mjs --runtime godot. The save/load
 ## test reads the same scripts and goldens, played with a save at every
-## point; the loading test reads conformance/errors/, G2.)
+## point; the loading test reads conformance/errors/, G2. The dialogue
+## box has its own test, tests/ui/test_dialogue_box.gd, G3.2: it needs
+## frames, and these run synchronously.)
 
 const TESTS: Array[Script] = [
 	preload("res://tests/unit/test_conditions.gd"),

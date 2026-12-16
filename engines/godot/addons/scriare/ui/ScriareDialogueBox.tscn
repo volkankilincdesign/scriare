@@ -1,0 +1,61 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/scriare/ui/scriare_dialogue_box.gd" id="1_box"]
+[ext_resource type="Theme" path="res://addons/scriare/ui/scriare_theme.tres" id="2_theme"]
+
+[node name="ScriareDialogueBox" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_box")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -32.0
+offset_right = -32.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Body" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Kept" type="VBoxContainer" parent="Panel/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Speaker" type="Label" parent="Panel/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"ScriareSpeaker"
+
+[node name="Text" type="Label" parent="Panel/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="Panel/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"ScriareHint"
+text = "Continue"
+horizontal_alignment = 2
+
+[node name="Options" type="VBoxContainer" parent="Panel/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2

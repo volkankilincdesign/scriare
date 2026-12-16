@@ -1,0 +1,305 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "The Last Train",
+  "author": "Scriare",
+  "language": "en",
+  "playerName": "You",
+  "startScene": "platform",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [
+    {
+      "id": "v-asked",
+      "name": "asked_about_trains",
+      "displayName": "Asked about trains",
+      "displayKey": "v_asked_about_trains",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "v-ticket",
+      "name": "has_ticket",
+      "displayName": "A ticket",
+      "displayKey": "v_a_ticket",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "characters": [
+    {
+      "id": "e-mara",
+      "name": "Mara"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "platform",
+      "key": "s_the-platform",
+      "title": "The platform",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "The last train left an hour ago. The platform lamps hum, and the timetable has nothing more to say."
+        },
+        {
+          "kind": "line",
+          "key": "t_k2",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "A sign over the timetable, in two languages: “Son tren 23.40 · İyi yolculuklar, güle güle.” Under it, smaller: Last train 23.40, have a good journey."
+        },
+        {
+          "kind": "line",
+          "key": "t_k3",
+          "form": "paragraph",
+          "speaker": "e-mara",
+          "text": "You're late. Everyone's late tonight."
+        },
+        {
+          "kind": "dialogue",
+          "id": "b_k1",
+          "lines": [
+            {
+              "key": "d_k1",
+              "text": "Is there another train tonight?",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k1-r",
+                "speaker": "e-mara",
+                "text": "The night train, if it stops. It doesn't always. Wait at the far end where the lamp still works, and wave at the driver when you see the lights; they like being asked, and on a night like this they sometimes listen."
+              },
+              "after": "stay",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-asked",
+                  "op": "set",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "key": "d_k2",
+              "text": "Can I wait in the office?",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k2-r",
+                "speaker": "e-mara",
+                "text": "Office is closed. The bench is free."
+              },
+              "after": "stay",
+              "target": null,
+              "repeatable": true,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "d_k3",
+              "text": "Thanks. That's all.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k3-r",
+                "speaker": "e-mara",
+                "text": "Mind the gap."
+              },
+              "after": "end",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        },
+        {
+          "kind": "line",
+          "key": "t_k4",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "She goes back to her lamp."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "Wait for the night train",
+              "speaker": null,
+              "target": "night-train",
+              "when": [
+                {
+                  "variable": "v-asked",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": "c_k1-why",
+                "text": "Ask Mara about trains first."
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k2",
+              "text": "Show Mara your ticket",
+              "speaker": null,
+              "target": "stamped",
+              "when": [
+                {
+                  "variable": "v-ticket",
+                  "compare": "eq",
+                  "value": true,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "lock",
+              "lockReason": {
+                "key": null,
+                "text": "Requires A ticket"
+              },
+              "effects": []
+            },
+            {
+              "key": "c_k3",
+              "text": "Check your coat pockets",
+              "speaker": null,
+              "target": "pockets",
+              "when": [
+                {
+                  "variable": "v-ticket",
+                  "compare": "eq",
+                  "value": false,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "c_k4",
+              "text": "Walk into town",
+              "speaker": null,
+              "target": "town",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pockets",
+      "key": "s_your-pockets",
+      "title": "Your pockets",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k5",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Keys, a receipt, and a crumpled ticket you forgot you bought."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k5",
+              "text": "Back to the platform",
+              "speaker": null,
+              "target": "platform",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-ticket",
+                  "op": "set",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "night-train",
+      "key": "s_the-night-train",
+      "title": "The night train",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k6",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Headlights, at last, low on the rails. You wave, and the train slows."
+        },
+        {
+          "kind": "line",
+          "key": "t_k7",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "The doors open on an empty carriage, warm and lit."
+        }
+      ]
+    },
+    {
+      "id": "stamped",
+      "key": "s_a-stamped-ticket",
+      "title": "A stamped ticket",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k8",
+          "form": "paragraph",
+          "speaker": "e-mara",
+          "text": "This is for yesterday."
+        },
+        {
+          "kind": "line",
+          "key": "t_k9",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "She stamps it anyway, and points you at the bench."
+        }
+      ]
+    },
+    {
+      "id": "town",
+      "key": "s_into-town",
+      "title": "Into town",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k10",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "The road is longer in the dark. One window is still lit above the bakery."
+        }
+      ]
+    }
+  ]
+}

@@ -4,11 +4,13 @@ The Godot addon's own versions (tags `godot-vX.Y.Z`), separate from the
 Scriare app's. A runtime release is never marked Latest on GitHub: the
 app's download link is built on Latest.
 
-## 0.1.0-dev (unreleased)
+## 0.1.0 (unreleased)
 
-Built in the engine sessions G1.1–G3.1, inside the Scriare repo (app
-v0.92.1–v0.92.6). Nothing is published yet: 0.1.0 ships at G4, with a
-playable web demo and the app's own public release.
+Built in the engine sessions G1.1–G3.2, inside the Scriare repo (app
+v0.92.1–v0.92.7). Nothing is published yet: 0.1.0 ships at G4, with a
+playable web demo and the app's own public release. G3.2 finished the
+feature list, so the version is 0.1.0 now; only W-G3's findings and the
+release itself are left.
 
 **What it does.** Reads a `.scriare-engine` file (format version 1) and
 plays it: lines, choices, conditional text, effects, conversations,
@@ -114,3 +116,44 @@ Six more sabotages (twenty-eight in all), each turning the import test red:
 no importer registered, the importer returning OK without saving, a broken
 file imported as a story, a broken file failing its import, two stories
 sharing one resource's data, and `load_from_file` without the fallback.
+
+**The dialogue box and the sample (G3.2).** `ui/ScriareDialogueBox.tscn`
+plays a story with no code: drop it into a scene, drag the imported file
+onto its Story slot, press Play. One line at a time with the speaker's
+name above it (none for narration); the options under the last line when
+nothing is left to read; a locked option disabled, with its reason
+underneath; a line picked in a conversation shown, then its reply. Enter,
+Space, a click on the box or the gamepad's A go on; the arrows or the
+D-pad move between options, and focus starts on the first one that can
+be picked. All of it through Godot's own `ui_accept`, `ui_up` and
+`ui_down`, so a game's rebinding applies.
+
+Picked from two mockups: a bottom panel (chosen) and a side column that
+keeps the scene's earlier lines, like a conversation that stays on the
+page. The side column costs no code: `keep_lines` keeps that many earlier
+lines above the current one, and the panel's anchors decide where the box
+sits, so the README's recipe is an anchor preset and one number. The look
+is all in `ui/scriare_theme.tres` (four type variations for the name, the
+reason, the kept lines and the *Continue* hint); the script sets no
+colour or size.
+
+`sample/main.tscn` is now the project's main scene, so **F5** plays
+`sample/stories/sample.scriare-engine`: a short placeholder story (a
+platform, a guard called Mara, a conversation, a locked option with a
+written reason and one with the sentence Scriare builds, three endings,
+Turkish letters on a sign). It is generated with the app's own exporter
+by `tools/engines/make-godot-sample.mjs`, with the `.scriare` project
+beside it, so it can be opened in Scriare, changed, and exported back.
+
+`tests/ui/test_dialogue_box.gd` plays conformance stories 04, 07, 12 and
+13 and the sample through the box the way a player does (key presses and
+clicks through `Input.parse_input_event`, never the box's methods) and
+checks every label and button against the goldens: 47 checks. It sizes
+its window first: headless Godot opens a 64×64 window, the box laid
+itself out above it, and the first run's clicks all missed. Ten
+sabotages, each turning it red: the reason not drawn, Enter and Space not
+going on, a click on the box not going on, a name on narration, no focus
+on the options, a locked option enabled, the picked line dropped,
+`keep_lines` ignored, `story_finished` never sent, and the sample not the
+main scene (thirty-eight Godot controls in all).
+

@@ -1,8 +1,8 @@
 # Scriare for Godot
 
-*Draft, written in G1.3, finished for the runtime in G2 (error messages,
-broken files, performance) and for the importer in G3.1. Scriare for
-Godot 0.1.0-dev. G3.2 adds the drop-in dialogue box and the sample.*
+*Written in G1.3, finished for the runtime in G2 (error messages, broken
+files, performance), for the importer in G3.1 and for the dialogue box and
+the sample in G3.2. Scriare for Godot 0.1.0, not yet released.*
 
 Plays stories written in [Scriare](https://github.com/volkankilincdesign/scriare)
 inside a Godot game: lines, choices, conditions, effects and
@@ -10,8 +10,11 @@ conversations, with the same rules the app plays them by.
 
 You write the story in Scriare, export it from **Export ▸ Engine** as a
 `.scriare-engine` file, and this addon reads that file. The addon is the
-**rules**, not the look: it tells your game what to show and what the
-player may pick, and your game draws it.
+**rules**: it tells your game what to show and what the player may pick.
+To see a story play on day one it also ships a plain **dialogue box** you
+can drop into a scene and restyle (*The dialogue box*, below); a game
+with its own UI ignores the box and calls the runner directly (*Ten
+lines*).
 
 - **Godot 4.8**, standard build. Plain GDScript, statically typed; no C#,
   so it exports to the web.
@@ -31,6 +34,86 @@ player may pick, and your game draws it.
    imported as a story, and imported again whenever you export over it
    from Scriare (see *Importing*).
 3. Put your exported `.scriare-engine` file anywhere under `res://`.
+
+## The dialogue box
+
+`addons/scriare/ui/ScriareDialogueBox.tscn` plays a story with no code:
+
+1. Drop `ScriareDialogueBox.tscn` into a scene (it fills its parent and
+   draws a panel along the bottom).
+2. Drag your imported `.scriare-engine` file onto its **Story** slot in
+   the Inspector.
+3. Press Play.
+
+It shows one line at a time, with the speaker's name above it (none for
+narration). When nothing is left to read it shows what the player may
+pick, under the last line. A locked option is drawn disabled, with its
+reason underneath. Picking a line in a conversation shows that line, then
+the reply.
+
+| To | Mouse | Keyboard | Gamepad |
+|---|---|---|---|
+| Go on to the next line | click the box | Enter, Space | A |
+| Move between options | | ↑ ↓ | D-pad |
+| Pick an option | click it | Enter, Space | A |
+
+These are Godot's own `ui_accept`, `ui_up` and `ui_down` actions, so
+rebinding them in **Project Settings ▸ Input Map** rebinds the box too.
+
+**In the Inspector:** `story`; `autostart` (on: play as soon as the box is
+ready; off: call `play()` yourself); `keep_lines` (0: one line at a time;
+more: that many of the scene's earlier lines stay above the current one,
+dimmed, and clear when a new scene starts).
+
+**From code:** `play(resource = null)` starts (again) from the beginning;
+`play_story(story)` plays a `ScriareStory` you loaded yourself;
+`advance()` and `choose(i)` do what a press does; `get_runner()` returns
+the `ScriareRunner` for `get_var`, `set_var`, `save_state` and its
+signals. The box's own signal is `story_finished(kind)`, with `"ending"`,
+or `"stuck"` when every option on offer is locked.
+
+### Restyling it
+
+Nothing about the look is in the script. Colours, fonts, sizes and the
+panel and button frames are in `ui/scriare_theme.tres`: open it in the
+Theme editor, or give the box (or any parent) your own theme. The box's
+labels use four type variations you can style separately:
+`ScriareSpeaker` (the name), `ScriareReason` (a locked option's reason),
+`ScriareKept` (lines kept by `keep_lines`) and `ScriareHint` (the small
+*Continue*). Where the box sits is the **Panel** node's anchors; its
+nodes (`Panel/Body/Speaker`, `Text`, `Hint`, `Options`, `Kept`) can be
+moved, restyled or given fonts like any Control. Make the scene local
+(right-click it ▸ *Editable Children*, or duplicate the `.tscn`) before
+changing nodes, so an addon update does not overwrite your changes.
+
+### Make it a side column
+
+The look of a conversation that stays on the page (Disco Elysium, Narrat)
+is two changes, no code:
+
+1. Select the box's **Panel** node. In the toolbar, **Anchor preset ▸
+   Right Wide**, then set **Offset Left** to minus the width you want (for
+   example `-480`) and leave a margin on the other sides.
+2. Select the box itself and set **Keep Lines** to, say, `4`.
+
+The scene's earlier lines now stay above the current one in the column,
+dimmed (style them with `ScriareKept`).
+
+### The sample
+
+`sample/main.tscn` is the project's main scene: **F5** plays
+`sample/stories/sample.scriare-engine` in the box, full window, and Enter
+plays it again at the end. Export any story from Scriare over that file
+and press F5 again to play yours (the importer picks it up, no restart).
+`sample.scriare` beside it is the same story as a Scriare project: open
+it in Scriare to see how it was written. Both are generated by
+`tools/engines/make-godot-sample.mjs` in the Scriare repo, with the app's
+own exporter.
+
+**Fonts.** The box uses Godot's default font, which covers Turkish and
+the other Latin scripts, and falls back to the system's fonts for emoji
+and for scripts it lacks. To ship one font everywhere, set it in the
+theme (`default_font`).
 
 ## Ten lines
 
@@ -269,6 +352,6 @@ Each call is meant to fit in a frame. On the 300-scene stress story (a
 
 | Scriare for Godot | Reads `formatVersion` | Tested with | Godot |
 |---|---|---|---|
-| 0.1.0-dev | 1 | Scriare 0.92.x | 4.8 |
+| 0.1.0 (not yet released) | 1 | Scriare 0.92.x | 4.8 |
 
 Changes: `engines/godot/CHANGELOG.md`.

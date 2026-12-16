@@ -18,6 +18,85 @@ omitting them.
 
 ---
 
+## v0.92.7 — A dialogue box for Godot, and a sample that plays on F5 (G3.2)
+
+**Nothing in the app changed.** Pushed, not released: the Engine export's
+public release waits for Scriare for Godot 0.1.0 (G4). Everything here is
+in `engines/godot/` and the tools that build its sample.
+
+### Drop it in, drag the story on, press Play
+
+The Godot addon now ships its own dialogue box,
+`addons/scriare/ui/ScriareDialogueBox.tscn`. Until now the addon was the
+rules only: a game had to draw every line and button itself before it
+could see a story play. The box draws them: one line at a time with the
+speaker's name above it (none for narration), the options under the last
+line once nothing is left to read, a locked option disabled with its
+reason underneath, a picked conversation line and then its reply. Enter,
+Space, a click or the gamepad's A go on; the arrows or the D-pad move
+between options. It is the `ui_accept`/`ui_up`/`ui_down` Godot already
+has, so a game's own key bindings apply.
+
+The design came from two mockups, a bottom panel and a side column that
+keeps the scene's earlier lines in view the way Scriare's own page does;
+the bottom panel was picked. The side column was then kept as an option
+that costs no code: `keep_lines` keeps that many earlier lines above the
+current one, and where the box sits is only the panel's anchors, so the
+README's "Make it a side column" is an anchor preset and one number. The
+screenshot of that recipe was taken from the same scene file, unchanged.
+Every colour and size lives in a theme file with four named styles (the
+name, a locked reason, kept lines, the *Continue* hint); the script sets
+none, so restyling never means editing code.
+
+### A sample, written in Scriare
+
+The Godot project's main scene is now a sample: **F5** plays *The Last
+Train*, a placeholder short enough to read in a minute that still shows
+everything the box draws: narration, a named guard, the player, a
+conversation with a reply long enough to wrap, a locked option with a
+written reason and one with the sentence Scriare builds, Turkish letters
+on a station sign, three endings. It is not hand-written JSON. A new
+`tools/engines/make-godot-sample.mjs` builds it as a Scriare project and
+runs it through the app's own Engine export, the same way the conformance
+stories are made, and writes both files: the `.scriare` beside the
+`.scriare-engine`, so the sample can be opened in Scriare, changed and
+exported back over itself. `--check` proves two runs are byte-identical.
+His demo story replaces it with one export.
+
+To make that possible without copying, the few lines that bundle the app's
+exporter for Node moved out of `make-stories.mjs` into
+`tools/conformance/app-bundle.mjs`, which both generators now import;
+`make-stories.mjs --check` still matches all 60 of its files.
+
+### The test plays it like a player
+
+`engines/godot/tests/ui/test_dialogue_box.gd` drives the box only through
+key presses and mouse clicks (`Input.parse_input_event`), never through
+its methods, over conformance stories 04, 07, 12 and 13 and the sample,
+and compares every label and button with the goldens: 47 checks, about a
+second. Its first run failed every click, and the reason is worth
+writing down: headless Godot opens a 64×64 window, so the box laid itself
+out above the window and the clicks landed on nothing. One click that
+happened to pass was landing by luck, which is the worse finding. The
+test now sizes its window first and goes red if it cannot. It also quits
+itself after 60 seconds, since a script error mid-test would otherwise
+leave headless Godot running for ever (G3.1's lesson).
+
+Ten sabotages in `tools/conformance/runtime-controls.mjs`, each turning it
+red: a locked option's reason not drawn, Enter and Space not going on, a
+click on the box not going on, a name shown on narration, no focus on the
+options, a locked option enabled, the picked conversation line dropped,
+`keep_lines` ignored, `story_finished` never sent, and the sample not the
+project's main scene. 38 Godot controls in all; with everything restored,
+the goldens, unit tests, import test and box test are all green.
+
+Screenshots were rendered by Godot 4.8 itself (OpenGL on a virtual
+display): Turkish letters, emoji, a 24-sentence line wrapping inside the
+panel, and the side column. Whether the real editor on Windows agrees is
+W-G3.
+
+---
+
 ## v0.92.6 — Godot imports the story, and keeps up when it changes (G3.1)
 
 **Nothing in the app changed.** Pushed, not released: the Engine export's

@@ -1,0 +1,532 @@
+{
+  "id": "godot-sample",
+  "name": "The Last Train",
+  "author": "Scriare",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "platform",
+  "scenes": [
+    {
+      "id": "platform",
+      "title": "The platform",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The last train left an hour ago. The platform lamps hum, and the timetable has nothing more to say."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "A sign over the timetable, in two languages: “Son tren 23.40 · İyi yolculuklar, güle güle.” Under it, smaller: Last train 23.40, have a good journey."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": "e-mara",
+              "textAlign": null,
+              "lineId": "t_k3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "You're late. Everyone's late tonight."
+              }
+            ]
+          },
+          {
+            "type": "dialogueBlock",
+            "attrs": {
+              "blockId": "b_k1"
+            },
+            "content": [
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k1",
+                  "speaker": "@player",
+                  "reply": "The night train, if it stops. It doesn't always. Wait at the far end where the lamp still works, and wave at the driver when you see the lights; they like being asked, and on a night like this they sometimes listen.",
+                  "replySpeaker": "e-mara",
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [
+                    {
+                      "id": "a_k1",
+                      "variableId": "v-asked",
+                      "operation": "set",
+                      "value": true
+                    }
+                  ],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Is there another train tonight?"
+                  }
+                ]
+              },
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k2",
+                  "speaker": "@player",
+                  "reply": "Office is closed. The bench is free.",
+                  "replySpeaker": "e-mara",
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": true,
+                  "conditions": [],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Can I wait in the office?"
+                  }
+                ]
+              },
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k3",
+                  "speaker": "@player",
+                  "reply": "Mind the gap.",
+                  "replySpeaker": "e-mara",
+                  "after": "end",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Thanks. That's all."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k4"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "She goes back to her lamp."
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k2"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k1",
+                  "targetSceneId": "night-train",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k1",
+                      "variableId": "v-asked",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "whenUnmet": "lock",
+                  "lockReason": "Ask Mara about trains first.",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Wait for the night train"
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k2",
+                  "targetSceneId": "stamped",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k2",
+                      "variableId": "v-ticket",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "whenUnmet": "lock",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Show Mara your ticket"
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k3",
+                  "targetSceneId": "pockets",
+                  "actions": [],
+                  "conditions": [
+                    {
+                      "id": "q_k3",
+                      "variableId": "v-ticket",
+                      "comparator": "eq",
+                      "value": false
+                    }
+                  ],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Check your coat pockets"
+                  }
+                ]
+              },
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k4",
+                  "targetSceneId": "town",
+                  "actions": [],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Walk into town"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-platform"
+    },
+    {
+      "id": "pockets",
+      "title": "Your pockets",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k5"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Keys, a receipt, and a crumpled ticket you forgot you bought."
+              }
+            ]
+          },
+          {
+            "type": "choiceBlock",
+            "attrs": {
+              "blockId": "b_k3"
+            },
+            "content": [
+              {
+                "type": "choiceOption",
+                "attrs": {
+                  "optionId": "c_k5",
+                  "targetSceneId": "platform",
+                  "actions": [
+                    {
+                      "id": "a_k2",
+                      "variableId": "v-ticket",
+                      "operation": "set",
+                      "value": true
+                    }
+                  ],
+                  "conditions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null,
+                  "speaker": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Back to the platform"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 420,
+        "y": 120
+      },
+      "order": 1,
+      "titleKey": "s_your-pockets"
+    },
+    {
+      "id": "night-train",
+      "title": "The night train",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k6"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Headlights, at last, low on the rails. You wave, and the train slows."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k7"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The doors open on an empty carriage, warm and lit."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 760,
+        "y": 120
+      },
+      "order": 2,
+      "titleKey": "s_the-night-train"
+    },
+    {
+      "id": "stamped",
+      "title": "A stamped ticket",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": "e-mara",
+              "textAlign": null,
+              "lineId": "t_k8"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "This is for yesterday."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "She stamps it anyway, and points you at the bench."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 1100,
+        "y": 120
+      },
+      "order": 3,
+      "titleKey": "s_a-stamped-ticket"
+    },
+    {
+      "id": "town",
+      "title": "Into town",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k10"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "The road is longer in the dark. One window is still lit above the bakery."
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 1440,
+        "y": 120
+      },
+      "order": 4,
+      "titleKey": "s_into-town"
+    }
+  ],
+  "content": [
+    {
+      "id": "platform",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    },
+    {
+      "id": "pockets",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 1
+    },
+    {
+      "id": "night-train",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 2
+    },
+    {
+      "id": "stamped",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 3
+    },
+    {
+      "id": "town",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 4
+    }
+  ],
+  "favorites": [],
+  "variables": [
+    {
+      "id": "v-asked",
+      "name": "asked_about_trains",
+      "displayName": "Asked about trains",
+      "type": "boolean",
+      "defaultValue": false
+    },
+    {
+      "id": "v-ticket",
+      "name": "has_ticket",
+      "displayName": "A ticket",
+      "type": "boolean",
+      "defaultValue": false
+    }
+  ],
+  "entities": [
+    {
+      "id": "e-mara",
+      "kind": "character",
+      "name": "Mara",
+      "aliases": [],
+      "content": {
+        "type": "doc",
+        "content": []
+      }
+    }
+  ],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}
