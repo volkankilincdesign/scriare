@@ -18,6 +18,104 @@ omitting them.
 
 ---
 
+## v0.92.1 — Scriare for Godot, first light (G1.1)
+
+**The engine file now plays in a real engine.** `engines/godot/` holds the
+start of Scriare for Godot: a typed GDScript loader (`ScriareStory`),
+the rules (`ScriareRunner`, with `conditions.gd` and `effects.gd`), an
+empty editor plugin for the importer to live in later, and a conformance
+runner that plays the same scripted playthroughs as the TypeScript
+reference and prints the same transcript. `node conformance/check.mjs
+--runtime godot` now runs it and compares with the goldens byte for byte.
+Stories 01 to 05, the session's target, match. So do the other fifteen
+scripts, which is less of a triumph than it sounds (see below). Nothing in
+the app changed. This version exists because every session that changes
+files gets its own number, and none of it is a public release: v0.92.0's
+public release still waits for G1.2.
+
+### Written from the reference, not from the page
+
+The runner is a transliteration of `src/shared/engine/runner.ts`, not of
+the exported page. The page redraws the whole scene on every click and
+needs a memo to keep "shown is shown". The reference walks each stretch of
+a scene once, so every gate is asked once by construction and there is
+nothing to remember or save. Godot copies that shape. It also means the
+walk could not be split the way the session plan split it ("lines and
+choices now, conversations in G1.2"): where the walk stops *is* the open
+conversation. So the whole walk came across at once, and stories 06 to 14
+pass too. G1.2 keeps its own done-when (all fourteen, story 14 timed) but
+starts from green. Save and load are left for G1.3 as planned.
+
+### What Godot does differently, and how it was caught
+
+- **Numbers.** Godot's JSON parser reads every number as a float, so `3`
+  comes back as `3.0`, and its own `JSON.stringify` prints `3.0` and sorts
+  keys alphabetically. Either would fail every golden on a cosmetic
+  difference. The loader turns whole floats back into ints (a game asking
+  for a counter gets `3`), and the conformance runner writes JSON the way
+  JavaScript does, with its own small writer. A sabotage that leaves the
+  floats alone fails all twenty transcripts.
+- **Class names need a cache.** Godot resolves `class_name ScriareStory`
+  from a cache it builds when a project is opened or imported. A script
+  run straight from the command line on a fresh checkout has none, so the
+  runtime could not even name itself, and Godot then sat waiting forever
+  rather than exiting. The check now imports the project first whenever
+  the cache is missing or stale, and gives every run a timeout.
+- **"Untyped is an error" was switched off where it mattered.** The project
+  makes every untyped declaration an error, as the plan asks. The first
+  sabotage (an untyped `var` in `effects.gd`) sailed through: Godot skips
+  warnings for everything under `addons/` by default, which is exactly
+  where the runtime lives. The project now turns that exclusion off. A
+  game that copies the addon keeps its own settings, so this strictness
+  never reaches anyone else's project.
+- **Godot's exit code cannot be trusted.** With that sabotage in place,
+  `--check-only` still exited 0, and a real run exited 0 and printed a full
+  transcript in which `effects.gd` had failed to compile and every effect
+  had quietly done nothing. That is the most dangerous kind of green: the
+  check would have compared a story with no effects against the goldens
+  and merely reported a difference, never the cause. So for Godot, any
+  `SCRIPT ERROR` or `ERROR` on stderr now fails the run (and a compile
+  pre-flight fails the whole check with Godot's own message) whatever the
+  exit code and stdout say.
+
+### The evaluator matrix, for engines that cannot run the app
+
+`tests/export-evaluator.spec.mjs` holds the app's evaluator to every copy
+of it over 966 condition and 93 effect cases, mistyped values included,
+each passed through the real Engine exporter. Godot cannot run that spec,
+so it now also writes the matrix out as an engine meets it,
+`conformance/cases/evaluator.json`: each case's exported variable and
+conditions (or effects) beside **the app's** answer. It is written once
+and compared on every run (`WRITE_CASES=1` rewrites it), and Godot's unit
+test (`tests/unit/run_all.gd`) checks all 1,059 cases. Two new negative
+controls prove the comparison is real: a flipped answer in the committed
+file, and the app's own `gte` moved off by one. Both go red. Unity's C#
+core will read the same file.
+
+### Two findings about the tests themselves
+
+- **The matrix has no deleted-variable case.** A sabotage that applied
+  `not` to a gate whose variable was deleted passed all 1,059 cases. The
+  conformance stories do cover it (story 03's "a deleted variable,
+  negated"), and the Godot check went red on two scripts, so the rule is
+  held, by one of the two checks rather than both.
+- **Save and load prove nothing yet.** A `"save"` or `"load"` step writes
+  nothing to the transcript, so story 07 passes in Godot with both treated
+  as no-ops (marked as such in the runner, not hidden). The step only
+  becomes a test when a load goes into a **fresh** runner, which is G1.3's
+  job. Written into the conformance README.
+
+### Smaller things
+
+- `check.mjs` gained a per-run timeout (120 s) for every runtime, so a
+  runtime that hangs fails instead of stalling the suite.
+- Story 14 (300 scenes, 195 steps) plays in about a quarter of a second in
+  Godot, Godot's own start-up included.
+- Godot's `.uid` files are committed beside each script, as Godot 4.4 and
+  later expect. `.godot/` stays out of the repo.
+
+---
+
 ## v0.92.0 — Engine export
 
 **A story written in Scriare can now go into a game.** Export has a fourth

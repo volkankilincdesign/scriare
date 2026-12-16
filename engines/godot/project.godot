@@ -1,0 +1,30 @@
+; Scriare for Godot — the runtime's own project (engine/plan.md §4.2).
+;
+; No main scene yet: G3.2 sets the sample. This project exists so the
+; runtime can be run headless by the conformance check and the unit tests,
+; and so Volkan can open it in the Godot 4.8 editor (W-G3).
+;
+; Every untyped declaration is an ERROR, not a warning (engine/sessions.md,
+; Phase G): a runtime that other people's games call should say what each
+; value is. Godot prints a parse error and refuses the script, so the
+; conformance check goes red rather than passing on an untyped file.
+;
+; exclude_addons=false matters: Godot skips warnings for everything under
+; res://addons/ by default, which is exactly where the runtime lives, so
+; without it the rule above would check only the tests (found in G1.1). A
+; game that copies addons/scriare/ keeps its own settings, so this
+; strictness never reaches anyone else's project.
+
+config_version=5
+
+[application]
+
+config/name="Scriare for Godot"
+config/description="Plays stories exported from Scriare's Engine tab (.scriare-engine)."
+config/features=PackedStringArray("4.8")
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/exclude_addons=false
+

@@ -19,7 +19,8 @@ Written in session E3.1 (16 Dec 2026). The contract below is copied from
 | `page/NN-name[-x].jsonl` | What a reader of the **exported page** saw, playing each script | `tests/conformance.spec.mjs` (E3.1b) |
 | `golden/NN-name[-x].jsonl` | The expected transcripts every runtime must reproduce | the reference runtime (E3.2), only through `check.mjs --write-golden` |
 | `reference-cli.mjs` | The reference runtime (`src/shared/engine/`) on the command line | E3.2 |
-| `check.mjs` | Runs a runtime over every script and compares | E3.2 |
+| `check.mjs` | Runs a runtime over every script and compares | E3.2 (Godot wired in G1.1) |
+| `cases/evaluator.json` | The evaluator case matrix as an engine runtime meets it: each case's exported variable and conditions (or effects), with the app's answer | `tests/export-evaluator.spec.mjs` (G1.1), never by hand |
 | `.build/` | Bundles the generator and the reference CLI compile into | gitignored |
 
 Regenerate the stories with `node tools/conformance/make-stories.mjs`;
@@ -124,7 +125,7 @@ action and reports that error code. The page driver skips `"save"`,
 | `--runtime` | Command |
 |---|---|
 | `reference` | `node conformance/reference-cli.mjs <story> <script>`: the TS reference runtime (`src/shared/engine/`), bundled on first use into `.build/` |
-| `godot` | `godot --headless --path engines/godot --script res://tests/conformance_runner.gd -- <story> <script>` |
+| `godot` | `godot --headless --no-header --path engines/godot --script res://tests/conformance_runner.gd -- <story> <script>` (G1.1). `--no-header` keeps Godot's version banner off stdout. `GODOT` names the binary when `godot` is not on PATH |
 | `unity-core` | the net8.0 console runner in `engines/unity/dotnet/Scriare.Conformance/` |
 
 `node conformance/check.mjs --runtime <name>` runs every script and
@@ -234,7 +235,7 @@ least one script step.
 | Endings; stuck on a locked gate, on hidden gates, on a locked-only conversation | 11 · four scripts | each script's end |
 | Speakers, the player's name, a deleted and a blank speaker (narration), mentions with stale labels, group paths | 12 | the first walk |
 | Unicode (Turkish letters, emoji), a hard break, a very long line, exact string compare | 13 | the first walk |
-| Save and load mid-conversation | 07 | steps 4–5 (runtimes only) |
+| Save and load mid-conversation | 07 | steps 4–5 (runtimes only). **Weak on its own** (found in G1.1): a save or load writes nothing, so a runtime that ignores both still passes. Only loading into a FRESH runner makes the step a test; each runtime's conformance runner must do that (Godot: G1.3) |
 | 300 scenes, end to end | 14 · `14-stress-300` | 195 steps |
 
 ## Running the check (E3.2)
@@ -248,8 +249,34 @@ node conformance/check.mjs --runtime reference --write-golden   # the only way t
 
 One line per script, a diff (`-` expected, `+` the runtime) for every
 mismatch, and the exit code: 0 when every script equals, 1 on any
-difference, 2 for a runtime that cannot run yet. `godot` and `unity-core`
-say "not built yet" until G1.1 and U1.1 replace their stubs.
+difference, 2 for a runtime that cannot run yet. `unity-core` says "not
+built yet" until U1.1 replaces its stub.
+
+**Godot (G1.1).** Before the first run, `check.mjs` imports the project
+when Godot's class cache (`engines/godot/.godot/`, gitignored) is missing
+or older than a script: on a fresh checkout `class_name`s such as
+`ScriareStory` do not resolve until it exists. It then compiles the runner
+once (`--check-only`), so a script that does not compile fails at once
+with Godot's own message instead of hanging every run. **Godot's exit code
+is not trusted:** `--check-only` exits 0 on a parse error, and a run whose
+runtime failed to compile can still exit 0 and print a transcript (with
+the broken script's functions quietly doing nothing). So for Godot any
+`SCRIPT ERROR`/`ERROR` on stderr fails the run, whatever stdout says.
+Every run also has a 120 s timeout.
+
+Godot's JSON parser reads every number as a float, and its own
+`JSON.stringify` prints `3.0` and sorts keys. The runtime turns whole
+floats back into ints on load (`scriare_story.gd`), and the conformance
+runner writes JSON exactly as JavaScript does (`tests/js_json.gd`).
+
+**The evaluator matrix for engine runtimes (G1.1).** The 966 condition
+and 93 effect cases of `tests/export-evaluator.spec.mjs` need the app, so
+that spec also writes them out as `cases/evaluator.json`: each case's
+exported variable (its default is the case's starting value) and exported
+conditions or effects, beside the app's answer. It is written when
+missing and compared on every run (`WRITE_CASES=1` rewrites it, for a
+deliberate change only). Godot's unit tests read it:
+`godot --headless --no-header --path engines/godot --script res://tests/unit/run_all.gd`.
 
 **The goldens are the reference runtime's own transcripts**, written only
 by `--write-golden`, so a rewrite always shows as a diff to review. Both

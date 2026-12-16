@@ -35,7 +35,17 @@
  * real Engine exporter (whose coercion of mistyped values is therefore
  * under test too) and played by the runtime. app(raw) must equal
  * runtime(export) on every case, conditions and actions both.
+ *
+ * THE FIXTURE (G1.1). The engine runtimes (Godot, Unity) cannot run this
+ * spec, so the matrix is also written out as they meet it, each case's
+ * exported variable and conditions or effects beside the app's answer, in
+ * conformance/cases/evaluator.json. Their unit tests read that file.
  */
+
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const VARIABLES = [
   { id: "n", name: "Trust", type: "number", defaultValue: 0 },
@@ -102,6 +112,7 @@ export default async function run({ api, check, openExported }) {
       // as the runtime's comparison: app(raw) must equal runtime(export).
       const E = window.__scriareEngine;
       const R = window.__scriareEngineRuntime;
+      const engineConditions = [];
       const reference = cases.map((c, i) => {
         const probe = {
           id: `refprobe${i}`,
@@ -152,6 +163,14 @@ export default async function run({ api, check, openExported }) {
         };
         try {
           const story = R.loadStory(E.serializeEngineStory(E.buildEngineStory(probe)));
+          // The case as an engine runtime meets it (G1.1): the exported
+          // variable (its default is the case's starting value, coerced by
+          // the exporter) and the exported conditions. Written out below as
+          // conformance/cases/evaluator.json for Godot and Unity.
+          engineConditions[i] = {
+            variable: story.data.variables[0],
+            when: story.data.scenes[0].steps[0]?.options?.[0]?.when ?? null,
+          };
           const runner = new R.Runner(story);
           runner.start();
           const offers = runner.options();
@@ -231,6 +250,7 @@ export default async function run({ api, check, openExported }) {
         html: X.buildExportHtml(X.buildExportStory(project)),
         expected,
         reference,
+        engineConditions,
         groups,
         total: cases.length,
         describe: cases.map((c) => ({
@@ -373,6 +393,7 @@ export default async function run({ api, check, openExported }) {
       // and the value is read back with getVar.
       const E = window.__scriareEngine;
       const R = window.__scriareEngineRuntime;
+      const engineEffects = [];
       const reference = cases.map((c, i) => {
         const probe = {
           id: `refact${i}`,
@@ -420,7 +441,12 @@ export default async function run({ api, check, openExported }) {
           entities: [],
         };
         try {
-          const runner = new R.Runner(R.loadStory(E.serializeEngineStory(E.buildEngineStory(probe))));
+          const story = R.loadStory(E.serializeEngineStory(E.buildEngineStory(probe)));
+          engineEffects[i] = {
+            variable: story.data.variables[0],
+            effects: story.data.scenes[0].steps[0]?.options?.[0]?.effects ?? null,
+          };
+          const runner = new R.Runner(story);
           runner.start();
           runner.choose(0);
           const value = runner.getVar(c.variable.id);
@@ -496,6 +522,7 @@ export default async function run({ api, check, openExported }) {
         html: X.buildExportHtml(X.buildExportStory(project)),
         expected: expected.map((v) => ({ value: v, kind: typeof v })),
         reference,
+        engineEffects,
         cases: cases.map((c, i) => ({
           index: i,
           variableId: c.variable.id,
@@ -596,5 +623,64 @@ export default async function run({ api, check, openExported }) {
     "the action matrix is large enough to be evidence",
     actionPlan.cases.length > 40,
     `${actionPlan.cases.length} cases`,
+  );
+
+  /* ────────────────────────────────────────────────────────────────
+     The matrix for engine runtimes (G1.1)
+     ──────────────────────────────────────────────────────────────── */
+
+  // Godot and Unity cannot run this spec: it needs the app. So the same
+  // case matrix is written out as it reaches a game — each case's exported
+  // variable and conditions (or effects) — beside the APP'S answer, which
+  // the checks above have just proved the reference agrees with. The
+  // engine runtimes' unit tests read it (engines/godot/tests/unit/).
+  //
+  // Written when missing; otherwise compared. WRITE_CASES=1 rewrites it,
+  // for a deliberate change to the matrix or the exporter only: the diff
+  // in GitHub Desktop is the review. A difference here means the matrix,
+  // the exporter or the app's evaluator moved, and every engine runtime's
+  // fixture moved with it.
+  const conditionRows = conditionPlan.engineConditions.map((c, i) =>
+    JSON.stringify({ variable: c?.variable ?? null, when: c?.when ?? null, holds: conditionPlan.expected[i] }),
+  );
+  const effectRows = actionPlan.engineEffects.map((c, i) =>
+    JSON.stringify({
+      variable: c?.variable ?? null,
+      effects: c?.effects ?? null,
+      value: actionPlan.expected[i].value,
+      type: actionPlan.expected[i].kind,
+    }),
+  );
+  const casesText =
+    "{\n" +
+    '"about":"Generated by tests/export-evaluator.spec.mjs (WRITE_CASES=1 rewrites it). Each case: the exported variable (default = the starting value) and its conditions or effects, with the app\'s answer. Never edit by hand.",\n' +
+    '"conditions":[\n' +
+    conditionRows.join(",\n") +
+    "\n],\n" +
+    '"effects":[\n' +
+    effectRows.join(",\n") +
+    "\n]\n}\n";
+  const casesFile = join(dirname(fileURLToPath(import.meta.url)), "../conformance/cases/evaluator.json");
+  const incomplete = [...conditionPlan.engineConditions, ...actionPlan.engineEffects].filter(
+    (c) => !c || !c.variable || !Array.isArray(c.when ?? c.effects),
+  ).length;
+  let casesState;
+  if (incomplete === 0 && (process.env.WRITE_CASES === "1" || !existsSync(casesFile))) {
+    await mkdir(dirname(casesFile), { recursive: true });
+    await writeFile(casesFile, casesText, "utf-8");
+    casesState = "written";
+  } else if (incomplete === 0) {
+    casesState = (await readFile(casesFile, "utf-8")).replace(/\r\n/g, "\n") === casesText ? "same" : "differs";
+  }
+  check(
+    `the engine runtimes' case file equals the matrix (conformance/cases/evaluator.json, ${conditionRows.length} conditions + ${effectRows.length} effects)`,
+    incomplete === 0 && casesState !== "differs",
+    incomplete
+      ? `${incomplete} cases could not be read off the export`
+      : casesState === "written"
+        ? "written (first run, or WRITE_CASES=1): review the diff before committing"
+        : casesState === "same"
+          ? "unchanged"
+          : "differs: the matrix, the exporter or the app's evaluator changed (WRITE_CASES=1 to accept, then review)",
   );
 }

@@ -1,0 +1,29 @@
+extends SceneTree
+## Scriare for Godot's unit tests.
+##
+##   godot --headless --no-header --path engines/godot --script res://tests/unit/run_all.gd
+##
+## Each test file is a RefCounted with a static run() that returns
+## {name, passed, failed, failures}. Exit code 0 only when every file passes,
+## so a shell or CI can rely on it. (The conformance transcripts are a
+## separate check: node conformance/check.mjs --runtime godot.)
+
+const TESTS: Array[Script] = [
+	preload("res://tests/unit/test_conditions.gd"),
+]
+
+
+func _init() -> void:
+	var failed: int = 0
+	for test: Script in TESTS:
+		var result: Dictionary = test.call("run")
+		var mark: String = "✓" if result.failed == 0 else "✗"
+		print("%s %s — %d passed, %d failed" % [mark, result.name, result.passed, result.failed])
+		var failures: PackedStringArray = result.failures
+		for k: int in mini(failures.size(), 10):
+			print("    " + failures[k])
+		if failures.size() > 10:
+			print("    … and %d more" % (failures.size() - 10))
+		failed += int(result.failed)
+	print("%s unit tests" % ("all" if failed == 0 else "FAILED:"))
+	quit(0 if failed == 0 else 1)

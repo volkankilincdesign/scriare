@@ -18,7 +18,7 @@
  * reference runtime: the diff a rewrite leaves in GitHub Desktop is the
  * review. A golden is never written by an engine runtime.
  */
-import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
+import { readFile, readdir, writeFile, mkdir, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -60,9 +60,16 @@ const RUNTIMES = {
     command: (story, script) => [process.execPath, [join(here, "reference-cli.mjs"), story, script]],
   },
   godot: {
-    // G1.1 replaces this with:
-    //   godot --headless --path engines/godot --script res://tests/conformance_runner.gd -- <story> <script>
-    missing: "Scriare for Godot is not built yet (G1.1 writes engines/godot/).",
+    // Scriare for Godot (G1.1): engines/godot/tests/conformance_runner.gd.
+    // `--no-header` keeps Godot's version banner off stdout, which is the
+    // transcript. GODOT names the binary when `godot` is not on PATH (on
+    // Windows: the full path to Godot_v4.8-stable_win64.exe).
+    prepare: () => ensureGodotImport(),
+    failOnStderr: (stderr) => godotErrors(stderr),
+    command: (story, script) => [
+      godotBinary,
+      ["--headless", "--no-header", "--path", godotProject, "--script", "res://tests/conformance_runner.gd", "--", story, script],
+    ],
   },
   "unity-core": {
     // U1.1 replaces this with the net8.0 console runner in
@@ -70,6 +77,73 @@ const RUNTIMES = {
     missing: "Scriare for Unity's C# core is not built yet (U1.1 writes engines/unity/).",
   },
 };
+
+/* ── Godot ───────────────────────────────────────────────────────── */
+
+const godotBinary = process.env.GODOT ?? "godot";
+const godotProject = join(root, "engines/godot");
+
+/** Newest .gd under the Godot project (the class cache's sources). */
+async function newestGd(dir) {
+  let newest = 0;
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith(".")) continue;
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) newest = Math.max(newest, await newestGd(path));
+    else if (entry.name.endsWith(".gd")) newest = Math.max(newest, (await stat(path)).mtimeMs);
+  }
+  return newest;
+}
+
+/**
+ * Godot resolves `class_name`s (ScriareStory, ScriareRunner) from a cache
+ * it writes when a project is opened or imported (.godot/, gitignored).
+ * A script run with --script on a fresh checkout has no cache, so the
+ * runtime's own class names do not resolve and the script fails to
+ * compile. Import first whenever the cache is missing or older than a
+ * script, as opening the project in the editor would.
+ */
+async function ensureGodotImport() {
+  const cache = join(godotProject, ".godot/global_script_class_cache.cfg");
+  if (!existsSync(cache) || (await stat(cache)).mtimeMs < (await newestGd(godotProject))) {
+    try {
+      await run(godotBinary, ["--headless", "--path", godotProject, "--import"], { timeout: 180_000 });
+    } catch (error) {
+      console.error(`--runtime godot: could not run "${godotBinary} --import" (${error.code ?? error.message}). Is Godot 4.8 on PATH, or GODOT set?`);
+      process.exit(2);
+    }
+  }
+  // Compile the runner and everything it preloads once, up front. A script
+  // that does not compile (an untyped declaration included: project.godot
+  // makes that an error) would otherwise leave every run hanging until its
+  // timeout. One clear failure, with Godot's own message, instead.
+  let stderr = "";
+  try {
+    ({ stderr } = await run(
+      godotBinary,
+      ["--headless", "--no-header", "--path", godotProject, "--check-only", "--script", "res://tests/conformance_runner.gd"],
+      { timeout: 60_000 },
+    ));
+  } catch (error) {
+    stderr = String(error.stderr || error.message);
+  }
+  if (godotErrors(stderr)) {
+    console.error(`--runtime godot: the runtime does not compile.\n${stderr.trim()}`);
+    process.exit(1);
+  }
+}
+
+/**
+ * Godot's exit code cannot be trusted with a script error: --check-only
+ * exits 0 on a parse error, and a run whose runtime failed to compile can
+ * still exit 0 and print a transcript (with the broken script's functions
+ * quietly doing nothing: every effect a no-op, found in G1.1). So for
+ * Godot, an error on stderr is a failure, whatever the exit code and
+ * whatever stdout says.
+ */
+function godotErrors(stderr) {
+  return /(^|\n)\s*(SCRIPT ERROR|ERROR|USER ERROR):/.test(stderr);
+}
 
 /* ── normalisation ─────────────────────────────────────────────────── */
 
@@ -279,12 +353,20 @@ for (const name of scriptNames) {
   const story = JSON.parse(await readFile(storyPath, "utf8"));
 
   let stdout;
+  let stderr = "";
   try {
     const [cmd, args] = spec.command(storyPath, scriptPath);
-    ({ stdout } = await run(cmd, args, { cwd: root, maxBuffer: 64 * 1024 * 1024 }));
+    // A timeout, because a Godot script that fails to compile leaves Godot
+    // running with nothing to quit it: a hang must fail the check, not stall it.
+    ({ stdout, stderr } = await run(cmd, args, { cwd: root, maxBuffer: 64 * 1024 * 1024, timeout: 120_000, killSignal: "SIGKILL" }));
   } catch (error) {
     failed++;
-    console.log(`✗ ${name}: the runtime failed (${error.code ?? "?"})\n${String(error.stderr ?? error.message).trim()}`);
+    console.log(`✗ ${name}: the runtime failed (${error.killed ? "timed out after 120 s" : (error.code ?? "?")})\n${String(error.stderr ?? error.message).trim()}`);
+    continue;
+  }
+  if (spec.failOnStderr?.(stderr)) {
+    failed++;
+    console.log(`✗ ${name}: the runtime reported an error\n${stderr.trim()}`);
     continue;
   }
   const got = stdout.replace(/\r\n/g, "\n").split("\n").filter((l) => l !== "");

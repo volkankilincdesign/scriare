@@ -28,6 +28,31 @@ const shared = (p) => join(root, "src/shared", p);
 const mainScript = (p) => join(root, "src/main", p);
 
 const CONTROLS = [
+  // ── G1.1 — the evaluator matrix written out for the engine runtimes ──
+  // export-evaluator.spec writes conformance/cases/evaluator.json (each
+  // case as exported, beside the app's answer) and compares it on every
+  // run; Godot's unit tests read it. These prove the comparison is real,
+  // and that the answers in it are the APP'S, not a copy of a runtime's.
+  {
+    name: "the committed case file disagreeing with the matrix (one answer flipped)",
+    file: join(root, "conformance/cases/evaluator.json"),
+    from: "\"default\":3.5},\"when\":[{\"variable\":\"n\",\"compare\":\"gt\",\"value\":2.5,\"not\":false}],\"holds\":true}",
+    to: "\"default\":3.5},\"when\":[{\"variable\":\"n\",\"compare\":\"gt\",\"value\":2.5,\"not\":false}],\"holds\":false}",
+    spec: "export-evaluator",
+    expect: "the engine runtimes' case file equals the matrix",
+  },
+  {
+    // The app's own evaluator moving: the case file's answers move with it,
+    // so the committed file no longer matches. (Its other two columns go
+    // red as well; this control names the case-file check.)
+    name: "the app's gte off by one (the case file records the app's answers)",
+    file: src("types/variables.ts"),
+    from: "      case \"gte\": result = a >= b; break;\n",
+    to: "      case \"gte\": result = a > b; break;\n",
+    spec: "export-evaluator",
+    expect: "the engine runtimes' case file equals the matrix",
+  },
+
   // ── E3.2 — the reference runtime, held to the goldens and the page ───
   // The nine rule sabotages live in tools/conformance/runtime-controls.mjs
   // (they need no app build). These four prove the APP suite actually runs
