@@ -83,6 +83,7 @@ if (import.meta.env.DEV || import.meta.env.MODE === "test") {
     import("./export/sheet/sheetKeys"),
     import("./tour/practiceStory"),
     import("../../shared/engine/file"),
+    import("../../shared/engine"),
   ]).then(
     ([
       projectStore,
@@ -144,6 +145,7 @@ if (import.meta.env.DEV || import.meta.env.MODE === "test") {
       sheetKeys,
       practiceStory,
       engineFile,
+      engineRuntime,
     ]) => {
       Object.assign(window, {
         __scriareProjectStore: projectStore.useProjectStore,
@@ -187,6 +189,10 @@ if (import.meta.env.DEV || import.meta.env.MODE === "test") {
         // of the fixtures the engine file is checked against.
         // E2.2 adds the file name rules (`ENGINE_EXTENSION`, `suggestedEngineName`).
         __scriareEngine: { ...engineBuilder, ...plainText, ...engineFile },
+        // E3.2 — the reference runtime (src/shared/engine), so the evaluator
+        // spec can hold its conditions and effects to the app's over the
+        // same case matrix it already runs against the exported page.
+        __scriareEngineRuntime: engineRuntime,
         __scriarePracticeStory: practiceStory,
         __scriareReuse: reuseBySignature,
         __scriareUIStore: uiStore.useUIStore,

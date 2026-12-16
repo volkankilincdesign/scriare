@@ -47,13 +47,19 @@
  *     rewrites them all, for when the page changes ON PURPOSE. A control
  *     run never writes: the files exist by then, so it compares.
  *
- * The goldens are not here: they are the reference runtime's, in E3.2,
- * once it equals these transcripts.
+ * THE REFERENCE RUNTIME (E3.2). Two more checks run conformance/check.mjs,
+ * the same command a person runs: the reference runtime (src/shared/engine)
+ * must reproduce every golden in conformance/golden/ exactly, vars and all,
+ * AND equal these page transcripts on every visible event. Either failing
+ * is red. The goldens are the reference's own output, written only by
+ * `check.mjs --write-golden`, so the second check is what stops a change
+ * to the runtime being blessed into the goldens while the page disagrees.
  */
 import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFile } from "node:child_process";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const storiesDir = join(root, "conformance/stories");
@@ -339,6 +345,27 @@ function lockIsNotHide(events, facts) {
 
 /* ── the spec ──────────────────────────────────────────────────────── */
 
+/* ── the reference runtime, through conformance/check.mjs (E3.2) ───── */
+
+function runCheck(args) {
+  return new Promise((resolve) => {
+    execFile(
+      process.execPath,
+      [join(root, "conformance/check.mjs"), "--runtime", "reference", ...args],
+      { cwd: root, maxBuffer: 64 * 1024 * 1024 },
+      (error, stdout, stderr) => resolve({ code: error ? (error.code ?? 1) : 0, out: `${stdout}${stderr}` }),
+    );
+  });
+}
+
+/** The summary line, or the first failure's lines, for a check's note. */
+function checkNote(out) {
+  const lines = out.trim().split("\n");
+  const firstFail = lines.findIndex((l) => l.startsWith("✗"));
+  if (firstFail >= 0) return lines.slice(firstFail, firstFail + 6).join(" ⏎ ");
+  return lines[lines.length - 1];
+}
+
 export default async function run({ api, check, openExported }) {
   const storyNames = (await readdir(storiesDir))
     .filter((f) => f.endsWith(".scriare"))
@@ -482,5 +509,24 @@ export default async function run({ api, check, openExported }) {
       : recorded.written.length
         ? `written now: ${recorded.written.length}`
         : undefined,
+  );
+
+  // Both need every script, not merely no failures: "0/0 equal" is a pass
+  // of nothing. check.mjs's last line is "<same>/<total> …".
+  const all = (out) => {
+    const m = /^(\d+)\/(\d+) /m.exec(out.trim().split("\n").pop() ?? "");
+    return Boolean(m) && m[1] === m[2] && Number(m[2]) === scripts.length;
+  };
+  const golden = await runCheck(["--quiet"]);
+  check(
+    "conformance: the reference runtime reproduces every golden in conformance/golden/, vars included",
+    golden.code === 0 && all(golden.out),
+    checkNote(golden.out),
+  );
+  const page = await runCheck(["--quiet", "--against-page"]);
+  check(
+    "conformance: the reference runtime equals the exported page on every script (visible events)",
+    page.code === 0 && all(page.out),
+    checkNote(page.out),
   );
 }

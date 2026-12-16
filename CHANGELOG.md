@@ -18,9 +18,152 @@ omitting them.
 
 ---
 
-## Unreleased (E3.1b) — The exported page, read as an oracle
+## v0.92.0 — Engine export
 
-**No version, no release.** Session E3.1b of the engine plan, the second
+**A story written in Scriare can now go into a game.** Export has a fourth
+door, **Engine**, which writes a `.scriare-engine` file: the story's
+scenes, lines, choices, conversations, conditions and effects as plain,
+versioned data a game reads at run time. This version is six sessions of
+the engine plan (E1 to E3.2). The five entries below this one, marked
+*part*, are the first five; this entry is the last, plus the three reasons
+the whole thing is built the way it is.
+
+### Why a separate engine file, and not the `.scriare` file
+
+The `.scriare` file is the editor's document: ProseMirror trees, graph
+positions, Choice Styles, the dock layout. It changes almost every version,
+and it should, because it serves the writer. A game needs the opposite: a
+format that changes as rarely as possible and only on purpose. So the
+engine file is a fourth export with its own written contract
+(`docs/engine-format.md`, with a JSON Schema beside it): `formatVersion`
+bumps only on a breaking change, `featureLevel` on an additive one, unknown
+fields are ignored and an unknown step kind fails loudly. Everything a
+runtime would otherwise have to re-derive from the editor is finished at
+export: names, speakers, lock sentences, typed values. A game holds the
+rules, not the editor's lookup tables. And it uses the Spreadsheet export's
+Keys, so a translated CSV and the story data join on one ID inside the game.
+
+### Why plain text
+
+Formatting does not travel. Bold, italics, colour and the rest are dropped,
+and **counted**: the Engine tab tells the writer how many pieces of
+formatting the file leaves behind. Tags were weighed and turned down: every
+engine speaks a different markup, translators would have to keep tags
+intact, the Key join with the sheet would break, and a writer's literal `<`
+becomes an escaping bug. The door stays open without any of that: `text` is
+plain forever, and if formatting ever comes it arrives as an optional
+`rich` field beside it, which old runtimes ignore. Whether it should come is
+decided later, against a real story, not now against a guess.
+
+### Why the exported page is the oracle
+
+The story rules now exist in up to five places: Play Mode, the exported
+page, a reference runtime, and soon Godot and Unity. Five copies of one
+behaviour drift unless one of them is the judge, and the judge has to be
+what a reader actually sees. So the exported page is played by script
+(E3.1b) and read into transcripts; the reference runtime is held to those;
+and the reference runtime's own transcripts, once they agree, become the
+goldens every engine runtime must reproduce exactly. Nothing new is trusted
+until it agrees with the page, and no engine is ever compared with another.
+
+### This session (E3.2): the reference runtime and the goldens
+
+`src/shared/engine/` is a TypeScript runtime with no DOM, no React and no
+editor code: `loadStory` (with the load-time error codes), a `Runner`
+(`start`, `canContinue`, `next`, `options`, `choose`, `ended`, `getVar`,
+`setVar`, `saveState`, `loadState`), and the condition and effect rules on
+the engine file's own shape. It reads engine files only, never `.scriare`,
+so it tests the exporter as well as the rules. It is not shipped to games
+and the app does not play stories with it: it is the yardstick between the
+page and the engines, and Godot and Unity are written from it.
+
+It needs no gate memo, which the page and Play Mode both do. They redraw the
+whole scene on every click, so they have to remember what each gate said.
+The runner walks each stretch of a scene once (down to the first
+conversation that holds, then on from below it when it closes) and queues
+the lines it reaches, so every gate is asked exactly once per walk by
+construction. "Shown is shown" falls out of the shape instead of being
+remembered, and there is nothing to save.
+
+`conformance/reference-cli.mjs` is the runtime CLI contract (`<story>
+<script>` to JSONL on stdout), and `conformance/check.mjs` runs any runtime
+over all twenty scripts: against the goldens (every event, variables
+included, exactly) or, with `--against-page`, against the page's
+transcripts after the README's normalisation. The reference agreed with the
+page on all twenty scripts on its first run, which is mostly a sign of how
+tightly E3.1 and E3.1b had pinned the rules down. A first-time pass is also
+exactly what a comparison that compares nothing looks like, so the controls
+below exist to show it is real. Then the goldens were written
+(`conformance/golden/`, twenty files) and copied to disk before anything
+else was touched. They change only through `check.mjs --write-golden`, so a
+change to them always shows up as a diff to review.
+
+### Decided from the source, not asked
+
+- **When `vars` is written.** Immediately before every `options` event and
+  every `end` event: the state at each moment the reader is asked to pick,
+  and at the end. Keyed by variable id, in the file's order. One rule,
+  so Godot and Unity have one thing to match.
+- **Refusals write no `choose`.** A refused pick writes only
+  `{"t":"error","code":…}` and changes nothing; `locked` is the spec's,
+  `no_option` (no such entry on offer) is new and in the spec now.
+- **The saved state's shape** (`stateVersion` 1: scene, values, said Keys,
+  closed conversations, how far the walk got, lines not yet handed out).
+  Godot and Unity will match it field for field. A `load` step loads into a
+  fresh runner, so state leaking through the old object cannot pass.
+- **The page's speaker names, recomputed by the harness, not the runtime.**
+  The page prints a name only when the speaker changes, decided once over
+  the whole scene at export. `check.mjs` rebuilds that decision from the
+  engine file the way `applySpeakerPrefixes` walks the document. Two breaks
+  the file cannot show (a divider, and two quotes in a row) are written
+  down in the harness; no story has either, and one that did would show as
+  a name difference, never a silent pass.
+- **The format's types moved, not copied**, from
+  `renderer/src/export/engine/types.ts` to `src/shared/engine/format.ts`.
+  The shared folder is type-checked with the main process, which cannot
+  reach into the renderer; the renderer's file now re-exports everything,
+  so nothing that imported it moved. The same move E2.2 made for the file
+  extension.
+
+### The evaluator's third column
+
+`tests/export-evaluator.spec.mjs` has held the page's copy of the condition
+and effect rules to the app's since v0.48.0, over 966 condition cases and
+93 effect cases, mistyped values included. The reference runtime is now a
+third column over the same matrix, reached the way a game reaches it: each
+case is exported through the real Engine exporter (so its coercion of
+mistyped values is under test too) and played by the runner. App and
+runtime agree on every case.
+
+### Controls
+
+Nine rule sabotages in the runtime, each of which must turn
+`check.mjs --runtime reference` red: said is spent, repeatable, the page
+waits, a conversation remembered between visits, lock treated as hide, NOT
+ignored, one comparator off by one, `add` applied as `set`, an ending not
+detected. All nine go red. They live in
+`tools/conformance/runtime-controls.mjs`, which needs no app build and is
+where G1.3 and U1.2 add the Godot and Unity tables. Four more in
+`tests/negative-controls.mjs` prove the app suite really runs the
+reference: against the goldens, against the page (a page transcript edited
+by one letter), and in each column of the evaluator matrix. All four go red.
+
+### Suite
+
+1338/1338 in the Linux workspace, full run: the 1334 E3.1b left, plus the
+two reference checks in `conformance` and the two third-column checks in
+`export-evaluator`. The three stale controls noted since E0 are unchanged.
+
+**Not done here, on purpose:** the repo's `docs/` mirror of the project
+documents is refreshed at the engine plan's close-out (X1), which rewrites
+the positioning and the roadmap anyway. Only `docs/engine-format.md`
+changed in this version, and it is current.
+
+---
+
+## v0.92.0, part (E3.1b) — The exported page, read as an oracle
+
+**Part of v0.92.0, not a release of its own.** Session E3.1b of the engine plan, the second
 half of E3.1. Folded into v0.92.0 "Engine export" with the entries below.
 
 ### What the driver does
@@ -93,9 +236,9 @@ system.
 
 ---
 
-## Unreleased (E3.1) — Play Mode and the page keep the spec's two rules, and the conformance stories exist
+## v0.92.0, part (E3.1) — Play Mode and the page keep the spec's two rules, and the conformance stories exist
 
-**No version, no release.** Session E3.1 of the engine plan, first half
+**Part of v0.92.0, not a release of its own.** Session E3.1 of the engine plan, first half
 (E3.1b writes the page driver). Folded into v0.92.0 "Engine export" with
 the entries below.
 
@@ -184,9 +327,9 @@ so they do not change with every release.
 
 ---
 
-## Unreleased (E2.2) — The Engine tab: a file for a game, and an honest count of what it leaves behind
+## v0.92.0, part (E2.2) — The Engine tab: a file for a game, and an honest count of what it leaves behind
 
-**No version, no release.** Session E2.2 of the engine plan. Export gains
+**Part of v0.92.0, not a release of its own.** Session E2.2 of the engine plan. Export gains
 a fourth door, **Engine**, which writes the `.scriare-engine` file E2.1's
 builder makes. Folded into v0.92.0 "Engine export" with the E2.1 and E1
 entries below.
@@ -271,9 +414,9 @@ to `.json`. The themes spec's palette walk gains **Export · Engine** as a
 surface of its own, because its counts box and notice are drawn nowhere
 else and opening Export on its first tab never walked them.
 
-## Unreleased (E2.1) — The engine file's builder, and every string a reader sees gets a Key
+## v0.92.0, part (E2.1) — The engine file's builder, and every string a reader sees gets a Key
 
-**No version, no release.** Session E2.1 of the engine plan. It adds
+**Part of v0.92.0, not a release of its own.** Session E2.1 of the engine plan. It adds
 `buildEngineStory`, the pure function that turns a project into a
 `.scriare-engine` file, and closes the gap E1 found in the Spreadsheet
 export. Folded into v0.92.0 "Engine export" with the E1 entry below; the
@@ -385,9 +528,9 @@ repointed, not weakened.
 
 ---
 
-## Unreleased (E1) — The engine format, written down before anything reads it
+## v0.92.0, part (E1) — The engine format, written down before anything reads it
 
-**No version, no release.** Session E1 of the engine plan changes no app
+**Part of v0.92.0, not a release of its own.** Session E1 of the engine plan changes no app
 code. It adds a specification, its schema, two worked examples and a
 validator, and the `ajv` devDependency the validator needs. This entry is
 folded into v0.92.0 "Engine export", which ships the exporter that keeps

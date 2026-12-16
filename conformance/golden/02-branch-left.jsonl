@@ -1,0 +1,9 @@
+{"t":"scene","id":"s1","title":"The Fork"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"Two paths."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Left.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Right.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"The Left Path"}
+{"t":"line","key":"t_k2","speaker":null,"name":null,"text":"Moss and quiet."}
+{"t":"vars","values":{}}
+{"t":"end","kind":"ending"}

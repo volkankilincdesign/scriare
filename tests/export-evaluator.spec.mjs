@@ -27,6 +27,14 @@
  * writes the real file to disk, opens it in a window of its own, and reads
  * the answers out of the page that is running — through the page's own
  * restore path, not a back door invented for the test.
+ *
+ * THE THIRD COLUMN (E3.2). The reference runtime (src/shared/engine) is a
+ * third transliteration, on the engine file's shape, and Godot and Unity
+ * are written from it. It is held to the app over the SAME case matrix,
+ * reached the way a game reaches it: each case is exported through the
+ * real Engine exporter (whose coercion of mistyped values is therefore
+ * under test too) and played by the runtime. app(raw) must equal
+ * runtime(export) on every case, conditions and actions both.
  */
 
 const VARIABLES = [
@@ -86,6 +94,73 @@ export default async function run({ api, check, openExported }) {
           { [c.variable.id]: c.current },
         ),
       );
+
+      // THE THIRD COLUMN (E3.2): the reference runtime, reached the way a
+      // game reaches it — through the Engine export. Each case becomes a
+      // story of its own whose variable STARTS at the case's (possibly
+      // mistyped) value, so the exporter's coercion is under test as well
+      // as the runtime's comparison: app(raw) must equal runtime(export).
+      const E = window.__scriareEngine;
+      const R = window.__scriareEngineRuntime;
+      const reference = cases.map((c, i) => {
+        const probe = {
+          id: `refprobe${i}`,
+          name: "Reference probe",
+          createdAt: stamp,
+          updatedAt: stamp,
+          startSceneId: "probe",
+          scenes: [
+            {
+              id: "probe",
+              title: "Probe",
+              content: {
+                type: "doc",
+                content: [
+                  {
+                    type: "choiceBlock",
+                    content: [
+                      {
+                        type: "choiceOption",
+                        attrs: {
+                          optionId: "o",
+                          targetSceneId: "end",
+                          actions: [],
+                          conditions: [
+                            { id: "c", variableId: c.variable.id, comparator: c.comparator, value: c.value, negate: c.negate },
+                          ],
+                          whenUnmet: "lock",
+                          style: null,
+                          speaker: null,
+                        },
+                        content: [{ type: "text", text: "case" }],
+                      },
+                    ],
+                  },
+                ],
+              },
+              position: { x: 0, y: 0 },
+              frameId: null,
+              order: 0,
+            },
+            { id: "end", title: "End", content: { type: "doc", content: [{ type: "paragraph" }] }, position: { x: 0, y: 0 }, frameId: null, order: 1 },
+          ],
+          content: [],
+          favorites: [],
+          variables: [{ ...c.variable, defaultValue: c.current }],
+          choiceStyles: window.__scriareChoiceStyles.normalizeChoiceStyles(undefined),
+          entities: [],
+        };
+        try {
+          const story = R.loadStory(E.serializeEngineStory(E.buildEngineStory(probe)));
+          const runner = new R.Runner(story);
+          runner.start();
+          const offers = runner.options();
+          if (offers.length !== 1) return `offered ${offers.length}`;
+          return !offers[0].locked;
+        } catch (error) {
+          return `threw: ${error.message}`;
+        }
+      });
 
       // One choice per case, all in one scene, every one set to "lock" so a
       // FAILING condition still renders a button. That is what makes the
@@ -155,6 +230,7 @@ export default async function run({ api, check, openExported }) {
       return {
         html: X.buildExportHtml(X.buildExportStory(project)),
         expected,
+        reference,
         groups,
         total: cases.length,
         describe: cases.map((c) => ({
@@ -233,6 +309,20 @@ export default async function run({ api, check, openExported }) {
         : `${mismatches.length} disagree, e.g. ${JSON.stringify(mismatches[0])}`,
     );
 
+    const referenceMismatches = [];
+    for (let i = 0; i < conditionPlan.total; i++) {
+      if (conditionPlan.reference[i] !== conditionPlan.expected[i]) {
+        referenceMismatches.push({ ...conditionPlan.describe[i], app: conditionPlan.expected[i], reference: conditionPlan.reference[i] });
+      }
+    }
+    check(
+      `every condition evaluates the same in the app and in the reference runtime, through the Engine export (${conditionPlan.total} cases)`,
+      referenceMismatches.length === 0,
+      referenceMismatches.length === 0
+        ? `${conditionPlan.total} cases, one exported story each`
+        : `${referenceMismatches.length} disagree, e.g. ${JSON.stringify(referenceMismatches[0])}`,
+    );
+
     // A matrix that has stopped covering anything still passes. Asserting
     // its size is what catches the refactor that leaves this running over
     // four rows and reporting a clean sweep.
@@ -276,6 +366,69 @@ export default async function run({ api, check, openExported }) {
           value: c.value,
         }),
       );
+
+      // The third column (E3.2), as for conditions: each case its own
+      // exported story, the variable starting at the case's value, the
+      // action carried by the one choice; the reference runtime takes it
+      // and the value is read back with getVar.
+      const E = window.__scriareEngine;
+      const R = window.__scriareEngineRuntime;
+      const reference = cases.map((c, i) => {
+        const probe = {
+          id: `refact${i}`,
+          name: "Reference action probe",
+          createdAt: stamp,
+          updatedAt: stamp,
+          startSceneId: "start",
+          scenes: [
+            {
+              id: "start",
+              title: "Start",
+              content: {
+                type: "doc",
+                content: [
+                  {
+                    type: "choiceBlock",
+                    content: [
+                      {
+                        type: "choiceOption",
+                        attrs: {
+                          optionId: "o",
+                          targetSceneId: "end",
+                          actions: [{ id: "a", variableId: c.variable.id, operation: c.operation, value: c.value }],
+                          conditions: [],
+                          whenUnmet: "hide",
+                          style: null,
+                          speaker: null,
+                        },
+                        content: [{ type: "text", text: "go" }],
+                      },
+                    ],
+                  },
+                ],
+              },
+              position: { x: 0, y: 0 },
+              frameId: null,
+              order: 0,
+            },
+            { id: "end", title: "End", content: { type: "doc", content: [{ type: "paragraph" }] }, position: { x: 0, y: 0 }, frameId: null, order: 1 },
+          ],
+          content: [],
+          favorites: [],
+          variables: [{ ...c.variable, defaultValue: c.start }],
+          choiceStyles: window.__scriareChoiceStyles.normalizeChoiceStyles(undefined),
+          entities: [],
+        };
+        try {
+          const runner = new R.Runner(R.loadStory(E.serializeEngineStory(E.buildEngineStory(probe))));
+          runner.start();
+          runner.choose(0);
+          const value = runner.getVar(c.variable.id);
+          return { value, kind: typeof value };
+        } catch (error) {
+          return { error: `threw: ${error.message}` };
+        }
+      });
 
       // One scene per case, each holding a single choice that carries that
       // case's action and leads to a shared ending. The exported runtime's
@@ -342,6 +495,7 @@ export default async function run({ api, check, openExported }) {
       return {
         html: X.buildExportHtml(X.buildExportStory(project)),
         expected: expected.map((v) => ({ value: v, kind: typeof v })),
+        reference,
         cases: cases.map((c, i) => ({
           index: i,
           variableId: c.variable.id,
@@ -414,6 +568,28 @@ export default async function run({ api, check, openExported }) {
     actionMismatches.length === 0
       ? `${actionPlan.cases.length} cases`
       : `${actionMismatches.length} disagree, e.g. ${JSON.stringify(actionMismatches[0])}`,
+  );
+
+  const referenceActionMismatches = [];
+  for (let i = 0; i < actionPlan.cases.length; i++) {
+    const got = actionPlan.reference[i];
+    const want = actionPlan.expected[i];
+    if (got.error || got.value !== want.value || got.kind !== want.kind) {
+      referenceActionMismatches.push({
+        ...actionPlan.cases[i],
+        start: String(actionPlan.cases[i].start),
+        value: String(actionPlan.cases[i].value),
+        app: `${String(want.value)} (${want.kind})`,
+        reference: got.error ?? `${String(got.value)} (${got.kind})`,
+      });
+    }
+  }
+  check(
+    `every variable action produces the same value in the app and in the reference runtime, through the Engine export (${actionPlan.cases.length} cases)`,
+    referenceActionMismatches.length === 0,
+    referenceActionMismatches.length === 0
+      ? `${actionPlan.cases.length} cases`
+      : `${referenceActionMismatches.length} disagree, e.g. ${JSON.stringify(referenceActionMismatches[0])}`,
   );
 
   check(

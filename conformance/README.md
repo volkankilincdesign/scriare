@@ -17,7 +17,9 @@ Written in session E3.1 (16 Dec 2026). The contract below is copied from
 | `stories/NN-name.scriare-engine` | What the Engine export makes of each | the same generator, calling the app's own exporter |
 | `scripts/NN-name[-x].json` | Scripted playthroughs | the same generator |
 | `page/NN-name[-x].jsonl` | What a reader of the **exported page** saw, playing each script | `tests/conformance.spec.mjs` (E3.1b) |
-| `golden/NN-name[-x].jsonl` | The expected transcripts every runtime must reproduce | the reference runtime, once it equals the page (E3.2) |
+| `golden/NN-name[-x].jsonl` | The expected transcripts every runtime must reproduce | the reference runtime (E3.2), only through `check.mjs --write-golden` |
+| `reference-cli.mjs` | The reference runtime (`src/shared/engine/`) on the command line | E3.2 |
+| `check.mjs` | Runs a runtime over every script and compares | E3.2 |
 | `.build/` | Bundles the generator and the reference CLI compile into | gitignored |
 
 Regenerate the stories with `node tools/conformance/make-stories.mjs`;
@@ -80,7 +82,25 @@ in the same order):
   `stuck`, written after the `options` event that showed nothing
   available (its list may be empty).
 - `error` for a scripted `expectError` step the runtime refused; the
-  state is unchanged and the next step goes on.
+  state is unchanged and the next step goes on. No `choose` is written for
+  a refused pick. Codes at play time: `locked` (the entry is locked) and
+  `no_option` (no such entry is on offer, or the story has ended). A file
+  the runtime refuses to load is a one-line transcript: its load-time
+  code (`bad_format`, `unsupported_version`, `unknown_step`,
+  `missing_target`, `parse_error`, `empty`), format §6.6.
+- `vars` (reference and engine runtimes only) **immediately before every
+  `options` event and every `end` event**: the state at each moment the
+  reader is asked to pick, and at the end. `values` is keyed by variable
+  id, in the order of the file's `variables`, every variable every time
+  (`{}` when the story has none), printed as JSON prints them: a number
+  that holds a whole value is `3`, never `3.0` (*settled in E3.2*).
+- A `"save"` or `"load"` step writes nothing; a `"load"` with no save
+  before it writes `{"t":"error","code":"no_save"}`.
+
+Every event is one line of `JSON.stringify` output: keys in the order the
+protocol lists them, no spaces, non-ASCII written as itself (not `\u`
+escapes), LF line ends. Engine runtimes are compared with the goldens
+**byte for byte**, so this is part of the contract, not a style.
 
 ## Script format
 
@@ -103,13 +123,13 @@ action and reports that error code. The page driver skips `"save"`,
 
 | `--runtime` | Command |
 |---|---|
-| `reference` | the TS reference runtime in Node (E3.2) |
+| `reference` | `node conformance/reference-cli.mjs <story> <script>`: the TS reference runtime (`src/shared/engine/`), bundled on first use into `.build/` |
 | `godot` | `godot --headless --path engines/godot --script res://tests/conformance_runner.gd -- <story> <script>` |
 | `unity-core` | the net8.0 console runner in `engines/unity/dotnet/Scriare.Conformance/` |
 
-`node conformance/check.mjs --runtime <name>` (E3.2) runs every script and
-diffs the output against `golden/*.jsonl` **byte for byte, after
-normalisation**.
+`node conformance/check.mjs --runtime <name>` runs every script and
+diffs the output against `golden/*.jsonl` **byte for byte**. See *Running
+the check* below.
 
 ## Comparison and normalisation
 
@@ -129,6 +149,19 @@ normalisation**.
   rather than teaching any runtime a presentation rule.
 - **An empty option label** is `""` in the engine file and "Continue" on
   the page (story 01). The harness treats the two as equal.
+- **A choice option with a speaker** wears the name on the page
+  ("Ada Brooks: Go."); the harness adds it to the runtime's text before
+  comparing. (No conformance story has one yet.)
+- **How the harness decides where the page prints a name.** The page
+  decides once, at export, over the whole scene (`applySpeakerPrefixes`),
+  whatever the gates later say. `check.mjs` rebuilds that decision from
+  the engine file: a name shows when the speaker changes, and a run is
+  broken by narration, a heading, a code block, entering a conditional, a
+  list item, entering a quote or callout, a choice and a conversation. Two
+  breaks the engine file cannot show, so the harness cannot apply them: a
+  divider (`horizontalRule` is dropped) and two quotes or callouts in a
+  row (they read as one). No story has either; one that did would show up
+  as a name difference, never as a silent pass.
 - **Engine runtimes vs goldens:** every event, `vars` included, exactly.
 - **A negative control that stays green is a finding about the test**, as
   everywhere else in the project.
@@ -203,3 +236,31 @@ least one script step.
 | Unicode (Turkish letters, emoji), a hard break, a very long line, exact string compare | 13 | the first walk |
 | Save and load mid-conversation | 07 | steps 4–5 (runtimes only) |
 | 300 scenes, end to end | 14 · `14-stress-300` | 195 steps |
+
+## Running the check (E3.2)
+
+```
+node conformance/check.mjs --runtime reference                  # goldens: every event, vars included, exactly
+node conformance/check.mjs --runtime reference --against-page   # the page's transcripts, visible events
+node conformance/check.mjs --runtime godot --only 01,02         # a prefix filter on script names
+node conformance/check.mjs --runtime reference --write-golden   # the only way the goldens change
+```
+
+One line per script, a diff (`-` expected, `+` the runtime) for every
+mismatch, and the exit code: 0 when every script equals, 1 on any
+difference, 2 for a runtime that cannot run yet. `godot` and `unity-core`
+say "not built yet" until G1.1 and U1.1 replace their stubs.
+
+**The goldens are the reference runtime's own transcripts**, written only
+by `--write-golden`, so a rewrite always shows as a diff to review. Both
+checks run inside the app suite (`SPEC=conformance`): the goldens, and the
+page. A change to the reference that the goldens were rewritten to bless
+still goes red against the page.
+
+**Controls.** `node tools/conformance/runtime-controls.mjs --runtime
+reference` breaks one rule at a time in `src/shared/engine/` (nine of them:
+said is spent, repeatable, the page waits, a conversation remembered
+between visits, lock treated as hide, NOT ignored, a comparator off by one,
+`add` as `set`, an ending not detected) and checks each turns the goldens
+red; `--restore` puts back anything an interrupted run left. G1.3 and U1.2
+add tables for `godot` and `unity-core` to the same file.

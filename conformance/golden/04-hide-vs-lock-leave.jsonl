@@ -1,0 +1,9 @@
+{"t":"scene","id":"s1","title":"The Doors"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"Four doors, and a key on a hook."}
+{"t":"vars","values":{"v-key":false,"v-tok":0}}
+{"t":"options","list":[{"i":0,"key":"c_k2","text":"The locked door.","kind":"choice","locked":true,"reason":"Requires The brass key"},{"i":1,"key":"c_k3","text":"The sealed door.","kind":"choice","locked":true,"reason":"The seal wants three tokens."},{"i":2,"key":"c_k4","text":"The unnamed door.","kind":"choice","locked":true,"reason":"Requires tokens"},{"i":3,"key":"c_k5","text":"Take the key.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k6","text":"Leave.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":4}
+{"t":"scene","id":"s3","title":"Outside"}
+{"t":"line","key":"t_k3","speaker":null,"name":null,"text":"You leave the doors alone."}
+{"t":"vars","values":{"v-key":false,"v-tok":0}}
+{"t":"end","kind":"ending"}

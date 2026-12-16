@@ -1,0 +1,21 @@
+{"t":"scene","id":"s1","title":"On Deck"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"The ship rocks."}
+{"t":"line","key":"t_k2","speaker":"e-ada","name":"Ada Brooks","text":"We are late."}
+{"t":"line","key":"t_k3","speaker":"e-ada","name":"Ada Brooks","text":"Very late."}
+{"t":"line","key":"t_k4","speaker":null,"name":null,"text":"Tom Hale waves from The Harbour."}
+{"t":"line","key":"t_k5","speaker":"e-tom","name":"Tom Hale","text":"Coming!"}
+{"t":"line","key":"t_k6","speaker":"@player","name":"Captain","text":"Hold the rope."}
+{"t":"line","key":"t_k7","speaker":null,"name":null,"text":"A line from someone deleted."}
+{"t":"line","key":"t_k8","speaker":null,"name":null,"text":"A line from a blank name."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"d_k1","text":"Where to?","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k1-r","speaker":"e-ada","name":"Ada Brooks","text":"North."}
+{"t":"line","key":"t_k9","speaker":"e-ada","name":"Ada Brooks","text":"North it is."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Sail.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"Open Water"}
+{"t":"line","key":"t_k10","speaker":null,"name":null,"text":"Nothing but water."}
+{"t":"vars","values":{}}
+{"t":"end","kind":"ending"}

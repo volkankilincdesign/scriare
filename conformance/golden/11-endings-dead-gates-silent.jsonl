@@ -1,0 +1,10 @@
+{"t":"scene","id":"s1","title":"The Crossroads"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"Four ways."}
+{"t":"vars","values":{"v-x":false}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"To the end.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"To the locked gate.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"To the hidden gate.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"To the silent room.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":3}
+{"t":"scene","id":"s5","title":"The Silent Room"}
+{"t":"line","key":"t_k5","speaker":null,"name":null,"text":"Someone is here."}
+{"t":"vars","values":{"v-x":false}}
+{"t":"options","list":[{"i":0,"key":"d_k1","text":"Speak.","kind":"dialogue","locked":true,"reason":"Requires Never"}]}
+{"t":"end","kind":"stuck"}

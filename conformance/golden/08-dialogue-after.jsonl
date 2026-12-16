@@ -1,0 +1,30 @@
+{"t":"scene","id":"s1","title":"Stay and End"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"Two conversations, one after the other."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"d_k1","text":"Stay a while.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k2","text":"That is all.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k1-r","speaker":"e-tom","name":"Tom Hale","text":"Fine."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"d_k2","text":"That is all.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k2-r","speaker":"e-tom","name":"Tom Hale","text":"Then go."}
+{"t":"line","key":"t_k2","speaker":null,"name":null,"text":"AFTER-A"}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"d_k3","text":"Leave, but nowhere.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k4","text":"Unused.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"line","key":"t_k3","speaker":null,"name":null,"text":"AFTER-B"}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Next.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"Leave"}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"d_k5","text":"Walk out.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k6","text":"Wait.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":1}
+{"t":"reply","key":"d_k6-r","speaker":"e-tom","name":"Tom Hale","text":"Waiting."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"d_k5","text":"Walk out.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s3","title":"Outside"}
+{"t":"line","key":"t_k5","speaker":null,"name":null,"text":"The door shuts behind you."}
+{"t":"vars","values":{}}
+{"t":"end","kind":"ending"}

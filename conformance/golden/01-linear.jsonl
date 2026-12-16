@@ -1,0 +1,16 @@
+{"t":"scene","id":"s1","title":"The Gate"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"You stand at the gate."}
+{"t":"line","key":"t_k2","speaker":null,"name":null,"text":"Rain on the stones."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Go in.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"The Yard"}
+{"t":"line","key":"t_k3","speaker":null,"name":null,"text":"The yard"}
+{"t":"line","key":"t_k4","speaker":null,"name":null,"text":"The yard is empty."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k2","text":"","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s3","title":"The Door"}
+{"t":"line","key":"t_k5","speaker":null,"name":null,"text":"The door is shut. This is the end."}
+{"t":"vars","values":{}}
+{"t":"end","kind":"ending"}

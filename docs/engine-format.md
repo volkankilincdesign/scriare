@@ -472,6 +472,14 @@ This is the behaviour every runtime keeps, stated against the exported
 page's script (`export/pageRuntime.ts`) and Play Mode, which agree. The
 conformance kit (E3) checks each rule with a scripted playthrough.
 
+**This section in code** is the reference runtime, `src/shared/engine/`
+(E3.2): `runner.ts` for §6.1–§6.5, `conditions.ts` and `effects.ts` for §5,
+`story.ts` for the load-time codes in §6.6. Its transcripts equal the
+exported page's on every conformance script, and are the goldens
+(`conformance/golden/`) Godot and Unity must reproduce. A port reads that
+code beside this text; where the two ever disagree, the page decides which
+is wrong.
+
 ### 6.1 State
 
 - **Story state:** the current scene, and every variable's value (starting
@@ -580,6 +588,7 @@ the page, a choice above an open conversation can still be clicked.
 | `parse_error` | Not valid JSON. |
 | `empty` | Empty file. |
 | `locked` | At play time: choosing a locked option or line. |
+| `no_option` | At play time: choosing an entry that is not on offer (out of range, or after the story ended). *(Added in E3.2.)* |
 
 The load-time codes are finalised in G2 with their fixtures; these names are
 the contract they start from.
@@ -604,7 +613,7 @@ the contract they start from.
 
 | Runtime | Reads formatVersion | Reads featureLevel | Tested against app | Tested engine |
 |---|---|---|---|---|
-| TS reference (`src/shared/engine`) | 1 | 1 | v0.92.0 (planned) | Node 22 |
+| TS reference (`src/shared/engine`) | 1 | 1 | v0.92.0 | Node 22 |
 | Scriare for Godot 0.1.0 | 1 | 1 | planned | Godot 4.8 |
 | Scriare for Unity 0.1.0 | 1 | 1 | planned | Unity 6.3 LTS |
 

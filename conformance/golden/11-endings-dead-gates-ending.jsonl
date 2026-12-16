@@ -1,0 +1,9 @@
+{"t":"scene","id":"s1","title":"The Crossroads"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"Four ways."}
+{"t":"vars","values":{"v-x":false}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"To the end.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"To the locked gate.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"To the hidden gate.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"To the silent room.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"An Ending"}
+{"t":"line","key":"t_k2","speaker":null,"name":null,"text":"It ends well."}
+{"t":"vars","values":{"v-x":false}}
+{"t":"end","kind":"ending"}

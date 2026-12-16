@@ -1,0 +1,34 @@
+{"t":"scene","id":"s1","title":"The Kitchen"}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Step outside.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Stay in the kitchen.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"d_k1","text":"Ask about dinner.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k2","text":"Ask about the weather.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":2}
+{"t":"reply","key":"d_k1-r","speaker":null,"name":null,"text":"Soon."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Step outside.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Stay in the kitchen.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"d_k2","text":"Ask about the weather.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":1}
+{"t":"scene","id":"s1","title":"The Kitchen"}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Step outside.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Stay in the kitchen.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"d_k2","text":"Ask about the weather.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"The Garden"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"Wet grass."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k3","text":"Go back in.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k4","text":"Go to bed.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s1","title":"The Kitchen"}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Step outside.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Stay in the kitchen.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"d_k1","text":"Ask about dinner.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k2","text":"Ask about the weather.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":2}
+{"t":"reply","key":"d_k1-r","speaker":null,"name":null,"text":"Soon."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Step outside.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Stay in the kitchen.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"d_k2","text":"Ask about the weather.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"The Garden"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"Wet grass."}
+{"t":"vars","values":{}}
+{"t":"options","list":[{"i":0,"key":"c_k3","text":"Go back in.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k4","text":"Go to bed.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":1}
+{"t":"scene","id":"s3","title":"Bed"}
+{"t":"line","key":"t_k2","speaker":null,"name":null,"text":"Goodnight."}
+{"t":"vars","values":{}}
+{"t":"end","kind":"ending"}

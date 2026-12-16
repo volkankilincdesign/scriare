@@ -1,0 +1,13 @@
+{"t":"scene","id":"s1","title":"Türkçe Sahne"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"İstanbul'da ılık bir sabah: şeker, dağ, üzüm, göl, çay."}
+{"t":"line","key":"t_k2","speaker":null,"name":null,"text":"Ay ışığı 🌙 ve yıldızlar ✨🙂"}
+{"t":"line","key":"t_k3","speaker":null,"name":null,"text":"Birinci satır\nİkinci satır"}
+{"t":"line","key":"t_k4","speaker":null,"name":null,"text":"Uzun bir cümle, numara 1, kıyıdan kıyıya giden. Uzun bir cümle, numara 2, kıyıdan kıyıya giden. Uzun bir cümle, numara 3, kıyıdan kıyıya giden. Uzun bir cümle, numara 4, kıyıdan kıyıya giden. Uzun bir cümle, numara 5, kıyıdan kıyıya giden. Uzun bir cümle, numara 6, kıyıdan kıyıya giden. Uzun bir cümle, numara 7, kıyıdan kıyıya giden. Uzun bir cümle, numara 8, kıyıdan kıyıya giden. Uzun bir cümle, numara 9, kıyıdan kıyıya giden. Uzun bir cümle, numara 10, kıyıdan kıyıya giden. Uzun bir cümle, numara 11, kıyıdan kıyıya giden. Uzun bir cümle, numara 12, kıyıdan kıyıya giden. Uzun bir cümle, numara 13, kıyıdan kıyıya giden. Uzun bir cümle, numara 14, kıyıdan kıyıya giden. Uzun bir cümle, numara 15, kıyıdan kıyıya giden. Uzun bir cümle, numara 16, kıyıdan kıyıya giden. Uzun bir cümle, numara 17, kıyıdan kıyıya giden. Uzun bir cümle, numara 18, kıyıdan kıyıya giden. Uzun bir cümle, numara 19, kıyıdan kıyıya giden. Uzun bir cümle, numara 20, kıyıdan kıyıya giden. Uzun bir cümle, numara 21, kıyıdan kıyıya giden. Uzun bir cümle, numara 22, kıyıdan kıyıya giden. Uzun bir cümle, numara 23, kıyıdan kıyıya giden. Uzun bir cümle, numara 24, kıyıdan kıyıya giden."}
+{"t":"line","key":"t_k5","speaker":null,"name":null,"text":"EŞİT: İzmir"}
+{"t":"vars","values":{"v-city":"İzmir"}}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Devam et — ğüşıöç İ","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"Son 🌙"}
+{"t":"line","key":"t_k7","speaker":null,"name":null,"text":"Çeşme'de akşam."}
+{"t":"vars","values":{"v-city":"Çeşme"}}
+{"t":"end","kind":"ending"}

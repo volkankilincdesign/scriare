@@ -28,6 +28,45 @@ const shared = (p) => join(root, "src/shared", p);
 const mainScript = (p) => join(root, "src/main", p);
 
 const CONTROLS = [
+  // ── E3.2 — the reference runtime, held to the goldens and the page ───
+  // The nine rule sabotages live in tools/conformance/runtime-controls.mjs
+  // (they need no app build). These four prove the APP suite actually runs
+  // the reference: once against the goldens, once against the page, and
+  // once per column of the evaluator matrix.
+  {
+    name: "the reference runtime offering a said line again (suite reads the goldens)",
+    file: shared("engine/runner.ts"),
+    from: "      if (this.said.has(line.key) && !line.repeatable) continue;\n",
+    to: "      if (false) continue;\n",
+    spec: "conformance",
+    expect: "conformance: the reference runtime reproduces every golden",
+  },
+  {
+    // A page transcript that no longer says what the reference says: only
+    // the --against-page comparison can see it (the goldens are unchanged).
+    name: "a page transcript disagreeing with the reference (suite reads the page)",
+    file: join(root, "conformance/page/01-linear.jsonl"),
+    from: "\"text\":\"Rain on the stones.\"",
+    to: "\"text\":\"Rain on the stone.\"",
+    spec: "conformance",
+    expect: "conformance: the reference runtime equals the exported page",
+  },
+  {
+    name: "the reference runtime's lt off by one (evaluator's third column)",
+    file: shared("engine/conditions.ts"),
+    from: "      case \"lt\": result = x < y; break;\n",
+    to: "      case \"lt\": result = x <= y; break;\n",
+    spec: "export-evaluator",
+    expect: "every condition evaluates the same in the app and in the reference runtime",
+  },
+  {
+    name: "the reference runtime's subtract applied as add (evaluator's third column)",
+    file: shared("engine/effects.ts"),
+    from: "    if (effect.op === \"subtract\") return now - operand;\n",
+    to: "    if (effect.op === \"subtract\") return now + operand;\n",
+    spec: "export-evaluator",
+    expect: "every variable action produces the same value in the app and in the reference runtime",
+  },
   // ── E3.1b — the conformance page driver ─────────────────────────────
   // The three breaks the plan names, applied to the exported page. Each
   // must turn its OWN rule red (read off the transcript), not merely make
