@@ -82,6 +82,7 @@ if (import.meta.env.DEV || import.meta.env.MODE === "test") {
     import("./export/engine/toPlainText"),
     import("./export/sheet/sheetKeys"),
     import("./tour/practiceStory"),
+    import("../../shared/engine/file"),
   ]).then(
     ([
       projectStore,
@@ -142,6 +143,7 @@ if (import.meta.env.DEV || import.meta.env.MODE === "test") {
       plainText,
       sheetKeys,
       practiceStory,
+      engineFile,
     ]) => {
       Object.assign(window, {
         __scriareProjectStore: projectStore.useProjectStore,
@@ -183,7 +185,8 @@ if (import.meta.env.DEV || import.meta.env.MODE === "test") {
         // spec builds a story, runs the real exporter and validates what it
         // wrote. The practice story is here so the tour's own story is one
         // of the fixtures the engine file is checked against.
-        __scriareEngine: { ...engineBuilder, ...plainText },
+        // E2.2 adds the file name rules (`ENGINE_EXTENSION`, `suggestedEngineName`).
+        __scriareEngine: { ...engineBuilder, ...plainText, ...engineFile },
         __scriarePracticeStory: practiceStory,
         __scriareReuse: reuseBySignature,
         __scriareUIStore: uiStore.useUIStore,

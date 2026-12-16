@@ -203,6 +203,20 @@ export interface ScriareAPI {
     open: (filePath: string) => Promise<void>;
   };
   /**
+   * E2.2 — the story as a `.scriare-engine` file. The renderer serialises
+   * it (`serializeEngineStory`), so `text` is the exact bytes written; the
+   * main process only chooses the path and writes atomically.
+   */
+  engine: {
+    save: (payload: {
+      text: string;
+      suggestedName: string;
+      nearPath: string | null;
+    }) => Promise<{ filePath: string; bytes: number } | null>;
+    /** Shows the file in its folder: no OS has an app for `.scriare-engine`. */
+    reveal: (filePath: string) => Promise<void>;
+  };
+  /**
    * v0.89.0 — the spellchecker's dictionary, chosen from the story's own
    * language rather than the operating system's.
    */

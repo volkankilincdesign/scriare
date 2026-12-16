@@ -453,6 +453,18 @@ export default async function ({ page, api, check, seedProject }) {
     { name: "Variables", open: () => ui("openVariableManager"), close: () => ui("closeVariableManager") },
     { name: "Choice Styles", open: () => ui("openChoiceStyles"), close: () => ui("closeChoiceStyles") },
     { name: "Export", open: () => ui("openExport"), close: () => ui("closeExport") },
+    // E2.2 — the fourth tab is a surface of its own: its notice and its
+    // counts box are drawn nowhere else, so opening Export on the page tab
+    // never walked them.
+    {
+      name: "Export · Engine",
+      open: async () => {
+        await ui("openExport");
+        await new Promise((r) => setTimeout(r, 200));
+        await page.click('[data-export-tab="engine"]');
+      },
+      close: () => ui("closeExport"),
+    },
     {
       name: "Project Settings",
       open: () => click("⚙"),

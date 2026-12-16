@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "../common/Button";
 import { ScriptPanel } from "./ScriptPanel";
 import { SheetPanel } from "./SheetPanel";
+import { EnginePanel } from "./EnginePanel";
 import { Modal } from "../common/Modal";
 import { useProjectStore } from "../../state/projectStore";
 import { useUIStore } from "../../state/uiStore";
@@ -48,7 +49,7 @@ export function ExportDialog() {
    * last time and opens this looking for the web page should find the
    * dialog as they first met it.
    */
-  const [tab, setTab] = useState<"page" | "script" | "sheet">("page");
+  const [tab, setTab] = useState<"page" | "script" | "sheet" | "engine">("page");
   const [busy, setBusy] = useState(false);
   /**
    * The writer has read the list of things their stylesheet will fetch
@@ -138,13 +139,17 @@ export function ExportDialog() {
           sheet to work from. The third was deferred by the Script panel
           on purpose — a Word table of nine hundred rows is a worse
           spreadsheet than a spreadsheet — and it lands here rather than in
-          a menu of its own for the same reason the second did. */}
+          a menu of its own for the same reason the second did.
+
+          Four (E2.2): a file for a game. Last, because it is the one a
+          writer who has never heard of an engine can ignore. */}
       {!done && (
         <div className="mb-4 flex gap-1 border-b border-[var(--border-soft)]">
           {([
             ["page", "Web Page"],
             ["script", "Script"],
             ["sheet", "Spreadsheet"],
+            ["engine", "Engine"],
           ] as const).map(([id, label]) => (
             <button
               key={id}
@@ -168,6 +173,8 @@ export function ExportDialog() {
         <ScriptPanel onClose={close} />
       ) : tab === "sheet" && !done ? (
         <SheetPanel onClose={close} />
+      ) : tab === "engine" && !done ? (
+        <EnginePanel onClose={close} />
       ) : done ? (
         <Exported
           result={done}

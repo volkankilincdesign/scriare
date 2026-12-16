@@ -12,8 +12,12 @@ export const ENGINE_FORMAT = "scriare-engine";
 export const ENGINE_FORMAT_VERSION = 1;
 /** Bumped for each additive feature a runtime must know about (§3.2). */
 export const ENGINE_FEATURE_LEVEL = 1;
-/** The file extension W-E1 chose. Never `.json` (§3.1). */
-export const ENGINE_EXTENSION = "scriare-engine";
+/**
+ * The file extension W-E1 chose. Never `.json` (§3.1). Moved to
+ * `shared/engine/file.ts` in E2.2 so the main process's save dialog reads
+ * the same constant; re-exported here so nothing that imported it moves.
+ */
+export { ENGINE_EXTENSION } from "../../../../shared/engine/file";
 
 export type EngineValue = number | boolean | string;
 export type EngineVariableType = "number" | "boolean" | "string";

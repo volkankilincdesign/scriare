@@ -28,6 +28,51 @@ const shared = (p) => join(root, "src/shared", p);
 const mainScript = (p) => join(root, "src/main", p);
 
 const CONTROLS = [
+  // ── E2.2 — the Engine tab ────────────────────────────────────────────
+  {
+    // (a) The notice drawn whatever the count. "0 pieces of formatting are
+    // not carried" is the app volunteering an absence, and a box that is
+    // always there is a box a writer learns not to read.
+    name: "the formatting notice rendered when nothing was dropped",
+    file: src("components/export/EnginePanel.tsx"),
+    from: "          {(story.formattingDropped > 0 || story.blocksDropped > 0) && (\n",
+    to: "          {(story.formattingDropped >= 0 || story.blocksDropped > 0) && (\n",
+    spec: "engine-export",
+    expect: "NO NOTICE AT ZERO",
+  },
+  {
+    // (b) The file written straight onto its target. A game project's
+    // importer re-imports the file the moment it changes; a half-written
+    // one is imported as a broken story.
+    name: "the engine file written directly instead of atomically",
+    file: main("ipc/engineHandlers.ts"),
+    from: "      await writeProjectFile(filePath, text, null, { noBackup: true });\n",
+    to: "      await fs.writeFile(filePath, text, \"utf-8\");\n",
+    spec: "engine-export",
+    expect: "WRITTEN ATOMICALLY",
+  },
+  {
+    // (c) A hand-rolled button where the kit's primary belongs: the one
+    // action in the panel, unpainted, and a tenth spelling of "the button".
+    name: "the Engine tab's action not the kit's primary Button",
+    file: src("components/export/EnginePanel.tsx"),
+    from:
+      "        <Button\n          intent=\"primary\"\n          data-engine-go\n          disabled={busy || !story}\n          onClick={() => void handleExport()}\n        >\n          {busy ? \"Exporting…\" : \"Export for Engine…\"}\n        </Button>\n",
+    to:
+      "        <button\n          type=\"button\"\n          data-engine-go\n          disabled={busy || !story}\n          onClick={() => void handleExport()}\n        >\n          {busy ? \"Exporting…\" : \"Export for Engine…\"}\n        </button>\n",
+    spec: "engine-export",
+    expect: "THE ACTION IS THE KIT'S PRIMARY",
+  },
+  {
+    // (d) The save dialog filtering for `.json`. Godot and Unity both own
+    // `.json`; neither would ever hand the file to Scriare's importer.
+    name: "the save dialog's extension filter set to .json",
+    file: main("ipc/engineHandlers.ts"),
+    from: "        filters: [{ name: \"Scriare Engine File\", extensions: [ENGINE_EXTENSION] }],\n",
+    to: "        filters: [{ name: \"Scriare Engine File\", extensions: [\"json\"] }],\n",
+    spec: "engine-export",
+    expect: "THE EXTENSION IS THE AGREED ONE",
+  },
   // ── E2.1 — the Engine export's builder ──────────────────────────────
   {
     // (a) The drift the whole engine plan exists to prevent: a Key worked

@@ -56,6 +56,11 @@ const api = {
     save: (payload: unknown) => ipcRenderer.invoke("sheet:save", payload),
     open: (filePath: string) => ipcRenderer.invoke("sheet:reveal", filePath),
   },
+  /** E2.2 — the story as a `.scriare-engine` file a game runtime reads. */
+  engine: {
+    save: (payload: unknown) => ipcRenderer.invoke("engine:save", payload),
+    reveal: (filePath: string) => ipcRenderer.invoke("engine:reveal", filePath),
+  },
   /**
    * v0.89.0 — which dictionary the spellchecker uses. The story says which
    * language it is written in; the operating system's answer to a

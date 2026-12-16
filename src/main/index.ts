@@ -5,6 +5,7 @@ import { registerProjectHandlers } from "./ipc/projectHandlers";
 import { registerExportHandlers } from "./ipc/exportHandlers";
 import { registerScriptHandlers } from "./ipc/scriptHandlers";
 import { registerSheetHandlers } from "./ipc/sheetHandlers";
+import { registerEngineHandlers } from "./ipc/engineHandlers";
 import {
   registerSpellcheckHandlers,
   disableSpellcheckUntilAStoryIsOpen,
@@ -311,6 +312,7 @@ app.whenReady().then(() => {
   registerExportHandlers();
   registerScriptHandlers();
   registerSheetHandlers();
+  registerEngineHandlers();
   registerSpellcheckHandlers();
 
   /**

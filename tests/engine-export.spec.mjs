@@ -21,9 +21,19 @@
  *     both built from one project.
  *
  * ...plus `formattingDropped` against a hand count, and the scene order
- * against the Script export's. The E2.2 tab adds a second section here.
+ * against the Script export's.
+ *
+ * SECTION 2 (E2.2) is the Engine tab in Export: the fourth door, reachable
+ * by keyboard, not wrapping the tab row at the launch size; the notice
+ * that says what plain text dropped (and is absent when nothing was); the
+ * kit's primary button, found by its paint; and the real button writing a
+ * file that validates, atomically, under the agreed extension and never
+ * over the story itself. Controls for each in `tests/negative-controls.mjs`.
  */
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile, mkdtemp, readdir, rm } from "node:fs/promises";
+import { watch } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { validate } from "../tools/conformance/validate.mjs";
 
 // ── the purpose-built story, written as a file would be ────────────────
@@ -270,7 +280,7 @@ const FIXTURE = {
 /** 5 + 1 + 1 + 1: see the comments in FIXTURE. Counted by hand, not by code. */
 const HAND_COUNT_FORMATTING = 8;
 
-export default async function run({ api, check, seedProject }) {
+export default async function run({ page, app, api, check, seedProject }) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const hasHooks = await api(() => Boolean(window.__scriareEngine?.buildEngineStory));
@@ -656,6 +666,302 @@ export default async function run({ api, check, seedProject }) {
     "...and no entity id is ever printed where a name belongs",
     !renamedTexts.some((t) => /\be[123]\b/.test(t)),
   );
+
+
+  // ════════════════════════════════════════════════════════════════════
+  // SECTION 2 — the Engine tab (E2.2)
+  // ════════════════════════════════════════════════════════════════════
+
+  /** A story with nothing to drop: no marks, no dividers, nothing nested. */
+  const PLAIN = {
+    ...FIXTURE,
+    name: "Plain Story",
+    startSceneId: "p1",
+    variables: [],
+    entities: [],
+    scenes: [scene("p1", "The Only Room", [words("Nothing here is styled.")])],
+    content: [leaf("p1", null, 0)],
+  };
+
+  const load = (raw) =>
+    api((input) => {
+      const { normalizeProject } = window.__scriareProjectTypes;
+      window.__scriareProjectStore.setState({
+        project: normalizeProject(JSON.parse(JSON.stringify(input))),
+        filePath: null,
+        selectedSceneId: input.scenes[0].id,
+        selectedEntityId: null,
+        saveStatus: "saved",
+        isPlaying: false,
+      });
+    }, raw);
+  const ui = (name) => api((fn) => window.__scriareUIStore.getState()[fn](), name);
+  const openEngineTab = async () => {
+    await ui("closeExport");
+    await wait(150);
+    await ui("openExport");
+    await wait(300);
+    await page.click('[data-export-tab="engine"]');
+    await wait(300);
+  };
+
+  // ── the door ─────────────────────────────────────────────────────────
+  await load(FIXTURE);
+  await wait(400);
+  await ui("openExport");
+  await wait(350);
+  const tabs = await api(() =>
+    [...document.querySelectorAll("[data-export-tab]")].map((b) => b.getAttribute("data-export-tab")),
+  );
+  check(
+    "THE ENGINE TAB IS THE FOURTH DOOR — after the page, the script and the sheet",
+    JSON.stringify(tabs) === JSON.stringify(["page", "script", "sheet", "engine"]),
+    tabs.join(", "),
+  );
+
+  // By keyboard: the tabs are buttons in DOM order, so Tab walks them and
+  // Enter opens one. Started from the first tab rather than from wherever
+  // focus happened to be, so the count of presses means something.
+  await api(() => document.querySelector('[data-export-tab="page"]')?.focus());
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("Tab");
+  const focused = await api(() => document.activeElement?.getAttribute("data-export-tab"));
+  await page.keyboard.press("Enter");
+  await wait(300);
+  const opened = await api(() => ({
+    go: Boolean(document.querySelector("[data-engine-go]")),
+    pressed: document.querySelector('[data-export-tab="engine"]')?.getAttribute("aria-pressed"),
+  }));
+  check(
+    "...reachable by keyboard: three Tabs from the first tab land on it, Enter opens it",
+    focused === "engine" && opened.go && opened.pressed === "true",
+    `focus on ${focused}; panel ${opened.go ? "open" : "not open"}`,
+  );
+
+  // ── the notice ───────────────────────────────────────────────────────
+  const notice = await api(() => {
+    const f = document.querySelector("[data-engine-formatting]");
+    const b = document.querySelector("[data-engine-blocks]");
+    return {
+      formatting: f?.getAttribute("data-engine-formatting") ?? null,
+      formattingText: f?.textContent ?? "",
+      blocks: b?.getAttribute("data-engine-blocks") ?? null,
+      blocksText: b?.textContent ?? "",
+      stats: document.querySelector("[data-engine-stats]")?.textContent ?? "",
+    };
+  });
+  check(
+    "THE NOTICE SAYS WHAT PLAIN TEXT DROPPED — the hand count, in words",
+    notice.formatting === String(HAND_COUNT_FORMATTING) &&
+      notice.formattingText.includes(`${HAND_COUNT_FORMATTING} pieces of formatting are not carried into the engine file`),
+    notice.formattingText.trim(),
+  );
+  check(
+    "...and the blocks the file leaves out, counted the same way the file counts them",
+    notice.blocks === "2" && notice.blocksText.includes("2 blocks are left out"),
+    notice.blocksText.trim(),
+  );
+  check(
+    "...beside the counts of what does go in, read from the file rather than estimated",
+    /\d+ scenes/.test(notice.stats) && /\d+ lines/.test(notice.stats) && notice.stats.includes("1 character"),
+    notice.stats,
+  );
+
+  // ── the kit's primary, found by its paint ────────────────────────────
+  /** The button painted the theme's accent, measured, and which one it is. */
+  const paintedPrimary = () =>
+    api(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+      const probe = document.createElement("span");
+      probe.style.color = accent;
+      document.body.appendChild(probe);
+      const want = getComputedStyle(probe).color;
+      probe.remove();
+      const painted = [...(dialog?.querySelectorAll("button") ?? [])].filter(
+        (b) => getComputedStyle(b).backgroundColor === want,
+      );
+      const b = painted[0];
+      if (!b) return { count: 0 };
+      const cs = getComputedStyle(b);
+      const r = b.getBoundingClientRect();
+      return {
+        count: painted.length,
+        text: b.textContent.trim(),
+        isGo: b.hasAttribute("data-engine-go"),
+        shape: [cs.paddingLeft, cs.paddingTop, cs.fontSize, cs.fontWeight, cs.borderTopLeftRadius, Math.round(r.height)].join(" "),
+      };
+    });
+  const enginePrimary = await paintedPrimary();
+  await page.click('[data-export-tab="sheet"]');
+  await wait(250);
+  const sheetPrimary = await paintedPrimary();
+  await page.click('[data-export-tab="engine"]');
+  await wait(250);
+  check(
+    "THE ACTION IS THE KIT'S PRIMARY — the one button painted the accent, shaped like the Spreadsheet's",
+    enginePrimary.count === 1 && enginePrimary.isGo && enginePrimary.text === "Export for Engine…" &&
+      enginePrimary.shape === sheetPrimary.shape,
+    `${enginePrimary.text ?? "none"}: ${enginePrimary.shape ?? "-"} vs sheet ${sheetPrimary.shape ?? "-"}`,
+  );
+
+  // ── the tab row at the launch size ───────────────────────────────────
+  // A fourth tab is the classic way to wrap a tab row. 1280×800 is the
+  // window a first launch opens at; measured on the real window.
+  const appWindow = await app.browserWindow(page);
+  const bounds = await appWindow.evaluate((win) => ({ ...win.getBounds(), maximized: win.isMaximized() }));
+  await appWindow.evaluate((win) => {
+    if (win.isMaximized()) win.unmaximize();
+    win.setBounds({ ...win.getBounds(), width: 1280, height: 800 });
+  });
+  await wait(450);
+  const row = await api(() => {
+    const tops = [...document.querySelectorAll("[data-export-tab]")].map((b) =>
+      Math.round(b.getBoundingClientRect().top),
+    );
+    const dialog = document.querySelector('[role="dialog"]').getBoundingClientRect();
+    return { tops, inside: dialog.top >= 0 && dialog.bottom <= window.innerHeight, w: window.innerWidth, h: window.innerHeight };
+  });
+  check(
+    "THE TAB ROW DOES NOT WRAP at the launch window, 1280×800 — four tabs, one line",
+    row.tops.length === 4 && new Set(row.tops).size === 1 && row.inside,
+    `${row.w}×${row.h}: tops ${row.tops.join(", ")}`,
+  );
+  if (process.env.ENGINE_TAB_SHOT) {
+    await page.screenshot({ path: process.env.ENGINE_TAB_SHOT });
+  }
+  await appWindow.evaluate((win, b) => {
+    win.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height });
+    if (b.maximized) win.maximize();
+  }, bounds);
+  await wait(400);
+
+  // ── no notice when there is nothing to say ───────────────────────────
+  await load(PLAIN);
+  await wait(300);
+  await openEngineTab();
+  const quiet = await api(() => ({
+    notice: Boolean(document.querySelector("[data-engine-notice]")),
+    formatting: Boolean(document.querySelector("[data-engine-formatting]")),
+    blocks: Boolean(document.querySelector("[data-engine-blocks]")),
+    text: document.querySelector('[role="dialog"]')?.textContent ?? "",
+    go: document.querySelector("[data-engine-go]")?.disabled,
+  }));
+  check(
+    "NO NOTICE AT ZERO — a story with nothing to drop is not told it dropped nothing",
+    !quiet.notice && !quiet.formatting && !quiet.blocks && !/pieces? of formatting/.test(quiet.text) && quiet.go === false,
+    quiet.notice ? "notice drawn" : "no notice",
+  );
+
+  // ── the real button writes a file ────────────────────────────────────
+  await load(FIXTURE);
+  await wait(300);
+  const out = await mkdtemp(join(tmpdir(), "scriare-engine-tab-"));
+  await app.evaluate(({ dialog }, directory) => {
+    globalThis.__realShowSaveDialogEngine = dialog.showSaveDialog;
+    globalThis.__engineDialogAsked = [];
+    globalThis.__engineDialogAnswer = null;
+    dialog.showSaveDialog = async (...args) => {
+      const options = args.length > 1 ? args[1] : args[0];
+      globalThis.__engineDialogAsked.push({ defaultPath: options.defaultPath, filters: options.filters });
+      const name = globalThis.__engineDialogAnswer ?? String(options.defaultPath).split(/[\\/]/).pop();
+      return { canceled: false, filePath: `${directory}/${name}` };
+    };
+  }, out);
+
+  // Every name the directory sees while the file is written. An atomic
+  // write shows a temp file first and then the target; a direct write
+  // shows only the target, half-written for as long as it takes.
+  const seenNames = new Set();
+  const watcher = watch(out, (_event, name) => name && seenNames.add(String(name)));
+  const clickExport = async () => {
+    await openEngineTab();
+    await page.click("[data-engine-go]");
+    for (let i = 0; i < 40; i += 1) {
+      await wait(100);
+      if (await api(() => Boolean(document.querySelector("[data-engine-done]")))) return true;
+    }
+    return false;
+  };
+
+  const wrote = await clickExport();
+  await wait(200);
+  const asked = await app.evaluate(() => globalThis.__engineDialogAsked);
+  const expected = await api(async () => {
+    const { buildEngineStory, serializeEngineStory, ENGINE_EXTENSION, suggestedEngineName } = window.__scriareEngine;
+    const project = window.__scriareProjectStore.getState().project;
+    const appVersion = await window.api.app.version();
+    const story = buildEngineStory(project, { appVersion });
+    return { bytes: serializeEngineStory(story), extension: ENGINE_EXTENSION, name: suggestedEngineName(story.title), appVersion };
+  });
+  const files = await readdir(out);
+  const target = files.find((f) => f.endsWith(".scriare-engine"));
+  const written = target ? await readFile(join(out, target), "utf-8") : "";
+  const problems = written ? validate(written) : [{ code: "missing", message: "no file" }];
+
+  check(
+    "THE BUTTON WRITES A FILE THAT VALIDATES — schema and references, through the real IPC path",
+    wrote && Boolean(target) && problems.length === 0,
+    problems.length ? problems.map((p) => p.code).join(", ") : target,
+  );
+  check(
+    "...the exact bytes the builder makes, stamped with the app's own version",
+    written === expected.bytes && JSON.parse(written || "{}").generator === `Scriare ${expected.appVersion}`,
+    JSON.parse(written || "{}").generator,
+  );
+  const filter = asked[0]?.filters?.[0]?.extensions ?? [];
+  check(
+    "THE EXTENSION IS THE AGREED ONE — the dialog filters for .scriare-engine and offers that name, never .json",
+    expected.extension === "scriare-engine" && JSON.stringify(filter) === '["scriare-engine"]' &&
+      String(asked[0]?.defaultPath ?? "").endsWith("Engine Fixture.scriare-engine") && target === expected.name,
+    `filter ${JSON.stringify(filter)}; offered ${String(asked[0]?.defaultPath ?? "").split(/[\\/]/).pop()}`,
+  );
+  check(
+    "WRITTEN ATOMICALLY — a temp file first, renamed over the target, and nothing left beside it",
+    [...seenNames].some((n) => n.startsWith(`.${target}.tmp-`)) && files.length === 1,
+    `${[...seenNames].join(", ")} → ${files.join(", ")}`,
+  );
+
+  // Exported again, over the first: the same bytes, still one file, no .bak.
+  seenNames.clear();
+  const reExported = await clickExport();
+  await wait(200);
+  const filesAgain = await readdir(out);
+  check(
+    "...and again over the first: identical bytes, one file, no backup beside it",
+    reExported && filesAgain.length === 1 && (await readFile(join(out, target ?? "x"), "utf-8").catch(() => "")) === written,
+    filesAgain.join(", "),
+  );
+
+  // The guard every export has: the dialog opens beside the story, one
+  // click on the story fills the name box with it, and OK must not
+  // replace the story with an engine file.
+  const storyFile = join(out, "My Story.scriare");
+  await writeFile(storyFile, '{"the":"story"}', "utf-8");
+  await app.evaluate(() => {
+    globalThis.__engineDialogAnswer = "My Story.scriare";
+  });
+  await clickExport();
+  await wait(200);
+  await app.evaluate(() => {
+    globalThis.__engineDialogAnswer = "Notes.json";
+  });
+  await clickExport();
+  await wait(200);
+  const guarded = await readdir(out);
+  check(
+    "NEVER OVER THE STORY — choosing My Story.scriare writes My Story.scriare-engine and leaves the story alone; .json becomes .scriare-engine",
+    (await readFile(storyFile, "utf-8")) === '{"the":"story"}' &&
+      guarded.includes("My Story.scriare-engine") && guarded.includes("Notes.scriare-engine") &&
+      !guarded.includes("Notes.json"),
+    guarded.sort().join(", "),
+  );
+
+  watcher.close();
+  await app.evaluate(({ dialog }) => {
+    dialog.showSaveDialog = globalThis.__realShowSaveDialogEngine;
+  });
+  await ui("closeExport");
+  await rm(out, { recursive: true, force: true }).catch(() => {});
 
   await seedProject();
   await wait(300);

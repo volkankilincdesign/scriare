@@ -18,6 +18,93 @@ omitting them.
 
 ---
 
+## Unreleased (E2.2) — The Engine tab: a file for a game, and an honest count of what it leaves behind
+
+**No version, no release.** Session E2.2 of the engine plan. Export gains
+a fourth door, **Engine**, which writes the `.scriare-engine` file E2.1's
+builder makes. Folded into v0.92.0 "Engine export" with the E2.1 and E1
+entries below.
+
+### Why it looks like the Spreadsheet tab
+
+Two designs were drawn before any panel code, on Daylight and Dark at the
+dialog's real width. A mirrored the Spreadsheet tab: one paragraph, the
+counts, the notice, one button. B added a line on how to use the file in
+a game. He chose A. That line would have been a claim about runtimes that
+don't exist yet (Godot and Unity follow in later sessions), and it would
+have needed rewording at each of their releases. How to use the file
+belongs in those runtimes' own READMEs, which can be true about their
+versions.
+
+### The notice is the point
+
+The engine file is plain text by decision, and the cost of that decision
+is that a writer's bold, italic and colour stay behind without anyone
+saying so. So the tab says so, with the number: "8 pieces of formatting
+are not carried into the engine file (bold, italic, colour…)". A second
+line counts the blocks the file leaves out (dividers, and a Choice or
+Dialogue placed inside another block, which Play Mode doesn't play
+either). Both counts come from the file itself (`formattingDropped`,
+`blocksDropped`), not from a second walk that could disagree with it.
+
+It never holds the button, because plain text is the format's promise
+rather than a fault in this story. And it is **absent** when both counts
+are zero. "0 pieces of formatting" would be the app volunteering an
+absence, and a box that is always there is a box a writer learns not to
+read. A negative control draws it at zero and the spec goes red.
+
+### Written the way every export is written
+
+`src/main/ipc/engineHandlers.ts`, beside the sheet's. The renderer builds
+and serialises the file, so the bytes are decided in the one place the
+byte-identical test checks, and the main process only picks the path and
+writes. It writes through `writeProjectFile`: a temp file, flushed, then
+renamed over the target, with no `.bak`. That matters more here than for
+the web page. A game project with an importer watching this file
+re-imports it the moment it changes, and a half-written file would be
+imported as a broken story. The spec watches the folder during the export
+and sees the temp file appear before the target; a control that writes
+straight to the target turns it red.
+
+The same guard the page, the script and the sheet have: the dialog opens
+beside the story, one click on `My Story.scriare` fills the name box with
+it, and OK writes `My Story.scriare-engine` instead of replacing the story.
+`.json` is never honoured either, since Godot and Unity both own `.json`
+and neither would hand it to Scriare's importer.
+
+**The extension moved, it wasn't copied.** The main process needs
+`scriare-engine` for the dialog's filter, and E2.1 had put the constant in
+renderer code. It now lives in `src/shared/engine/file.ts` with
+`suggestedEngineName`, and `export/engine/types.ts` re-exports it, so a
+filter that disagreed with the builder would be a change in one file, not
+a drift between two.
+
+The done screen offers **Show in Folder**, not "Open it". No operating
+system has an application for `.scriare-engine`, so opening it would put
+up a "choose an app" prompt. The writer's next step is dragging the file
+into a game project, and that starts from the folder.
+
+### How it is held
+
+A second section in `tests/engine-export.spec.mjs` (59 checks now, from
+45): the tab is the fourth, reachable by keyboard (three Tabs from the
+first, then Enter); the tab row stays on one line at the launch window,
+1280×800, measured on the real window; the notice shows the hand count and
+is absent on a story with nothing to drop; the action is the one button
+painted the accent and is shaped exactly like the Spreadsheet's primary;
+the real button, through the real IPC path, writes a file that passes
+`validate.mjs`, is byte-for-byte what the builder makes and carries the
+app's version in `generator`; the dialog filters for `.scriare-engine` and
+offers that name; the write is atomic and leaves nothing beside the file;
+a re-export gives identical bytes; and the story itself is never
+overwritten.
+
+Four new controls, all red: the notice drawn at zero, a direct
+`writeFile`, a hand-rolled button in place of the kit's, and the filter set
+to `.json`. The themes spec's palette walk gains **Export · Engine** as a
+surface of its own, because its counts box and notice are drawn nowhere
+else and opening Export on its first tab never walked them.
+
 ## Unreleased (E2.1) — The engine file's builder, and every string a reader sees gets a Key
 
 **No version, no release.** Session E2.1 of the engine plan. It adds
