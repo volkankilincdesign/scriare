@@ -1,3 +1,7 @@
 # Godot's import cache and editor state: rebuilt on every open.
+# The *.import files beside imported files are NOT ignored: they keep each
+# resource's uid (sample/main.tscn refers to the story's) and its import
+# settings. Godot's own advice: commit *.import, ignore .godot/.
 .godot/
-*.import
+# The web demo's export (export_presets.cfg): built, not kept.
+build/

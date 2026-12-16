@@ -18,6 +18,101 @@ omitting them.
 
 ---
 
+## v0.92.8 — The Engine export goes public, with Scriare for Godot 0.1.0 (G4)
+
+**This is the public release.** v0.92.0 to v0.92.7 were pushed but never
+released: the Engine tab writes a file only a game engine can read, and
+until now no engine could read it in public. This version ships together
+with **Scriare for Godot 0.1.0** (its own GitHub release, `godot-v0.1.0`,
+never marked Latest, so the Download button keeps serving the app) and a
+browser-playable demo of the Godot sample. Release notes:
+`engine/release-notes-v0.92.8.md` in the project docs (renumbered from
+v0.92.2's, the "Tested in a real engine" line now a link). Nothing in the
+app's own source changed in this session; what follows is the Godot side
+and the release.
+
+### What the editor check found
+
+W-G3 ran the addon in Godot 4.8's editor on Windows, the first time
+outside a headless test, through every item on its list. Nothing failed.
+Five things were worth fixing before a release, all in `engines/godot/`:
+
+- **A warning nobody's test could see.** The dialogue box had a local
+  variable called `name`, which shadows every Node's own `name`; the
+  editor's Debugger said so, every headless check had been silent. Not
+  because the checks were lax: headless Godot never prints GDScript
+  warnings, only errors. So a new test,
+  `engines/godot/tests/lint/test_warnings.mjs`, makes every warning an
+  error in a scratch copy of the project (it asks Godot which warnings
+  exist, 38 in 4.8, rather than listing them) and loads every script.
+  It found three more on its first run, in two test scripts and the
+  import probe. All four are fixed.
+- **A broken story showed an empty box.** The error was in the editor's
+  Output, which a player never sees. The box now says *This story cannot
+  be played.* and names the problem, in one plain line, and sends
+  `story_failed(code, message)`.
+- **Godot 4.8 renamed a setting and dropped every comment** from
+  `project.godot`. The new key stays; the comments live in the addon's
+  README now.
+- **`*.import` was gitignored.** Godot's own version-control page lists
+  only `.godot/` as cache, and the sample scene refers to the story's
+  uid, which the `.import` holds. Checking what it had cost: nothing yet,
+  since Godot 4.8 recovers a missing uid from the scene that names it.
+  It is committed anyway, as Godot advises, and the release check makes
+  sure the sample zip carries it.
+- **Re-import happens when Godot's window regains focus.** That is the
+  normal switch from Scriare back to Godot; the README now says so.
+
+### The web demo, tried before it was handed over
+
+`engines/godot/export_presets.cfg` has a **Web** preset with threads off.
+A threaded Godot web build needs the page served with cross-origin
+isolation headers, which ordinary static hosting does not send; a
+single-threaded one needs nothing. The plan was to leave the export to
+W-G4, since the export templates are a 1.35 GB download. Only the web
+template was needed, though, so the session fetched just that file out of
+the archive (HTTP range requests on the zip's own directory, about 10 MB),
+exported the sample headless, served it with a plain static server and
+played it in Chrome by mouse and keyboard. It ran single-threaded on
+WebGL 2, with no special headers. W-G4 is now the same export on his
+machine and the upload, not a first attempt.
+
+### Two zips, checked the way a user would meet them
+
+`tools/engines/pack-godot.mjs` writes `release/engines/scriare-godot-0.1.0.zip`
+(`addons/scriare/` with the licence inside, to unzip into a project) and
+`scriare-godot-sample-0.1.0.zip` (a project that plays on F5). The version
+comes from the addon's `plugin.cfg`, so the zip names, Godot's Plugins
+list and the notes cannot disagree. Packing twice gives identical bytes.
+After packing it opens what it wrote: the addon zip in an empty project
+must import a story; the sample zip, opened as a fresh clone, must import
+with nothing on stderr, keep the story's uid, carry a single-threaded Web
+preset, and show the story's first line.
+
+### The Godot Asset Store
+
+The plan left open whether a listing on Godot's Asset Store would need a
+mirror repository, since the old Asset Library downloaded a repository's
+archive and this addon lives inside the app's repo. The new store (built
+into the editor since 4.7) takes an uploaded file per version, so the
+release zip is the submission and the monorepo stays as it is. The zip
+already meets its rules: `addons/scriare/`, the licence with a copyright
+line inside the download, no warnings, no git files. What is left is his:
+an account, a 16:9 thumbnail (a screenshot of the box is in
+`release/engines/`), and the AI-use disclosure the store makes mandatory
+when AI was used, which it was.
+
+### Proved by breaking it
+
+Seven new sabotages, each turning its check red and the tree green again
+after: W-G3's shadowed `name` put back, an unused variable in the runner
+(the lint test); the broken-story line removed, `story_failed` never sent
+(the box's smoke test, 55 checks now); the licence left out of the addon
+zip, the `.import` left out of the sample, threads switched on in the Web
+preset (the pack check). Forty-five Godot controls in all.
+
+---
+
 ## v0.92.7 — A dialogue box for Godot, and a sample that plays on F5 (G3.2)
 
 **Nothing in the app changed.** Pushed, not released: the Engine export's

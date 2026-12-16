@@ -39,7 +39,7 @@ func _init() -> void:
 		var entry: Dictionary = {"loaded": resource != null}
 		if resource != null:
 			var script: Script = resource.get_script()
-			entry["class"] = script.get_global_name() if script != null else ""
+			entry["class"] = String(script.get_global_name()) if script != null else ""
 			entry["story_resource"] = script == StoryResource
 			if script == StoryResource:
 				var story: Story = Story.from_resource(resource)

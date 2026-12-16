@@ -83,7 +83,7 @@ static func run() -> Dictionary:
 			failures.append("over the 16 ms budget: " + confirmed[k])
 
 	var note: String = "story 14 (300 scenes, %d KB): load + validate %.0f ms; %d calls (%s) in %.0f ms, %.0f calls/s; mean %.3f ms; slowest %s; %d restarts in the walk; calls over 16 ms: %d and %d in two plays, %d the same" % [
-		FileAccess.get_file_as_bytes(conformance.path_join("stories/14-stress-300.scriare-engine")).size() / 1024,
+		FileAccess.get_file_as_bytes(conformance.path_join("stories/14-stress-300.scriare-engine")).size() >> 10,
 		loading / 1000.0, first.calls, first.counts(), first.total / 1000.0,
 		first.calls / maxf(first.total / 1_000_000.0, 0.000001), first.total / 1000.0 / maxi(first.calls, 1),
 		first.slowest_text(), first.restarts, first.over.size(), second.over.size(),
@@ -156,9 +156,9 @@ class _Play:
 		while runner.can_continue() and not stopped:
 			_time("next", func() -> Variant: return runner.next())
 
-	func _time(kind: String, call: Callable) -> Variant:
+	func _time(kind: String, timed: Callable) -> Variant:
 		var began: int = Time.get_ticks_usec()
-		var result: Variant = call.call()
+		var result: Variant = timed.call()
 		var spent: int = Time.get_ticks_usec() - began
 		var index: int = calls
 		calls += 1

@@ -1,0 +1,14 @@
+[remap]
+
+importer="scriare.engine"
+type="Resource"
+uid="uid://t06amgxlpcg1"
+path="res://.godot/imported/sample.scriare-engine-1562c7ef9eb78dc7184854671fb43e49.res"
+
+[deps]
+
+source_file="res://sample/stories/sample.scriare-engine"
+dest_files=["res://.godot/imported/sample.scriare-engine-1562c7ef9eb78dc7184854671fb43e49.res"]
+
+[params]
+

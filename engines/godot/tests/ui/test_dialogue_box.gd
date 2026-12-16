@@ -16,7 +16,9 @@ extends SceneTree
 ## self-loop), 07 (a conversation: the picked line, then its reply), 12
 ## (speakers, narration, the player's name, kept lines) and 13 (Turkish
 ## text) and the sample scene, and checks what the labels and buttons say
-## against the goldens. Green prints "N/N dialogue box checks passed" and
+## against the goldens. G4 adds a broken story (conformance/errors/malformed)
+## and a box with no story: one plain line, story_failed, nothing to press.
+## Green prints "N/N dialogue box checks passed" and
 ## exits 0.
 ##
 ## A WATCHDOG quits with exit 1 after 60 s. A SceneTree script that hits a
@@ -30,6 +32,7 @@ const Story := preload("res://addons/scriare/runtime/scriare_story.gd")
 var _passed: int = 0
 var _failures: PackedStringArray = []
 var _finished: Array[String] = []
+var _failed: Array[String] = []
 
 
 func _initialize() -> void:
@@ -58,6 +61,7 @@ func _run() -> void:
 	await _story_07()
 	await _story_12()
 	await _story_13()
+	await _broken()
 	await _sample()
 	for failure: String in _failures:
 		print("✗ " + failure)
@@ -141,6 +145,36 @@ func _story_12() -> void:
 func _story_13() -> void:
 	var box: ScriareDialogueBox = await _box("13-unicode")
 	_expect(_text(box) == "İstanbul'da ılık bir sabah: şeker, dağ, üzüm, göl, çay.", "13: Turkish text reaches the label unchanged", _text(box))
+	box.queue_free()
+
+
+func _broken() -> void:
+	# W-G3 finding b: a broken story used to leave the player an empty box.
+	var conformance: String = ProjectSettings.globalize_path("res://").path_join("../../conformance").simplify_path()
+	var box: ScriareDialogueBox = BOX.instantiate() as ScriareDialogueBox
+	box.autostart = false
+	_finished.clear()
+	_failed.clear()
+	box.story_finished.connect(func(kind: String) -> void: _finished.append(kind))
+	box.story_failed.connect(func(code: String, _message: String) -> void: _failed.append(code))
+	root.add_child(box)
+	await process_frame
+	var played: bool = box.play_story(Story.load_from_file(conformance.path_join("errors/malformed.scriare-engine")))
+	await process_frame
+	_expect(not played, "broken: play_story says it could not play a broken file")
+	_expect(_text(box).begins_with("This story cannot be played.") and _text(box).contains("not valid JSON"), "broken: the box shows one plain line naming the problem", _text(box))
+	_expect(_text_label(box).is_visible_in_tree(), "broken: … and the line is on screen, not an empty box")
+	_expect(not _speaker_label(box).visible and not _hint(box).visible and _labels(box).is_empty(), "broken: no speaker, no Continue hint, no options")
+	_expect(_failed == ["parse_error"] and _finished.is_empty(), "broken: story_failed(\"parse_error\"), not story_finished", "%s %s" % [_failed, _finished])
+	await _key(KEY_ENTER)
+	await _click(box.get_node("Panel") as Control)
+	_expect(_text(box).begins_with("This story cannot be played."), "broken: Enter and a click do nothing", _text(box))
+	var good: bool = box.play_story(Story.load_from_file(conformance.path_join("stories/13-unicode.scriare-engine")))
+	await process_frame
+	_expect(good and _text(box).begins_with("İstanbul"), "broken: a good story plays in the same box afterwards", _text(box))
+	box.story = null
+	_failed.clear()
+	_expect(not box.play() and _failed == ["no_story"] and _text(box).contains("no story to play"), "broken: a box with no story says so (story_failed \"no_story\")", "%s %s" % [_failed, _text(box)])
 	box.queue_free()
 
 

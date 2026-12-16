@@ -52,6 +52,16 @@
  * 04, 07, 12, 13 and the sample through the box with key presses and
  * clicks. The baseline and the final check run it too.
  *
+ * G4 adds seven Godot rows (NAME=g4 runs them) for W-G3's findings and the
+ * release. `check: "lint"` rows are judged by
+ * engines/godot/tests/lint/test_warnings.mjs (every GDScript warning an
+ * error, in a scratch copy: headless Godot prints no warnings, which is how
+ * W-G3's shadowed `name` got past every check); `check: "pack"` rows by
+ * tools/engines/pack-godot.mjs (the release zips, unzipped and opened as a
+ * user would); two more `check: "ui"` rows for a broken story, which used
+ * to leave the player an empty box. The baseline and the final check run
+ * both new parts too.
+ *
  * Every `from` must occur EXACTLY ONCE in its file (G1.2's rule): a
  * pattern that matches twice would break the wrong place, or two places,
  * and still look like a control. Such a row is reported and not run.
@@ -455,6 +465,56 @@ const TABLES = {
       from: "run/main_scene=\"res://sample/main.tscn\"\n",
       to: "",
     },
+    // G4: W-G3's findings and the release.
+    {
+      name: "G4 lint: W-G3's warning put back (a local `name` shadowing Node's)",
+      check: "lint",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "func _said(line: Dictionary) -> String:\n",
+      to: "func _said(line: Dictionary) -> String:\n\tvar name: String = \"\"\n\tif name != \"\":\n\t\treturn name\n",
+    },
+    {
+      name: "G4 lint: an unused variable in the runner",
+      check: "lint",
+      file: godot("scriare_runner.gd"),
+      from: "func start() -> Dictionary:\n",
+      to: "func start() -> Dictionary:\n\tvar unused: int = 0\n",
+    },
+    {
+      name: "G4 ui: a broken story leaves the box empty",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\t_text.text = \"This story cannot be played. %s\" % message\n",
+      to: "",
+    },
+    {
+      name: "G4 ui: story_failed never emitted",
+      check: "ui",
+      file: addon("ui/scriare_dialogue_box.gd"),
+      from: "\tstory_failed.emit(code, message)\n",
+      to: "\tpass # (control: never failed)\n",
+    },
+    {
+      name: "G4 pack: the licence left out of the addon zip",
+      check: "pack",
+      file: join(root, "tools/engines/pack-godot.mjs"),
+      from: "  entries.push({ name: \"addons/scriare/LICENSE\", data: license });\n",
+      to: "",
+    },
+    {
+      name: "G4 pack: the story's .import left out of the sample (W-G3 finding d)",
+      check: "pack",
+      file: join(root, "tools/engines/pack-godot.mjs"),
+      from: "const SKIP = /^(\\.godot\\/|build\\/|tests\\/)/;\n",
+      to: "const SKIP = /^(\\.godot\\/|build\\/|tests\\/)|\\.import$/;\n",
+    },
+    {
+      name: "G4 pack: the Web preset with threads (needs COOP/COEP headers to run)",
+      check: "pack",
+      file: join(root, "engines/godot/export_presets.cfg"),
+      from: "variant/thread_support=false\n",
+      to: "variant/thread_support=true\n",
+    },
   ],
 };
 
@@ -495,6 +555,8 @@ function run(command, args) {
 async function check(kind = "conformance") {
   if (kind === "import") return importTest();
   if (kind === "ui") return uiTest();
+  if (kind === "lint") return lintTest();
+  if (kind === "pack") return packTest();
   const golden = await run(process.execPath, [join(root, "conformance/check.mjs"), "--runtime", runtime, "--quiet"]);
   // The errors pass (G2) prints its own summary before the goldens'.
   const lines = golden.stdout.trim().split("\n");
@@ -513,6 +575,8 @@ async function check(kind = "conformance") {
   }
   if (kind === "all" && CONTROLS.some((c) => c.check === "import")) parts.push(await importTest());
   if (kind === "all" && CONTROLS.some((c) => c.check === "ui")) parts.push(await uiTest());
+  if (kind === "all" && CONTROLS.some((c) => c.check === "lint")) parts.push(await lintTest());
+  if (kind === "all" && CONTROLS.some((c) => c.check === "pack")) parts.push(await packTest());
   return { red: parts.some((p) => p.red), out: parts.map((p) => p.out).join(" | ") };
 }
 
@@ -539,6 +603,24 @@ async function uiTest() {
   const green = !r.error && summary !== null && summary[1] === summary[2] && !/SCRIPT ERROR|Parse Error/.test(r.stderr);
   const failing = r.stdout.split("\n").filter((l) => l.startsWith("✗")).map((l) => l.replace(/^✗ /, "").replace(/ — .*/, ""));
   return { red: !green, out: green ? `ui ${summary[1]}/${summary[2]}` : `ui RED${failing.length ? `: ${failing.slice(0, 3).join("; ")}${failing.length > 3 ? ` (+${failing.length - 3})` : ""}` : summary ? "" : " (no summary: script error or hang)"}` };
+}
+
+/** engines/godot/tests/lint/test_warnings.mjs (G4): green only on its own "N/N" with N = N. */
+async function lintTest() {
+  const r = await run(process.execPath, [join(root, "engines/godot/tests/lint/test_warnings.mjs")]);
+  const summary = r.stdout.match(/^(\d+)\/(\d+) scripts load with every warning an error$/m);
+  const green = !r.error && summary !== null && summary[1] === summary[2];
+  const first = r.stdout.split("\n").find((l) => l.startsWith("  res://"))?.trim();
+  return { red: !green, out: green ? `lint ${summary[1]}/${summary[2]}` : `lint RED${first ? `: ${first}` : ""}` };
+}
+
+/** tools/engines/pack-godot.mjs (G4): green only on its own "N/N" with N = N. */
+async function packTest() {
+  const r = await run(process.execPath, [join(root, "tools/engines/pack-godot.mjs")]);
+  const summary = r.stdout.match(/^(\d+)\/(\d+) pack checks passed$/m);
+  const green = !r.error && summary !== null && summary[1] === summary[2];
+  const failing = r.stdout.split("\n").filter((l) => l.startsWith("✗")).map((l) => l.replace(/^✗ /, "").replace(/ — .*/, ""));
+  return { red: !green, out: green ? `pack ${summary[1]}/${summary[2]}` : `pack RED${failing.length ? `: ${failing.join("; ")}` : ""}` };
 }
 
 const occurrences = (text, from) => (from === "" ? 0 : text.split(from).length - 1);

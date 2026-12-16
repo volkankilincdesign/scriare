@@ -629,7 +629,7 @@ runtime only prints (a line's `text`) is not checked.
 | Runtime | Reads formatVersion | Reads featureLevel | Tested against app | Tested engine |
 |---|---|---|---|---|
 | TS reference (`src/shared/engine`) | 1 | 1 | v0.92.0 | Node 22 |
-| Scriare for Godot 0.1.0 | 1 | 1 | planned | Godot 4.8 |
+| Scriare for Godot 0.1.0 (`godot-v0.1.0`) | 1 | 1 | v0.92.8 | Godot 4.8 (desktop and Web, single-threaded) |
 | Scriare for Unity 0.1.0 | 1 | 1 | planned | Unity 6.3 LTS |
 
 ---

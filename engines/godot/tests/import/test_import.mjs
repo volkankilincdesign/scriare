@@ -107,7 +107,7 @@ await writeFile(
     "[debug]",
     "",
     "gdscript/warnings/untyped_declaration=2",
-    "gdscript/warnings/exclude_addons=false",
+    'gdscript/warnings/directory_rules={\n"res://addons": 1\n}',
     "",
     "[editor_plugins]",
     "",

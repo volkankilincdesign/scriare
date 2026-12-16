@@ -21,10 +21,20 @@ extends Control
 ## The rules are the runtime's: this script only draws what
 ## [ScriareRunner] hands it. Reach the runner with [method get_runner] for
 ## variables and saves.
+##
+## A story that cannot be played (a broken or unfinished file) is never an
+## empty box: the box shows one plain line naming the problem, the Output
+## gets the code and the same sentence, and [signal story_failed] fires.
 
 ## The story finished: [code]"ending"[/code], or [code]"stuck"[/code] when
 ## every option on offer is locked.
 signal story_finished(kind: String)
+
+## The story could not be played. [param code] and [param message] are what
+## [method ScriareStory.validate] says ([code]"parse_error"[/code],
+## [code]"bad_format"[/code] …; [code]"no_story"[/code] when the box has
+## none). The box shows the message in one plain line.
+signal story_failed(code: String, message: String)
 
 ## The story to play: drag an imported .scriare-engine file here.
 @export var story: ScriareStoryResource
@@ -69,7 +79,7 @@ func play(resource: ScriareStoryResource = null) -> bool:
 	if resource != null:
 		story = resource
 	if story == null:
-		push_error("Scriare: the dialogue box has no story to play; set its story first.")
+		_fail("no_story", "The dialogue box has no story to play: set its Story first.")
 		return false
 	return play_story(Story.from_resource(story))
 
@@ -79,7 +89,7 @@ func play(resource: ScriareStoryResource = null) -> bool:
 func play_story(loaded: Story) -> bool:
 	var problem: Dictionary = loaded.validate()
 	if problem.code != "":
-		push_error("Scriare: the dialogue box cannot play this story (%s): %s" % [problem.code, problem.message])
+		_fail(problem.code, problem.message)
 		return false
 	_runner = Runner.new(loaded)
 	_queue.clear()
@@ -235,6 +245,21 @@ func _finish(kind: String) -> void:
 	story_finished.emit(kind)
 
 
+## One plain line in place of the story, the same in the Output with its
+## code, and nothing to press: a writer testing an export sees what is
+## wrong in the game window, not an empty box (W-G3 finding b).
+func _fail(code: String, message: String) -> void:
+	push_error("Scriare: the dialogue box cannot play this story (%s): %s" % [code, message])
+	_runner = null
+	_queue.clear()
+	_ending = false
+	_state = State.IDLE
+	_clear()
+	_text.text = "This story cannot be played. %s" % message
+	_state = State.FINISHED
+	story_failed.emit(code, message)
+
+
 func _focus_first() -> void:
 	for row: Node in _options.get_children():
 		var button: Button = row.get_child(0) as Button
@@ -249,9 +274,9 @@ func _focused_option() -> Control:
 
 
 func _said(line: Dictionary) -> String:
-	var name: String = str(line.get("name")) if line.get("name") != null else ""
+	var speaker: String = str(line.get("name")) if line.get("name") != null else ""
 	var text: String = str(line.get("text", ""))
-	return "%s — %s" % [name, text] if name != "" else text
+	return "%s — %s" % [speaker, text] if speaker != "" else text
 
 
 func _clear() -> void:

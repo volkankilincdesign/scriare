@@ -4,13 +4,15 @@ The Godot addon's own versions (tags `godot-vX.Y.Z`), separate from the
 Scriare app's. A runtime release is never marked Latest on GitHub: the
 app's download link is built on Latest.
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
-Built in the engine sessions G1.1–G3.2, inside the Scriare repo (app
-v0.92.1–v0.92.7). Nothing is published yet: 0.1.0 ships at G4, with a
-playable web demo and the app's own public release. G3.2 finished the
-feature list, so the version is 0.1.0 now; only W-G3's findings and the
-release itself are left.
+The first release, tag `godot-v0.1.0` (never marked Latest), published
+with the Scriare app's v0.92.8, the version that makes the Engine export
+public. Built in the engine sessions G1.1–G4, inside the Scriare repo (app
+v0.92.1–v0.92.8). Two zips: `scriare-godot-0.1.0.zip` (the addon, to unzip
+into a project) and `scriare-godot-sample-0.1.0.zip` (a project that plays
+a story on F5 and exports to the web), both made by
+`tools/engines/pack-godot.mjs`.
 
 **What it does.** Reads a `.scriare-engine` file (format version 1) and
 plays it: lines, choices, conditional text, effects, conversations,
@@ -156,4 +158,64 @@ going on, a click on the box not going on, a name on narration, no focus
 on the options, a locked option enabled, the picked line dropped,
 `keep_lines` ignored, `story_finished` never sent, and the sample not the
 main scene (thirty-eight Godot controls in all).
+
+**What the editor check found, fixed (G4).** W-G3 was the first time the
+addon ran in Godot's editor on Windows rather than headless: thirteen of
+fifteen items passed, none failed, and five things were worth fixing
+before a release.
+
+- *A warning in the Debugger.* The box's `_said()` named a local
+  variable `name`, which shadows every Node's own `name`. Harmless, and
+  invisible to every headless check, because headless Godot prints no
+  GDScript warnings at all, only errors. Renamed, and a new test,
+  `tests/lint/test_warnings.mjs`, makes sure the next one is seen: in a
+  scratch copy of the project it turns every warning Godot has (38 in
+  4.8, read from Godot itself, so a new one is covered without editing
+  the test) into an error and loads every script. Its first run found
+  three more the editor would have shown, in the import probe and the
+  performance test, all fixed. The Asset Store's own guidelines ask for
+  warnings to be fixed or suppressed; now there are none.
+- *A broken story left the player an empty box.* The error was only in
+  the Output. Now the box shows one plain line, *This story cannot be
+  played.* and the sentence naming the problem, and sends a new signal,
+  `story_failed(code, message)` (`"no_story"` when its Story slot is
+  empty). Nothing on the box responds until a story that plays is given
+  to it. Eight new checks in the box's smoke test (55 now).
+- *Godot 4.8 rewrote `project.godot`.* It renamed
+  `exclude_addons=false` to `directory_rules={"res://addons": 1}` and
+  dropped every comment. The new key is kept (the import test's scratch
+  project uses it too) and what the comments said moved to the README
+  (*Settings this project uses*).
+- *`.import` files were ignored by git.* They are committed now, as
+  Godot's version-control page advises: only `.godot/` is cache. Checking
+  what this had cost showed it had cost nothing yet: Godot 4.8 recovers a
+  missing uid from the scene that names it, so a fresh clone without the
+  `.import` still played. It is kept for the import settings it holds and
+  checked in the sample zip.
+- *Re-import waits for Godot's window to come back into focus.* That is
+  the ordinary switch from Scriare to Godot, so nothing changed; the
+  README now says so, and what to do when a file changes while Godot
+  stays in front.
+
+**A web build (G4).** `export_presets.cfg` has a Web preset with thread
+support off, writing `build/web/index.html`. Single-threaded means the
+page needs no cross-origin isolation headers, so it runs on any static
+host (Vercel, itch.io, GitHub Pages) as it is. Tried before it was
+handed over: exported headless with Godot's own web templates, served by
+a plain static server with no special headers, and played in Chrome by
+mouse and keyboard to the platform's choices (Godot reported
+"single-threaded" and the Compatibility renderer on WebGL 2). The export
+leaves out `tests/` and packs the imported story, not its text, which
+`load_from_file` already reads (G3.1).
+
+**The release zips (G4).** `tools/engines/pack-godot.mjs` takes the
+version from `plugin.cfg` (one place) and writes both zips the same way
+every time: sorted entries, one fixed timestamp, so packing twice gives
+the same bytes. Then it checks what a user gets, not what the repo has:
+the addon zip unzipped into an empty project imports a story; the sample
+zip opened as a fresh clone imports with nothing on stderr, keeps the
+story's uid, has a single-threaded Web preset, and plays its first line.
+Three sabotages, each turning it red (the licence left out, the `.import`
+left out, threads turned on), with two for the lint test and two for the
+broken-story box: forty-five Godot controls in all.
 
