@@ -18,6 +18,72 @@ omitting them.
 
 ---
 
+## v0.92.2 — Godot holds every golden; five rules the goldens never saw (G1.2)
+
+**Nothing in the app changed, and this is the version that goes public.**
+v0.92.0's Engine export was held back from a public release until a real
+engine had played the file. G1.2 was that test, and it passed: Scriare
+for Godot reproduces all twenty conformance transcripts byte for byte,
+and its evaluator agrees with the app's on all 1,059 condition and effect
+cases. So the Engine export ships publicly as v0.92.2, with v0.92.0's
+notes renumbered. The Godot runtime itself is not released yet (that is
+Scriare for Godot 0.1.0, later in the plan).
+
+### Starting green, so the session checked the check
+
+G1.1 had already brought the whole walk across, so G1.2 began with 20/20
+and had nothing left to build. A pass that arrives early proves less than
+it looks, so the session asked the opposite question: **which wrong
+runtimes would also pass?** It read `scriare_runner.gd` against the
+reference `runner.ts` branch by branch (no difference in behaviour found),
+then broke the runner on purpose, 24 times, one branch at a time, and ran
+the goldens against each broken copy.
+
+Nineteen of the 24 went red, most of them on several stories: said is
+spent, repeatable, the page waits, a new visit forgets what was said,
+locks against hides for options and lines, nested gates, structural
+endings, stuck, choices held below an open conversation. **Five stayed
+green.** The goldens could not see these rules at all:
+
+- a conversation of `stay` lines that runs out closes, and the walk goes
+  on below it (no story says every line of such a conversation);
+- a conversation with nothing to offer **when it is reached** closes at
+  once, instead of holding the page (no story reaches one empty);
+- a conversation closed by an `end` line stays closed when a choice loops
+  back into the same scene (no story loops back past a closed one);
+- a line's effects apply **before** deciding whether its conversation
+  closes and before the gates below it are asked (no story has a line
+  whose effect changes either);
+- a `leave` line never shows a reply, even if the file carries one (the
+  exporter never writes one, so no story could).
+
+The same four mutations in the TypeScript reference also stay green, so
+this is a gap in the conformance kit, not a Godot problem. Both runtimes
+implement the rules; nothing yet proves that either does.
+
+### How Godot was cleared anyway
+
+Five small probe stories, written by hand outside the repo, one per rule.
+On each, Godot's transcript equals the reference's event for event, the
+transcripts read correctly against the spec (§6.1, §6.4), and each probe
+turns its own mutation red. That is enough to say Godot keeps the rules
+today. It is not enough to keep them kept, which is why the probes are not
+committed as goldens: a golden has to be checked against the exported page
+first (the page is the oracle), and only the app's test suite can play the
+page. That is a session of its own, **E3.3**, added to the plan, which
+turns the five probes into generated stories, records what the page does,
+and only then writes their goldens.
+
+### Numbers
+
+- Godot: 20/20 goldens, about 9.6 s for the whole check (one Godot start
+  per script). Unit test 1059/1059.
+- Story 14 (300 scenes, 1,105 events): 0.25 s per run, of which Godot's own
+  start-up on a two-line story is 0.16 s. The plan's limit was 30 s.
+- Reference: 20/20, unchanged.
+
+---
+
 ## v0.92.1 — Scriare for Godot, first light (G1.1)
 
 **The engine file now plays in a real engine.** `engines/godot/` holds the
