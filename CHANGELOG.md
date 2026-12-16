@@ -18,6 +18,75 @@ omitting them.
 
 ---
 
+## v0.92.4 — Godot can save, and every rule is proved by breaking it (G1.3)
+
+**Nothing in the app changed.** Pushed, not released, like every version
+since v0.91.1: the Engine export's public release waits for Scriare for
+Godot 0.1.0 (G4). This one finishes the Godot runtime's core.
+
+### Save and load, held to the same bytes
+
+`ScriareRunner.save_state()` returns the state as plain data, and
+`load_state()` puts it back into any runner made from the same story. The
+shape is the reference runtime's, field for field (`stateVersion`, scene,
+values, said Keys, closed conversations, how far the walk got, the lines
+reached but not yet read), so a Unity save will be the same object.
+`load_state()` checks the whole state before it changes anything: a state
+that does not fit the story returns `bad_state` and leaves the runner as
+it was.
+
+Until now a `"save"` or `"load"` step in a script did nothing in Godot,
+and story 07 passed anyway, because neither step writes an event (G1.1's
+finding). The conformance runner now keeps the save as JSON text, as a
+game would, and loads it into a **fresh** runner, so nothing can leak
+through the old object and pass for a working load.
+
+### Story 07 was not enough on its own
+
+Breaking the load showed why. Story 07 saves with a conversation open but
+none closed and no line waiting, so a load that forgot closed
+conversations, or the lines still to be read, still matched every golden.
+One more scripted save would only have moved the blind spot. So the new
+Godot unit test plays every conformance script again with the runner saved
+and replaced by a fresh one before **every** line and **every** pick
+(about a thousand round trips, under half a second) and requires the
+transcript to equal the golden byte for byte. If saving changes anything a
+player would see, some golden goes red. The same test feeds twelve broken
+states to `load_state()` and checks each is refused and changes nothing.
+
+Doing it this way also caught the trap G1.2 had warned about: JSON gives
+the closed step numbers back as floats, and the walk looks them up as
+integers. The load converts them, and a control that skips the conversion
+goes red.
+
+### Thirteen rules, broken in Godot too
+
+`tools/conformance/runtime-controls.mjs --runtime godot` breaks the same
+thirteen rules the reference table breaks (E3.2's nine and E3.3's four),
+the same way, in the GDScript, plus five for save and load. For Godot a
+control counts as red when the goldens or the unit tests go red. 18 of 18
+went red, and the runtime files were byte-identical afterwards. Every
+row's before-text now has to occur exactly once in its file, or the row is
+reported and not run, so a pattern that matches twice can never pass for a
+control (the reference table still goes 13 of 13).
+
+The plan named a separate `godot-controls.mjs`; E3.2 had already decided
+that runtime controls live in one file, one table per runtime, so the
+Godot table went there.
+
+### The addon's README, first draft
+
+`engines/godot/addons/scriare/README.md`: install, a ten-line example and
+the loop a game runs, every method and signal, saving, how the story
+plays, every error code. The example was run headless against three of
+the test stories before it went in. `engines/godot/CHANGELOG.md` starts at
+0.1.0-dev.
+
+Checks: reference 24/24, Godot 24/24, Godot unit tests 1,059 + 39 (save
+and load), reference controls 13/13, Godot controls 18/18.
+
+---
+
 ## v0.92.3 — The five rules the goldens never saw, seen (E3.3)
 
 **Nothing in the app changed**, and like every version since v0.91.1 this

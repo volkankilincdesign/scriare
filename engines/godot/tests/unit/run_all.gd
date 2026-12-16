@@ -6,10 +6,13 @@ extends SceneTree
 ## Each test file is a RefCounted with a static run() that returns
 ## {name, passed, failed, failures}. Exit code 0 only when every file passes,
 ## so a shell or CI can rely on it. (The conformance transcripts are a
-## separate check: node conformance/check.mjs --runtime godot.)
+## separate check: node conformance/check.mjs --runtime godot. The save/load
+## test reads the same scripts and goldens, played with a save at every
+## point.)
 
 const TESTS: Array[Script] = [
 	preload("res://tests/unit/test_conditions.gd"),
+	preload("res://tests/unit/test_save_load.gd"),
 ]
 
 

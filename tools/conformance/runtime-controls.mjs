@@ -5,6 +5,7 @@
  *   node tools/conformance/runtime-controls.mjs --runtime reference
  *   node tools/conformance/runtime-controls.mjs --runtime reference --restore
  *   NAME=spent node tools/conformance/runtime-controls.mjs --runtime reference
+ *   node tools/conformance/runtime-controls.mjs --runtime godot
  *
  * The question every green check has to answer: would it have gone red?
  * Each control breaks ONE rule of docs/engine-format.md §6 in a runtime's
@@ -21,6 +22,20 @@
  *
  * The reference table is thirteen rows: E3.2's nine, and E3.3's four for
  * the rules stories 15–18 were written to see (NAME=e3.3 runs those).
+ *
+ * The godot table (G1.3) is the same thirteen rules, broken the same way in
+ * engines/godot/addons/scriare/runtime/, plus five for save and load
+ * (NAME=g1.3 runs those). For Godot "the check" is two runs, and a control
+ * is red when either is: `check.mjs --runtime godot` (the goldens) and the
+ * Godot unit tests (tests/unit/run_all.gd), whose save/load test plays
+ * every script again with a save and a load into a fresh runner at every
+ * point. Two save/load rules are only visible there: the goldens' one
+ * scripted save (story 07) happens with no conversation closed and no line
+ * waiting.
+ *
+ * Every `from` must occur EXACTLY ONCE in its file (G1.2's rule): a
+ * pattern that matches twice would break the wrong place, or two places,
+ * and still look like a control. Such a row is reported and not run.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
@@ -29,6 +44,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const engine = (p) => join(root, "src/shared/engine", p);
+const godot = (p) => join(root, "engines/godot/addons/scriare/runtime", p);
+const godotBinary = process.env.GODOT ?? "godot";
 
 const TABLES = {
   reference: [
@@ -119,6 +136,122 @@ const TABLES = {
       to: "    const line = ref.line as EngineDialogueLine;\n    this.said.add(line.key);\n\n    if (line.after === \"leave\" && line.target !== null) {\n      this.applyEffects(line.effects);\n      return { entered: this.enter(line.target, false), reply: null };\n    }\n\n    const reply: Reply | null =\n      line.after !== \"leave\" && line.reply\n        ? {\n            key: line.reply.key,\n            speaker: line.reply.speaker,\n            name: speakerName(this.story, line.reply.speaker),\n            text: line.reply.text,\n          }\n        : null;\n\n    // `end`, and `leave` with nowhere to go, close the conversation; so\n    // does having nothing left to offer. Then the walk goes on below it.\n    const dialogue = this.scene.steps[ref.step] as EngineDialogueStep;\n    if (line.after !== \"stay\" || this.offered(dialogue).length === 0) {\n      this.closed.add(ref.step);\n      this.walkFrom(ref.step + 1);\n    }\n    this.applyEffects(line.effects);\n    return { entered: null, reply };\n",
     },
   ],
+
+  // Scriare for Godot (G1.3). Rows 1–13 are the reference table's rules,
+  // in the same order; D is a moved span cut from the file by script (the
+  // whole dialogue branch of choose(), effects moved after the close and
+  // the walk, kept before entering for a leaving line with a target), as
+  // in the reference row.
+  godot: [
+    {
+      name: "said is spent: a said line offered again",
+      file: godot("scriare_runner.gd"),
+      from: "\t\tif _said.has(line.get(\"key\")) and line.get(\"repeatable\") != true:\n\t\t\tcontinue\n",
+      to: "\t\tif false:\n\t\t\tcontinue\n",
+    },
+    {
+      name: "repeatable ignored: a repeatable line spent like any other",
+      file: godot("scriare_runner.gd"),
+      from: "\t\tif _said.has(line.get(\"key\")) and line.get(\"repeatable\") != true:\n\t\t\tcontinue\n",
+      to: "\t\tif _said.has(line.get(\"key\")):\n\t\t\tcontinue\n",
+    },
+    {
+      name: "the page waits: lines below an open conversation shown",
+      file: godot("scriare_runner.gd"),
+      from: "\t\t\t_at = i\n\t\t\treturn\n",
+      to: "\t\t\t_at = i\n\t\t\tfor k: int in range(i + 1, steps.size()):\n\t\t\t\tif (steps[k] as Dictionary).get(\"kind\") == \"line\":\n\t\t\t\t\t_pending.append(str(k))\n\t\t\treturn\n",
+    },
+    {
+      name: "a conversation remembered between visits",
+      file: godot("scriare_runner.gd"),
+      from: "\tif fresh or _scene.is_empty() or scene.get(\"id\") != _scene.get(\"id\"):\n",
+      to: "\tif fresh or _scene.is_empty():\n",
+    },
+    {
+      name: "lock treated as hide",
+      file: godot("scriare_runner.gd"),
+      from: "\t\t\t\tif not passes and option.get(\"whenUnmet\") != \"lock\":\n",
+      to: "\t\t\t\tif not passes:\n",
+    },
+    {
+      name: "NOT ignored",
+      file: godot("conditions.gd"),
+      from: "\treturn not result if condition.get(\"not\") == true else result\n",
+      to: "\treturn result\n",
+    },
+    {
+      name: "one comparator off by one (gte as gt)",
+      file: godot("conditions.gd"),
+      from: "\t\telif compare == \"gte\":\n\t\t\tresult = a >= b\n",
+      to: "\t\telif compare == \"gte\":\n\t\t\tresult = a > b\n",
+    },
+    {
+      name: "add applied as set",
+      file: godot("effects.gd"),
+      from: "\t\tif op == \"add\":\n\t\t\treturn current + operand\n",
+      to: "\t\tif op == \"add\":\n\t\t\treturn operand\n",
+    },
+    {
+      name: "an ending not detected",
+      file: godot("scriare_runner.gd"),
+      from: "\t\tif not has_choice:\n\t\t\treturn \"ending\"\n",
+      to: "\t\tif false:\n\t\t\treturn \"ending\"\n",
+    },
+    {
+      name: "E3.3 A: a run-out stay conversation never closes (story 15)",
+      file: godot("scriare_runner.gd"),
+      from: "\tif after != \"stay\" or _offered(dialogue).is_empty():\n",
+      to: "\tif after != \"stay\":\n",
+    },
+    {
+      name: "E3.3 B: a conversation empty when reached holds the page (story 16)",
+      file: godot("scriare_runner.gd"),
+      from: "\t\t\tif _offered(step).is_empty():\n\t\t\t\t_closed[i] = true\n\t\t\t\tcontinue\n",
+      to: "",
+    },
+    {
+      name: "E3.3 C: a closed conversation re-offered after a self-loop (story 17)",
+      file: godot("scriare_runner.gd"),
+      from: "\t\t_said = {}\n\t\t_closed = {}\n\t_scene = scene\n",
+      to: "\t\t_said = {}\n\t_closed = {}\n\t_scene = scene\n",
+    },
+    {
+      name: "E3.3 D: a line's effects applied after the close check and the walk below (story 18)",
+      file: godot("scriare_runner.gd"),
+      from: "\tvar line: Dictionary = ref.line\n\t_apply_effects(line.get(\"effects\", []))\n\t_said[line.get(\"key\")] = true\n\n\tvar after: Variant = line.get(\"after\")\n\tif after == \"leave\" and line.get(\"target\") != null:\n\t\tvar left_to: Dictionary = _enter(str(line.get(\"target\")), false)\n\t\t_announce_if_settled()\n\t\treturn {\"error\": \"\", \"message\": \"\", \"entered\": left_to, \"reply\": null}\n\n\tvar reply: Variant = null\n\tvar source: Variant = line.get(\"reply\")\n\tif after != \"leave\" and source is Dictionary:\n\t\tvar r: Dictionary = source\n\t\treply = {\n\t\t\t\"key\": r.get(\"key\"),\n\t\t\t\"speaker\": r.get(\"speaker\"),\n\t\t\t\"name\": _story.speaker_name(r.get(\"speaker\")),\n\t\t\t\"text\": r.get(\"text\"),\n\t\t}\n\n\t# `end`, and `leave` with nowhere to go, close the conversation; so\n\t# does having nothing left to offer. Then the walk goes on below it.\n\tvar dialogue: Dictionary = steps[ref.step]\n\tif after != \"stay\" or _offered(dialogue).is_empty():\n\t\t_closed[ref.step] = true\n\t\t_walk_from(int(ref.step) + 1)\n\t_announce_if_settled()\n\treturn {\"error\": \"\", \"message\": \"\", \"entered\": null, \"reply\": reply}\n",
+      to: "\tvar line: Dictionary = ref.line\n\t_said[line.get(\"key\")] = true\n\n\tvar after: Variant = line.get(\"after\")\n\tif after == \"leave\" and line.get(\"target\") != null:\n\t\t_apply_effects(line.get(\"effects\", []))\n\t\tvar left_to: Dictionary = _enter(str(line.get(\"target\")), false)\n\t\t_announce_if_settled()\n\t\treturn {\"error\": \"\", \"message\": \"\", \"entered\": left_to, \"reply\": null}\n\n\tvar reply: Variant = null\n\tvar source: Variant = line.get(\"reply\")\n\tif after != \"leave\" and source is Dictionary:\n\t\tvar r: Dictionary = source\n\t\treply = {\n\t\t\t\"key\": r.get(\"key\"),\n\t\t\t\"speaker\": r.get(\"speaker\"),\n\t\t\t\"name\": _story.speaker_name(r.get(\"speaker\")),\n\t\t\t\"text\": r.get(\"text\"),\n\t\t}\n\n\t# `end`, and `leave` with nowhere to go, close the conversation; so\n\t# does having nothing left to offer. Then the walk goes on below it.\n\tvar dialogue: Dictionary = steps[ref.step]\n\tif after != \"stay\" or _offered(dialogue).is_empty():\n\t\t_closed[ref.step] = true\n\t\t_walk_from(int(ref.step) + 1)\n\t_apply_effects(line.get(\"effects\", []))\n\t_announce_if_settled()\n\treturn {\"error\": \"\", \"message\": \"\", \"entered\": null, \"reply\": reply}\n",
+    },
+    {
+      name: "G1.3 save/load: load_state ignores the state (story 07)",
+      file: godot("scriare_runner.gd"),
+      from: "\t_scene = scene\n\t_values = values\n\t_said = said\n\t_closed = closed\n\t_at = at\n\t_pending = pending\n\t_started = true\n\treturn \"\"\n",
+      to: "\treturn \"\"\n",
+    },
+    {
+      name: "G1.3 save/load: the said Keys not restored",
+      file: godot("scriare_runner.gd"),
+      from: "\t_said = said\n\t_closed = closed\n",
+      to: "\t_said = {}\n\t_closed = closed\n",
+    },
+    {
+      name: "G1.3 save/load: closed conversations not restored (unit: round trip)",
+      file: godot("scriare_runner.gd"),
+      from: "\t_said = said\n\t_closed = closed\n",
+      to: "\t_said = said\n\t_closed = {}\n",
+    },
+    {
+      name: "G1.3 save/load: lines reached but not yet read dropped (unit: round trip)",
+      file: godot("scriare_runner.gd"),
+      from: "\t_pending = pending\n\t_started = true\n",
+      to: "\t_pending = pending.slice(0, 0)\n\t_started = true\n",
+    },
+    {
+      name: "G1.3 save/load: closed steps kept as JSON's floats",
+      file: godot("scriare_runner.gd"),
+      from: "\t\tvar index: Variant = _whole(raw)\n",
+      to: "\t\tvar index: Variant = raw\n",
+    },
+  ],
 };
 
 const argv = process.argv.slice(2);
@@ -141,16 +274,33 @@ async function rebuild() {
   await cli.ensureReference({ force: true });
 }
 
-function check() {
+function run(command, args) {
   return new Promise((resolve) => {
-    execFile(
-      process.execPath,
-      [join(root, "conformance/check.mjs"), "--runtime", runtime, "--quiet"],
-      { cwd: root, maxBuffer: 64 * 1024 * 1024 },
-      (error, stdout) => resolve({ red: Boolean(error), out: stdout.trim().split("\n").pop() }),
+    execFile(command, args, { cwd: root, maxBuffer: 64 * 1024 * 1024, timeout: 300_000 }, (error, stdout, stderr) =>
+      resolve({ error, stdout: String(stdout), stderr: String(stderr) }),
     );
   });
 }
+
+/** The conformance check against the goldens; for Godot, its unit tests too. Red when any part is. */
+async function check() {
+  const golden = await run(process.execPath, [join(root, "conformance/check.mjs"), "--runtime", runtime, "--quiet"]);
+  const parts = [{ red: Boolean(golden.error), out: golden.stdout.trim().split("\n").pop() }];
+  if (runtime === "godot") {
+    // Godot's exit code is not trusted (G1.1): a script that fails to
+    // compile can still exit 0. Green only when the runner says so.
+    const unit = await run(godotBinary, [
+      "--headless", "--no-header", "--path", join(root, "engines/godot"),
+      "--script", "res://tests/unit/run_all.gd",
+    ]);
+    const passed = !unit.error && /^all unit tests$/m.test(unit.stdout) && !/SCRIPT ERROR|Parse Error/.test(unit.stderr);
+    const failing = unit.stdout.split("\n").filter((l) => l.startsWith("✗")).map((l) => l.replace(/^✗ /, ""));
+    parts.push({ red: !passed, out: passed ? "unit tests green" : `unit tests RED${failing.length ? `: ${failing.join("; ")}` : ""}` });
+  }
+  return { red: parts.some((p) => p.red), out: parts.map((p) => p.out).join(" | ") };
+}
+
+const occurrences = (text, from) => (from === "" ? 0 : text.split(from).length - 1);
 
 /* ── pre-flight: never start on a source a previous run left broken ── */
 
@@ -186,8 +336,9 @@ if (baseline.red) {
 let caught = 0;
 for (const c of selected) {
   const original = await readFile(c.file, "utf8");
-  if (!original.includes(c.from)) {
-    console.log(`?  COULD NOT APPLY: ${c.name}`);
+  const count = occurrences(original, c.from);
+  if (count !== 1) {
+    console.log(`?  COULD NOT APPLY (its before-text occurs ${count} times, not once): ${c.name}`);
     continue;
   }
   let result;

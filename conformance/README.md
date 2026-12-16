@@ -235,7 +235,7 @@ least one script step.
 | Endings; stuck on a locked gate, on hidden gates, on a locked-only conversation | 11 · four scripts | each script's end |
 | Speakers, the player's name, a deleted and a blank speaker (narration), mentions with stale labels, group paths | 12 | the first walk |
 | Unicode (Turkish letters, emoji), a hard break, a very long line, exact string compare | 13 | the first walk |
-| Save and load mid-conversation | 07 | steps 4–5 (runtimes only). **Weak on its own** (found in G1.1): a save or load writes nothing, so a runtime that ignores both still passes. Only loading into a FRESH runner makes the step a test; each runtime's conformance runner must do that (Godot: G1.3) |
+| Save and load mid-conversation | 07 | steps 4–5 (runtimes only). **Weak on its own** (found in G1.1): a save or load writes nothing, so a runtime that ignores both still passes. Only loading into a FRESH runner makes the step a test; each runtime's conformance runner must do that (reference: E3.2; Godot: G1.3). Even then 07 saves with no conversation closed and no line waiting, so a load that drops either still passes here: Godot's save/load unit test covers those (below) |
 | 300 scenes, end to end | 14 · `14-stress-300` | 195 steps |
 | A conversation of `stay` lines that runs out closes, and the walk goes on below it *(E3.3, case A)* | 15 · `15-stay-runs-out` | step 2: the reply, then the line below, then the end |
 | A conversation with nothing to offer when the walk reaches it closes there and never holds the page *(E3.3, B)* | 16 · `16-empty-when-reached` | no steps: both lines, then the end, no `options` |
@@ -298,8 +298,22 @@ ignored, a comparator off by one, `add` as `set`, an ending not detected)
 and E3.3's four (a run-out `stay` conversation never closing, an empty
 conversation holding the page, a closed conversation re-offered after a
 self-loop, a line's effects applied after the close; `NAME=e3.3` runs just
-these). G1.3 and U1.2 add tables for `godot` and `unity-core` to the same
-file, with the same thirteen rules.
+these). U1.2 adds a `unity-core` table to the same file, with the same
+thirteen rules. Every row's before-text must occur exactly once in its
+file, or the row is reported and not run.
+
+**Godot's controls (G1.3)** are `--runtime godot`: the same thirteen rules
+broken the same way in `engines/godot/addons/scriare/runtime/`, plus five
+for save and load (`NAME=g1.3`): the state ignored on load, the said Keys,
+the closed conversations or the waiting lines not restored, and closed
+step numbers kept as the floats JSON hands back. For Godot a control is
+red when the goldens go red **or** the Godot unit tests do. The unit
+tests include `tests/unit/test_save_load.gd`, which plays every script
+again with the runner saved through JSON text and replaced by a fresh one
+before every line and every pick (about 1,000 round trips), and needs the
+transcript to equal the golden byte for byte. That is what sees the two
+save/load rules story 07 cannot (it saves with no conversation closed and
+no line waiting). It also checks that a bad state is refused whole.
 
 **Why E3.3's four exist.** G1.2 broke the Godot runner 24 times, one branch
 at a time, and five of the breaks left all twenty goldens green, in the

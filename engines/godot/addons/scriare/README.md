@@ -1,0 +1,198 @@
+# Scriare for Godot
+
+*First draft, written in G1.3 (Scriare for Godot 0.1.0-dev). G2 adds the
+error-code table's messages and a performance note; G3.1 the importer;
+G3.2 the drop-in dialogue box and the sample.*
+
+Plays stories written in [Scriare](https://github.com/volkankilincdesign/scriare)
+inside a Godot game: lines, choices, conditions, effects and
+conversations, with the same rules the app plays them by.
+
+You write the story in Scriare, export it from **Export ▸ Engine** as a
+`.scriare-engine` file, and this addon reads that file. The addon is the
+**rules**, not the look: it tells your game what to show and what the
+player may pick, and your game draws it.
+
+- **Godot 4.8**, standard build. Plain GDScript, statically typed; no C#,
+  so it exports to the web.
+- **Engine file `formatVersion` 1.** A file from a newer format is refused
+  with a readable error, never half-played.
+- **Held to the app.** This runtime must reproduce, byte for byte, the
+  transcripts Scriare's own exported page produces for 24 test
+  playthroughs (the repo's `conformance/` folder). It is not "close
+  enough": it is checked.
+- MIT licence, like Scriare.
+
+## Install
+
+1. Copy `addons/scriare/` into your project's `addons/` folder.
+2. Optional for now: **Project ▸ Project Settings ▸ Plugins**, tick
+   *Scriare*. The runtime works without the plugin; the plugin will add
+   the importer (automatic re-import when you re-export from Scriare).
+3. Put your exported `.scriare-engine` file anywhere under `res://`.
+
+## Ten lines
+
+```gdscript
+var story := ScriareStory.load_from_file("res://story.scriare-engine")
+var problem := story.validate()
+if problem.code != "":
+    push_error(problem.message)
+    return
+var runner := ScriareRunner.new(story)
+runner.start()
+while runner.can_continue():
+    var line := runner.next()
+    print(line.text if line.name == null else "%s: %s" % [line.name, line.text])
+```
+
+Then show `runner.options()` as buttons, and when the player picks one,
+call `runner.choose(option.i)` and read on with `can_continue()` /
+`next()` again. When `runner.end_kind()` is `"ending"` (or `"stuck"`),
+the story is over.
+
+The loop a game runs, in full:
+
+```gdscript
+func show_what_is_next() -> void:
+    while runner.can_continue():
+        show_line(runner.next())          # your UI
+    if runner.end_kind() != "":
+        story_over(runner.end_kind())     # "ending" or "stuck"
+        return
+    show_options(runner.options())        # your UI; calls pick(i) on a press
+
+func pick(i: int) -> void:
+    var result := runner.choose(i)
+    if result.error != "":
+        return                            # "locked": the button should have been disabled
+    if result.reply != null:
+        show_line(result.reply)           # a conversation's answer
+    show_what_is_next()
+```
+
+## API
+
+### `ScriareStory` (RefCounted)
+
+| Member | What it does |
+|---|---|
+| `ScriareStory.load_from_file(path)` | Reads and parses a file. Always returns a story; check it with `validate()`. |
+| `ScriareStory.load_from_text(text)` | The same, from a String. |
+| `validate() -> Dictionary` | `{code, message}`; `code` is `""` when the story can be played. See *Error codes*. |
+| `is_valid() -> bool` | `validate().code == ""`. |
+| `get_title() -> String` | The story's title. |
+| `speaker_name(speaker) -> Variant` | The name to show for a speaker id: a character's, the player's name for `"@player"`, or `null` for narration. |
+| `data` | The parsed file, for anything the API does not cover. Treat it as read only. |
+
+### `ScriareRunner` (RefCounted)
+
+| Member | What it does |
+|---|---|
+| `ScriareRunner.new(story)` | A runner for one playthrough. |
+| `start() -> Dictionary` | Begins at the start scene, every variable at its default. Returns the scene `{id, title, …}`. |
+| `can_continue() -> bool` | Is a line waiting to be read? |
+| `next() -> Dictionary` | The next line: `{key, form, speaker, name, text}` (plus `level` for headings, `number` for numbered list items). |
+| `options() -> Array[Dictionary]` | What the player may pick now, in page order: `{i, key, text, kind, locked, reason, speaker, name}`. `kind` is `"choice"` or `"dialogue"`. A locked option is shown, disabled, with `reason` (a whole sentence, written by the app). A hidden one is simply not in the list. |
+| `choose(i) -> Dictionary` | Picks entry `i` of `options()`. Returns `{error, message, entered, reply}`: `error` is `""` on success; `entered` is the scene a choice went to (or `null`); `reply` is a conversation's answer `{key, speaker, name, text}` (or `null`). |
+| `end_kind() -> String` | `"ending"`, `"stuck"` (nothing on offer can be picked), or `""` while the story goes on. |
+| `current_scene() -> Dictionary` | The scene the player is in. |
+| `get_var(name_or_id)` | A variable's value, by its name in Scriare or its id. |
+| `set_var(name_or_id, value) -> String` | Sets a variable from your game. The value must be of the variable's type. Returns `""` or `"bad_value"`. |
+| `all_values() -> Dictionary` | Every variable's value, keyed by id. |
+| `save_state() -> Dictionary` | Everything needed to carry on later from exactly here. See *Saving*. |
+| `load_state(state) -> String` | Restores a saved state. Returns `""` or `"bad_state"`. |
+
+`key` on every line and option is the same Key as Scriare's spreadsheet
+export, so a translated CSV joins the story on it.
+
+Errors never raise: `choose`, `set_var` and `load_state` return a code,
+and `validate` returns `{code, message}`.
+
+### Signals
+
+For a UI that would rather listen than poll. The methods return the same
+things, so use either.
+
+| Signal | When |
+|---|---|
+| `line_shown(line)` | `next()` handed out a line. |
+| `options_ready(options)` | Nothing waits to be read and the player has something to pick. |
+| `effect_applied(variable_id, value)` | A choice or a conversation line changed a variable. |
+| `scene_entered(scene)` | The story entered a scene (a choice back into the same scene included). |
+| `ended(kind)` | `"ending"`, or `"stuck"` (emitted after `options_ready`). |
+
+`load_state()` emits nothing: after a load, read on with `can_continue()`,
+`next()` and `options()`, as after `start()`.
+
+## Saving
+
+```gdscript
+var text := JSON.stringify(runner.save_state())   # keep it anywhere: a file, a save slot
+
+# later, in a new runner made from the same story:
+var again := ScriareRunner.new(story)
+if again.load_state(JSON.parse_string(text)) != "":
+    push_error("This save does not fit the story.")
+```
+
+- **Save at any moment**: between two lines, with a conversation open,
+  with options on offer. After a load the player sees exactly what they
+  would have seen. (Checked: every test playthrough is played again with a
+  save and a load into a fresh runner before every line and every pick,
+  and must not change by one byte.)
+- The state is plain data (`stateVersion`, `scene`, `values`, `said`,
+  `closed`, `at`, `pending`): Strings, numbers, bools, Arrays. It goes
+  through `JSON.stringify` / `JSON.parse_string` or `var_to_str` as is;
+  numbers coming back as floats are fine.
+- `load_state` checks the whole state before changing anything. A state
+  that does not fit the story returns `"bad_state"` and leaves the runner
+  as it was.
+- **Not in 0.1: saves across story edits.** A save made with one export
+  of a story is for that export. After you edit and re-export, an old save
+  may be refused (a scene was deleted) or resume somewhere that has
+  changed. Keep saves and story versions together while developing.
+
+## How the story plays
+
+The same rules as Scriare's Play Mode and exported page, from the format
+spec (`docs/engine-format.md` §6 in the Scriare repo):
+
+- **Conditional text is decided when the walk reaches it**, and stays as
+  shown; every nested gate counts.
+- **The page waits**: lines below an open conversation are not shown
+  until it closes.
+- **Said is spent**: a conversation line, once said, is not offered again
+  (unless it is repeatable). A conversation with nothing left to offer
+  closes, and the story reads on below it.
+- **A choice back into the same scene** carries on the same visit (said
+  stays said, closed stays closed); entering any other scene starts a new
+  one.
+- **Locked is not hidden**: an option whose condition fails is either
+  hidden or shown locked with its reason, as the writer chose.
+- A scene with no choice in it is an **ending**, once nothing holds the
+  page.
+
+## Error codes
+
+| Code | From | Meaning |
+|---|---|---|
+| `empty` | `validate()` | The file is empty or could not be opened. |
+| `parse_error` | `validate()` | The file is not valid JSON. |
+| `bad_format` | `validate()` | Not a Scriare engine file. |
+| `unsupported_version` | `validate()` | A `formatVersion` this runtime does not read (the message names it). |
+| `unknown_step` | `validate()` | A step kind from a newer Scriare (the message names the version that reads it). Never skipped silently. |
+| `missing_target` | `validate()` | A choice, line or start scene points at a scene that is not in the file. |
+| `locked` | `choose()` | The option is locked. |
+| `no_option` | `choose()` | There is no such option on offer (or the story has ended). |
+| `not_started` | `choose()` | `start()` or `load_state()` was not called. |
+| `bad_value` | `set_var()` | No such variable, or a value of the wrong type. |
+| `bad_state` | `load_state()` | The saved state does not fit this story. |
+
+## Versions
+
+| Scriare for Godot | Reads `formatVersion` | Tested with | Godot |
+|---|---|---|---|
+| 0.1.0-dev | 1 | Scriare 0.92.x | 4.8 |
+
+Changes: `engines/godot/CHANGELOG.md`.

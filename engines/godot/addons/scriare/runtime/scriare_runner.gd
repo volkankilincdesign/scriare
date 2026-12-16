@@ -39,7 +39,15 @@ extends RefCounted
 ##
 ## Errors do not raise: [method choose] returns a dictionary whose
 ## [code]error[/code] is empty on success, or one of [code]locked[/code],
-## [code]no_option[/code], [code]not_started[/code].
+## [code]no_option[/code], [code]not_started[/code]. [method load_state]
+## returns [code]bad_state[/code] for a state it cannot restore.
+##
+## SAVING. [method save_state] returns a Dictionary of plain data (Strings,
+## numbers, bools, Arrays), safe to write with [code]JSON.stringify[/code]
+## or [code]var_to_str[/code]; [method load_state] puts it back into any
+## runner made from the same story, a brand-new one included. The shape is
+## the reference runtime's [code]SavedState[/code], field for field
+## (conformance/README.md), versioned by [code]stateVersion[/code].
 
 ## A line the walk reached: {key, form, level?, number?, speaker, name, text}.
 signal line_shown(line: Dictionary)
@@ -52,6 +60,13 @@ signal scene_entered(scene: Dictionary)
 ## The story is over: [code]"ending"[/code], or [code]"stuck"[/code] when
 ## the reader can pick nothing.
 signal ended(kind: String)
+
+## The version of [method save_state]'s shape. Bumped when the shape changes.
+const STATE_VERSION: int = 1
+## Largest whole number a JavaScript number holds exactly (2^53): a saved
+## number read back through JSON is a float, and becomes an int again when
+## it holds a whole value within this range, as the loader does.
+const _SAFE_INTEGER: float = 9007199254740992.0
 
 const Story := preload("res://addons/scriare/runtime/scriare_story.gd")
 const Conditions := preload("res://addons/scriare/runtime/conditions.gd")
@@ -261,6 +276,136 @@ func all_values() -> Dictionary:
 	for variable: Dictionary in _story.data.get("variables", []):
 		out[variable.get("id")] = _values.get(variable.get("id"))
 	return out
+
+
+# ── saving ────────────────────────────────────────────────────────────
+
+## Everything needed to carry on later from exactly here: {stateVersion,
+## scene, values, said, closed, at, pending}. Plain data only. Empty (and an
+## error pushed) before [method start] or [method load_state].
+##
+## [codeblock]
+## var text := JSON.stringify(runner.save_state())
+## # ... later, in a new runner made from the same story:
+## var again := ScriareRunner.new(story)
+## if again.load_state(JSON.parse_string(text)) == "":
+##     pass # read on with can_continue() / next() / options()
+## [/codeblock]
+func save_state() -> Dictionary:
+	if not _started:
+		push_error("Scriare: there is nothing to save; call start() or load_state() first.")
+		return {}
+	var said: Array = []
+	for key: Variant in _said.keys():
+		said.append(key)
+	var closed: Array = []
+	for index: Variant in _closed.keys():
+		closed.append(index)
+	closed.sort()
+	var pending: Array = []
+	for path: String in _pending:
+		pending.append(path)
+	return {
+		"stateVersion": STATE_VERSION,
+		"scene": _scene.get("id"),
+		"values": all_values(),
+		"said": said,
+		"closed": closed,
+		"at": _at,
+		"pending": pending,
+	}
+
+
+## Restore a state from [method save_state] into this runner, replacing
+## whatever it held; it need not have been started. The state is checked
+## whole before anything changes: returns [code]""[/code] on success, or
+## [code]"bad_state"[/code] (with the reason pushed as an error) and the
+## runner untouched. Accepts the state as it comes back from
+## [code]JSON.parse_string[/code], floats for numbers included.
+##
+## Emits nothing: after a load, read on with [method can_continue],
+## [method next] and [method options], as after [method start].
+func load_state(state: Variant) -> String:
+	if not (state is Dictionary):
+		return _bad_state("A saved state must be a Dictionary.")
+	var saved: Dictionary = state
+	var version: Variant = _whole(saved.get("stateVersion"))
+	if not (version is int) or version != STATE_VERSION:
+		return _bad_state("stateVersion %s is not %d." % [str(saved.get("stateVersion")), STATE_VERSION])
+	var scene_id: Variant = saved.get("scene")
+	var scene: Variant = _story.scenes.get(scene_id) if scene_id is String else null
+	if not (scene is Dictionary):
+		return _bad_state("The saved scene \"%s\" is not in this story." % str(scene_id))
+	var steps: Array = (scene as Dictionary).get("steps", [])
+
+	var saved_values: Variant = saved.get("values")
+	if not (saved_values is Dictionary):
+		return _bad_state("The saved values must be a Dictionary.")
+	var values: Dictionary = {}
+	for variable: Dictionary in _story.data.get("variables", []):
+		var value: Variant = _whole((saved_values as Dictionary).get(variable.get("id")))
+		var type: Variant = variable.get("type")
+		var fits: bool = (type == "number" and (value is int or value is float)) \
+			or (type == "boolean" and value is bool) \
+			or (type == "string" and value is String)
+		if not fits:
+			return _bad_state("The saved value of \"%s\" is not a %s." % [str(variable.get("name")), str(type)])
+		values[variable.get("id")] = value
+
+	var said: Dictionary = {}
+	for key: Variant in _list(saved.get("said")):
+		if not (key is String):
+			return _bad_state("A saved said Key is not a String.")
+		said[key] = true
+	var closed: Dictionary = {}
+	for raw: Variant in _list(saved.get("closed")):
+		# JSON hands back 3.0: the walk keys closed steps by int.
+		var index: Variant = _whole(raw)
+		if not (index is int) or index < 0 or index >= steps.size():
+			return _bad_state("A saved closed step is out of range.")
+		closed[index] = true
+	var at: Variant = _whole(saved.get("at"))
+	if not (at is int) or at < 0 or at > steps.size():
+		return _bad_state("The saved walk is out of range.")
+	var pending: Array[String] = []
+	for path: Variant in _list(saved.get("pending")):
+		if not (path is String) or not _is_path(path) or _step_at(scene, path).get("kind") != "line":
+			return _bad_state("The saved line \"%s\" is not a line." % str(path))
+		pending.append(path)
+
+	_scene = scene
+	_values = values
+	_said = said
+	_closed = closed
+	_at = at
+	_pending = pending
+	_started = true
+	return ""
+
+
+func _bad_state(why: String) -> String:
+	push_error("Scriare: cannot load this state: " + why)
+	return "bad_state"
+
+
+static func _list(value: Variant) -> Array:
+	return value if value is Array else []
+
+
+## A float holding a whole value (within JavaScript's exact range) as an int.
+static func _whole(value: Variant) -> Variant:
+	if value is float:
+		var f: float = value
+		if is_finite(f) and f == floorf(f) and absf(f) <= _SAFE_INTEGER:
+			return int(f)
+	return value
+
+
+static func _is_path(path: String) -> bool:
+	for part: String in path.split("/"):
+		if not part.is_valid_int():
+			return false
+	return true
 
 
 # ── the walk ──────────────────────────────────────────────────────────

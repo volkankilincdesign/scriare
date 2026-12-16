@@ -1,6 +1,6 @@
 {
   "name": "scriare",
-  "version": "0.92.3",
+  "version": "0.92.4",
   "description": "A writing-first workspace for branching narratives.",
   "main": "./out/main/index.js",
   "author": {
