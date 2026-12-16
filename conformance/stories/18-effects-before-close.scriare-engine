@@ -1,0 +1,121 @@
+{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "18 Effects Before Closing",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "You",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [
+    {
+      "id": "v-asked",
+      "name": "asked",
+      "displayName": "Asked",
+      "displayKey": "v_asked",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "characters": [],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_the-question",
+      "title": "The Question",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "ASK-OPENS"
+        },
+        {
+          "kind": "dialogue",
+          "id": "b_k1",
+          "lines": [
+            {
+              "key": "d_k1",
+              "text": "Ask it.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k1-r",
+                "speaker": null,
+                "text": "Asked."
+              },
+              "after": "stay",
+              "target": null,
+              "repeatable": false,
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": [
+                {
+                  "variable": "v-asked",
+                  "op": "set",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "key": "d_k2",
+              "text": "Not yet asked.",
+              "speaker": "@player",
+              "reply": {
+                "key": "d_k2-r",
+                "speaker": null,
+                "text": "Unused."
+              },
+              "after": "stay",
+              "target": null,
+              "repeatable": false,
+              "when": [
+                {
+                  "variable": "v-asked",
+                  "compare": "eq",
+                  "value": false,
+                  "not": false
+                }
+              ],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "when": [
+            {
+              "variable": "v-asked",
+              "compare": "eq",
+              "value": true,
+              "not": false
+            }
+          ],
+          "steps": [
+            {
+              "kind": "line",
+              "key": "t_k2",
+              "form": "paragraph",
+              "speaker": null,
+              "text": "ASKED-SHOWS"
+            }
+          ]
+        },
+        {
+          "kind": "line",
+          "key": "t_k3",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "ASK-BELOW"
+        }
+      ]
+    }
+  ]
+}

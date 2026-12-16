@@ -1,0 +1,21 @@
+{"t":"scene","id":"s1","title":"The Loop"}
+{"t":"line","key":"t_k1","name":null,"text":"LOOP-OPENS"}
+{"t":"options","list":[{"i":0,"key":"d_k1","text":"Goodbye for now.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k2","text":"One more thing.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k1-r","name":"Ada Brooks","text":"Until next time."}
+{"t":"line","key":"t_k2","name":null,"text":"LOOP-BELOW"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Again.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Out.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s1","title":"The Loop"}
+{"t":"line","key":"t_k1","name":null,"text":"LOOP-OPENS"}
+{"t":"line","key":"t_k2","name":null,"text":"LOOP-BELOW"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Again.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Out.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s1","title":"The Loop"}
+{"t":"line","key":"t_k1","name":null,"text":"LOOP-OPENS"}
+{"t":"line","key":"t_k2","name":null,"text":"LOOP-BELOW"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Again.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Out.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":1}
+{"t":"scene","id":"s2","title":"Outside the Loop"}
+{"t":"line","key":"t_k3","name":null,"text":"The loop is behind you."}
+{"t":"end","kind":"ending"}

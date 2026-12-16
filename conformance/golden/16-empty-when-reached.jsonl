@@ -1,0 +1,5 @@
+{"t":"scene","id":"s1","title":"The Empty Table"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"EMPTY-OPENS"}
+{"t":"line","key":"t_k2","speaker":null,"name":null,"text":"EMPTY-BELOW"}
+{"t":"vars","values":{"v-never":false}}
+{"t":"end","kind":"ending"}

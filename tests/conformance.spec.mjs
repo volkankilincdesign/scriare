@@ -34,7 +34,8 @@
  * Behaviour never reads any of them.
  *
  * WHAT IS ASSERTED.
- *   - steps 1 and 2 above, for all fourteen stories;
+ *   - steps 1 and 2 above, for all eighteen stories (15–18 added in
+ *     E3.3: four dialogue rules no golden could see before);
  *   - every script reaches its end (ending or stuck, as the story says)
  *     with every step used, and never asks for an option that is locked;
  *   - four rules read off the transcripts themselves, so a page that
@@ -464,17 +465,17 @@ export default async function run({ api, check, openExported }) {
   );
   check(
     `conformance: opening each story in the app changes nothing (${storyNames.length - reopened.length}/${storyNames.length})`,
-    storyNames.length === 14 && reopened.length === 0,
+    storyNames.length === 18 && reopened.length === 0,
     reopened.length ? `re-saved differently: ${reopened.join(", ")}` : undefined,
   );
   check(
     `conformance: the app builds each committed engine file from its story, byte for byte (${storyNames.length - rebuilt.length}/${storyNames.length})`,
-    storyNames.length === 14 && rebuilt.length === 0,
+    storyNames.length === 18 && rebuilt.length === 0,
     rebuilt.length ? `differs: ${rebuilt.join(", ")}` : undefined,
   );
   check(
     `conformance: every script is played on the exported page (${played}/${scripts.length})`,
-    played === scripts.length && scripts.length >= 20,
+    played === scripts.length && scripts.length >= 24,
   );
   check(
     "conformance: every script reaches its end, using every step, never asking for a locked option",

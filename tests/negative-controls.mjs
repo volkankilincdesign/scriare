@@ -28,6 +28,21 @@ const shared = (p) => join(root, "src/shared", p);
 const mainScript = (p) => join(root, "src/main", p);
 
 const CONTROLS = [
+  // ── E3.3 — a leaving line shows no reply, guaranteed by the exporter ─
+  // The fifth rule G1.2's sweep found no golden could see. No conformance
+  // story can test it: a runtime only shows a leaving line's reply if the
+  // file carries one, and the exporter never writes it (format §4.4). So
+  // the guarantee lives here, and engine-export's check is what holds it.
+  // Without this control nothing proved that check could go red.
+  {
+    name: "a leaving line's reply written into the engine file",
+    file: src("export/engine/buildEngineStory.ts"),
+    from: "          !leaving && replyText\n",
+    to: "          replyText\n",
+    spec: "engine-export",
+    expect: "a staying line's reply has the line's Key with -r; a leaving line has no reply and its target",
+  },
+
   // ── G1.1 — the evaluator matrix written out for the engine runtimes ──
   // export-evaluator.spec writes conformance/cases/evaluator.json (each
   // case as exported, beside the app's answer) and compares it on every

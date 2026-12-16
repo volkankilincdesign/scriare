@@ -1,0 +1,10 @@
+{"t":"scene","id":"s1","title":"The Bench"}
+{"t":"line","key":"t_k1","name":null,"text":"STAY-OPENS"}
+{"t":"options","list":[{"i":0,"key":"d_k1","text":"First question.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k2","text":"Second question.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k1-r","name":"Tom Hale","text":"First answer."}
+{"t":"options","list":[{"i":0,"key":"d_k2","text":"Second question.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k2-r","name":"Tom Hale","text":"Second answer."}
+{"t":"line","key":"t_k2","name":null,"text":"STAY-BELOW"}
+{"t":"end","kind":"ending"}

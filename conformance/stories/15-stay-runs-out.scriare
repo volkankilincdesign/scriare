@@ -1,0 +1,144 @@
+{
+  "id": "conformance-15",
+  "name": "15 Stay Lines Run Out",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Bench",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "STAY-OPENS"
+              }
+            ]
+          },
+          {
+            "type": "dialogueBlock",
+            "attrs": {
+              "blockId": "b_k1"
+            },
+            "content": [
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k1",
+                  "speaker": "@player",
+                  "reply": "First answer.",
+                  "replySpeaker": "e-tom",
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "First question."
+                  }
+                ]
+              },
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k2",
+                  "speaker": "@player",
+                  "reply": "Second answer.",
+                  "replySpeaker": "e-tom",
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Second question."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "STAY-BELOW"
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-bench"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    }
+  ],
+  "favorites": [],
+  "variables": [],
+  "entities": [
+    {
+      "id": "e-tom",
+      "kind": "character",
+      "name": "Tom Hale",
+      "aliases": [],
+      "content": {
+        "type": "doc",
+        "content": []
+      }
+    }
+  ],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

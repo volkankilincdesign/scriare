@@ -1,0 +1,125 @@
+{
+  "id": "conformance-16",
+  "name": "16 Empty When Reached",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Empty Table",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "EMPTY-OPENS"
+              }
+            ]
+          },
+          {
+            "type": "dialogueBlock",
+            "attrs": {
+              "blockId": "b_k1"
+            },
+            "content": [
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k1",
+                  "speaker": "@player",
+                  "reply": "Never heard.",
+                  "replySpeaker": null,
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [
+                    {
+                      "id": "q_k1",
+                      "variableId": "v-never",
+                      "comparator": "eq",
+                      "value": true
+                    }
+                  ],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Never offered."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "EMPTY-BELOW"
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-empty-table"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    }
+  ],
+  "favorites": [],
+  "variables": [
+    {
+      "id": "v-never",
+      "name": "never",
+      "displayName": "Never",
+      "type": "boolean",
+      "defaultValue": false
+    }
+  ],
+  "entities": [],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

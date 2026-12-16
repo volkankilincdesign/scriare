@@ -1,0 +1,10 @@
+{"t":"scene","id":"s1","title":"The Question"}
+{"t":"line","key":"t_k1","speaker":null,"name":null,"text":"ASK-OPENS"}
+{"t":"vars","values":{"v-asked":false}}
+{"t":"options","list":[{"i":0,"key":"d_k1","text":"Ask it.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k2","text":"Not yet asked.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k1-r","speaker":null,"name":null,"text":"Asked."}
+{"t":"line","key":"t_k2","speaker":null,"name":null,"text":"ASKED-SHOWS"}
+{"t":"line","key":"t_k3","speaker":null,"name":null,"text":"ASK-BELOW"}
+{"t":"vars","values":{"v-asked":true}}
+{"t":"end","kind":"ending"}

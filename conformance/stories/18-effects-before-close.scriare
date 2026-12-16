@@ -1,0 +1,185 @@
+{
+  "id": "conformance-18",
+  "name": "18 Effects Before Closing",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "startSceneId": "s1",
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "The Question",
+      "content": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "ASK-OPENS"
+              }
+            ]
+          },
+          {
+            "type": "dialogueBlock",
+            "attrs": {
+              "blockId": "b_k1"
+            },
+            "content": [
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k1",
+                  "speaker": "@player",
+                  "reply": "Asked.",
+                  "replySpeaker": null,
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [],
+                  "actions": [
+                    {
+                      "id": "a_k1",
+                      "variableId": "v-asked",
+                      "operation": "set",
+                      "value": true
+                    }
+                  ],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Ask it."
+                  }
+                ]
+              },
+              {
+                "type": "dialogueLine",
+                "attrs": {
+                  "lineId": "d_k2",
+                  "speaker": "@player",
+                  "reply": "Unused.",
+                  "replySpeaker": null,
+                  "after": "stay",
+                  "targetSceneId": null,
+                  "repeatable": false,
+                  "conditions": [
+                    {
+                      "id": "q_k1",
+                      "variableId": "v-asked",
+                      "comparator": "eq",
+                      "value": false
+                    }
+                  ],
+                  "actions": [],
+                  "whenUnmet": "hide",
+                  "lockReason": "",
+                  "style": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Not yet asked."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "conditionalBlock",
+            "attrs": {
+              "blockId": "b_k2",
+              "conditions": [
+                {
+                  "id": "q_k2",
+                  "variableId": "v-asked",
+                  "comparator": "eq",
+                  "value": true
+                }
+              ]
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "speaker": null,
+                  "textAlign": null,
+                  "lineId": "t_k2"
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "ASKED-SHOWS"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "speaker": null,
+              "textAlign": null,
+              "lineId": "t_k3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "ASK-BELOW"
+              }
+            ]
+          }
+        ]
+      },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
+      "order": 0,
+      "titleKey": "s_the-question"
+    }
+  ],
+  "content": [
+    {
+      "id": "s1",
+      "kind": "leaf",
+      "refType": "scene",
+      "category": "story",
+      "parentId": null,
+      "order": 0
+    }
+  ],
+  "favorites": [],
+  "variables": [
+    {
+      "id": "v-asked",
+      "name": "asked",
+      "displayName": "Asked",
+      "type": "boolean",
+      "defaultValue": false
+    }
+  ],
+  "entities": [],
+  "choiceStyles": [
+    {
+      "id": "default",
+      "name": "Default",
+      "box": {
+        "fill": "var(--surface-2-translucent)",
+        "border": "var(--border)",
+        "borderWidth": 1,
+        "radius": 6
+      }
+    }
+  ]
+}

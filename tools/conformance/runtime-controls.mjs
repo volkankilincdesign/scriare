@@ -18,6 +18,9 @@
  * a sabotage in place (and `--restore` to put it back), the source put
  * back after every control, a crash included. G1.3 adds a `godot` table
  * and U1.2 a `unity-core` table here; one runner, one rule per row.
+ *
+ * The reference table is thirteen rows: E3.2's nine, and E3.3's four for
+ * the rules stories 15–18 were written to see (NAME=e3.3 runs those).
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
@@ -82,6 +85,38 @@ const TABLES = {
       file: engine("runner.ts"),
       from: "    if (!waiting && !this.scene.steps.some((s) => s.kind === \"choice\")) return \"ending\";\n",
       to: "    if (false) return \"ending\";\n",
+    },
+
+    // ── E3.3: four rules no golden saw before stories 15–18 ──────────
+    // G1.2 found each of these green on the 20 goldens of E3.2, in Godot
+    // and here alike. Each is now held by one new story; NAME=e3.3 runs
+    // just these four.
+    {
+      name: "E3.3 A: a run-out stay conversation never closes (story 15)",
+      file: engine("runner.ts"),
+      from: "    if (line.after !== \"stay\" || this.offered(dialogue).length === 0) {\n",
+      to: "    if (line.after !== \"stay\") {\n",
+    },
+    {
+      name: "E3.3 B: a conversation empty when reached holds the page (story 16)",
+      file: engine("runner.ts"),
+      from: "        if (this.offered(step).length === 0) {\n          this.closed.add(i);\n          continue;\n        }\n",
+      to: "",
+    },
+    {
+      name: "E3.3 C: a closed conversation re-offered after a self-loop (story 17)",
+      file: engine("runner.ts"),
+      from: "      this.said = new Set();\n      this.closed = new Set();\n    }\n    this.scene = scene;\n",
+      to: "      this.said = new Set();\n    }\n    this.closed = new Set();\n    this.scene = scene;\n",
+    },
+    {
+      // Moved, not dropped: a leaving line with a target still applies its
+      // effects before entering, so only the close and the walk below see
+      // the old values.
+      name: "E3.3 D: a line's effects applied after the close check and the walk below (story 18)",
+      file: engine("runner.ts"),
+      from: "    const line = ref.line as EngineDialogueLine;\n    this.applyEffects(line.effects);\n    this.said.add(line.key);\n\n    if (line.after === \"leave\" && line.target !== null) {\n      return { entered: this.enter(line.target, false), reply: null };\n    }\n\n    const reply: Reply | null =\n      line.after !== \"leave\" && line.reply\n        ? {\n            key: line.reply.key,\n            speaker: line.reply.speaker,\n            name: speakerName(this.story, line.reply.speaker),\n            text: line.reply.text,\n          }\n        : null;\n\n    // `end`, and `leave` with nowhere to go, close the conversation; so\n    // does having nothing left to offer. Then the walk goes on below it.\n    const dialogue = this.scene.steps[ref.step] as EngineDialogueStep;\n    if (line.after !== \"stay\" || this.offered(dialogue).length === 0) {\n      this.closed.add(ref.step);\n      this.walkFrom(ref.step + 1);\n    }\n    return { entered: null, reply };\n",
+      to: "    const line = ref.line as EngineDialogueLine;\n    this.said.add(line.key);\n\n    if (line.after === \"leave\" && line.target !== null) {\n      this.applyEffects(line.effects);\n      return { entered: this.enter(line.target, false), reply: null };\n    }\n\n    const reply: Reply | null =\n      line.after !== \"leave\" && line.reply\n        ? {\n            key: line.reply.key,\n            speaker: line.reply.speaker,\n            name: speakerName(this.story, line.reply.speaker),\n            text: line.reply.text,\n          }\n        : null;\n\n    // `end`, and `leave` with nowhere to go, close the conversation; so\n    // does having nothing left to offer. Then the walk goes on below it.\n    const dialogue = this.scene.steps[ref.step] as EngineDialogueStep;\n    if (line.after !== \"stay\" || this.offered(dialogue).length === 0) {\n      this.closed.add(ref.step);\n      this.walkFrom(ref.step + 1);\n    }\n    this.applyEffects(line.effects);\n    return { entered: null, reply };\n",
     },
   ],
 };

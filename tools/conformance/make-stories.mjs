@@ -582,6 +582,133 @@ story("14-stress-300", () => {
   return { project, scripts: { "14-stress-300": script } };
 });
 
+/* ── E3.3: four dialogue rules no golden could see ───────────────────
+   G1.2 broke the Godot runner 24 times, one branch at a time; four of the
+   breaks stayed 20/20 green, in the reference too. Each story below exists
+   to see exactly one of them (README, "Which script checks which rule").
+   A fifth (a leaving line shows no reply) cannot be reached through a file
+   the app writes: the exporter never puts a reply on a leaving line, which
+   tests/engine-export.spec.mjs checks. */
+
+story("15-stay-runs-out", () => {
+  const k = storyKit();
+  return {
+    project: k.project({
+      id: "conformance-15",
+      name: "15 Stay Lines Run Out",
+      entities: [TOM],
+      scenes: [
+        {
+          id: "s1",
+          title: "The Bench",
+          blocks: [
+            k.p("STAY-OPENS"),
+            // Two lines that both STAY: no line ends the conversation, so
+            // only running out of lines can close it.
+            k.dialogue(
+              k.line("First question.", { reply: "First answer.", replySpeaker: "e-tom" }),
+              k.line("Second question.", { reply: "Second answer.", replySpeaker: "e-tom" }),
+            ),
+            k.p("STAY-BELOW"),
+          ],
+        },
+      ],
+    }),
+    // Both lines: the conversation closes, the line below shows, the end.
+    scripts: { "15-stay-runs-out": [0, 0] },
+  };
+});
+
+story("16-empty-when-reached", () => {
+  const k = storyKit();
+  return {
+    project: k.project({
+      id: "conformance-16",
+      name: "16 Empty When Reached",
+      variables: [{ id: "v-never", name: "never", displayName: "Never", type: "boolean", defaultValue: false }],
+      scenes: [
+        {
+          id: "s1",
+          title: "The Empty Table",
+          blocks: [
+            k.p("EMPTY-OPENS"),
+            // The only line hides: nothing to offer the moment the walk
+            // arrives, so the conversation closes there and holds nothing.
+            k.dialogue(k.line("Never offered.", { reply: "Never heard.", when: [k.cond("v-never", "eq", true)], unmet: "hide" })),
+            k.p("EMPTY-BELOW"),
+          ],
+        },
+      ],
+    }),
+    // Nothing to pick: the whole scene, then the end.
+    scripts: { "16-empty-when-reached": [] },
+  };
+});
+
+story("17-closed-stays-closed", () => {
+  const k = storyKit();
+  return {
+    project: k.project({
+      id: "conformance-17",
+      name: "17 Closed Stays Closed",
+      entities: [ADA],
+      scenes: [
+        {
+          id: "s1",
+          title: "The Loop",
+          blocks: [
+            k.p("LOOP-OPENS"),
+            k.dialogue(
+              k.line("Goodbye for now.", { reply: "Until next time.", replySpeaker: "e-ada", after: "end" }),
+              // Never said: if the conversation came back after the loop,
+              // this line would be on offer again.
+              k.line("One more thing.", { reply: "Later.", replySpeaker: "e-ada" }),
+            ),
+            k.p("LOOP-BELOW"),
+            k.choice(k.option("Again.", "s1"), k.option("Out.", "s2")),
+          ],
+        },
+        { id: "s2", title: "Outside the Loop", blocks: [k.p("The loop is behind you.")] },
+      ],
+    }),
+    // end the conversation → loop (a new walk, the same visit: it stays
+    // closed, only the choice is offered) → loop again → out.
+    scripts: { "17-closed-stays-closed": [0, 0, 0, 1] },
+  };
+});
+
+story("18-effects-before-close", () => {
+  const k = storyKit();
+  const asked = (value) => [k.cond("v-asked", "eq", value)];
+  return {
+    project: k.project({
+      id: "conformance-18",
+      name: "18 Effects Before Closing",
+      variables: [{ id: "v-asked", name: "asked", displayName: "Asked", type: "boolean", defaultValue: false }],
+      scenes: [
+        {
+          id: "s1",
+          title: "The Question",
+          blocks: [
+            k.p("ASK-OPENS"),
+            k.dialogue(
+              // A STAY line whose effect hides the only other line: the
+              // conversation closes only if the effect lands before the
+              // runtime asks whether anything is left to offer.
+              k.line("Ask it.", { reply: "Asked.", effects: [k.act("v-asked", "set", true)] }),
+              k.line("Not yet asked.", { reply: "Unused.", when: asked(false), unmet: "hide" }),
+            ),
+            // Asked when the walk reaches it, after the effect.
+            k.gate(asked(true), k.p("ASKED-SHOWS")),
+            k.p("ASK-BELOW"),
+          ],
+        },
+      ],
+    }),
+    scripts: { "18-effects-before-close": [0] },
+  };
+});
+
 /* ── write (or check) ───────────────────────────────────────────── */
 
 const app = await loadApp();

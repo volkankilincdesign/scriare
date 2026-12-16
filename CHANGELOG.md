@@ -18,16 +18,91 @@ omitting them.
 
 ---
 
+## v0.92.3 — The five rules the goldens never saw, seen (E3.3)
+
+**Nothing in the app changed**, and like every version since v0.91.1 this
+one is pushed, not released. v0.92.2 ended on a finding about the tests,
+not the runtimes: five dialogue rules that Godot and the reference both
+keep, but that no golden transcript could see, so a runtime breaking any
+of them would still have passed 20/20. This version closes that gap.
+
+### Why it mattered before Godot goes further
+
+The goldens are the only thing an engine runtime is held to. Godot is
+about to get save and load (G1.3), then hardening, then a public release,
+and Unity will be written against the same files. A rule the goldens
+cannot see is a rule every one of those steps could break in silence. It
+is cheaper to widen the kit now, while there is one runtime to check
+against it, than after there are two.
+
+### Four new stories, one rule each
+
+The stories are generated, like the fourteen before them, and each one is
+as small as its rule allows:
+
+- **15, stay lines run out.** Two lines that both stay. Once both are said,
+  the conversation has nothing left, so it closes and the line below it
+  shows. A runtime that only closes on `end` would hold the page forever.
+- **16, empty when reached.** The only line is hidden by its gate, so the
+  conversation has nothing to offer the moment the walk arrives. It closes
+  there, and the scene reads straight through to its end. A runtime that
+  holds the page on an empty conversation would say "stuck".
+- **17, closed stays closed.** An `end` line closes the conversation, then
+  a choice loops back into the same scene, twice. That is a new walk but
+  the same visit, so the conversation stays shut and only the choice is
+  offered. A runtime that reopened it would offer the line never said.
+- **18, effects before closing.** Saying a line sets a flag, and the flag
+  hides the only other line. The conversation closes only if the effect
+  lands before the runtime asks whether anything is left, and the
+  Conditional below shows only if its gate is asked after the effect.
+
+The exported page was asked first, because it is the oracle and had never
+been asked about these rules. It agreed with the reference on all four,
+event for event, so there was no app defect to fix. Only then were the
+four goldens written, and only for the new scripts: the twenty older
+goldens and page recordings are byte-identical. Godot reproduces all 24.
+
+### Proved by breaking the reference
+
+Four new rows in the reference's control table (now thirteen). Each one
+breaks one rule in `src/shared/engine/runner.ts` and the goldens go red.
+They were also run against the twenty older scripts alone: none went red
+there, which is what G1.2 found and the reason these stories exist. The
+run-out-stay break also catches story 18, fairly, since that conversation
+closes by running out too.
+
+### The fifth rule belongs to the exporter
+
+A leaving line never shows its reply. No story can test that, because the
+exporter never writes a reply on a leaving line, so no file the app makes
+can carry one. The guarantee was already checked in `engine-export`, but
+nothing had shown that check could fail. A new app control writes the
+reply anyway, and the check goes red. The conformance README's rule table
+says where each of the five now lives.
+
+### Counted
+
+- Conformance: 18 stories, 24 scripts, all played on the exported page;
+  the spec's story and script counts moved with them (12/12).
+- Reference and Godot: 24/24 goldens. Reference = page on 24/24.
+- Reference controls: 13/13 red. App controls: `conformance` 6/6,
+  the new `engine-export` one 1/1. `engine-export` 59/59.
+- Godot unit tests 1059/1059. `make-stories.mjs --check`: all 60 files.
+
+---
+
 ## v0.92.2 — Godot holds every golden; five rules the goldens never saw (G1.2)
 
-**Nothing in the app changed, and this is the version that goes public.**
-v0.92.0's Engine export was held back from a public release until a real
-engine had played the file. G1.2 was that test, and it passed: Scriare
-for Godot reproduces all twenty conformance transcripts byte for byte,
-and its evaluator agrees with the app's on all 1,059 condition and effect
-cases. So the Engine export ships publicly as v0.92.2, with v0.92.0's
-notes renumbered. The Godot runtime itself is not released yet (that is
-Scriare for Godot 0.1.0, later in the plan).
+**Nothing in the app changed.** v0.92.0's Engine export was held back
+from a public release until a real engine had played the file. G1.2 was
+that test, and it passed: Scriare for Godot reproduces all twenty
+conformance transcripts byte for byte, and its evaluator agrees with the
+app's on all 1,059 condition and effect cases. The public release still
+waits, on purpose: an Engine tab whose file nothing public can read yet is
+a thin launch, and the format stays free to change until it is out. So the
+app goes public together with Scriare for Godot 0.1.0 and its web demo, as
+whatever version is current then. Like every version since v0.91.1, this
+one is pushed, not released.
 
 ### Starting green, so the session checked the check
 

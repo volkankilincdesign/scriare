@@ -237,6 +237,11 @@ least one script step.
 | Unicode (Turkish letters, emoji), a hard break, a very long line, exact string compare | 13 | the first walk |
 | Save and load mid-conversation | 07 | steps 4–5 (runtimes only). **Weak on its own** (found in G1.1): a save or load writes nothing, so a runtime that ignores both still passes. Only loading into a FRESH runner makes the step a test; each runtime's conformance runner must do that (Godot: G1.3) |
 | 300 scenes, end to end | 14 · `14-stress-300` | 195 steps |
+| A conversation of `stay` lines that runs out closes, and the walk goes on below it *(E3.3, case A)* | 15 · `15-stay-runs-out` | step 2: the reply, then the line below, then the end |
+| A conversation with nothing to offer when the walk reaches it closes there and never holds the page *(E3.3, B)* | 16 · `16-empty-when-reached` | no steps: both lines, then the end, no `options` |
+| A conversation closed by an `end` line stays closed when a choice loops back into the same scene *(E3.3, C)* | 17 · `17-closed-stays-closed` | steps 2 and 3: after each loop only the choice is offered |
+| A line's effects apply before the runtime asks whether its conversation is spent, and before the gates below it are asked *(E3.3, D)* | 18 · `18-effects-before-close` | step 1: the effect hides the other line, so the conversation closes and the gated text shows |
+| A leaving line shows no reply *(E3.3, E)* | none: **guaranteed by the exporter** | The exporter never writes a reply on a `leave` line (format §4.4: `reply` is null), so no file a runtime is given can carry one. `tests/engine-export.spec.mjs` checks it ("a leaving line has no reply and its target"), and an app negative control writing the reply anyway turns that check red. A runtime should still not show one, for a file written by hand |
 
 ## Running the check (E3.2)
 
@@ -285,9 +290,21 @@ page. A change to the reference that the goldens were rewritten to bless
 still goes red against the page.
 
 **Controls.** `node tools/conformance/runtime-controls.mjs --runtime
-reference` breaks one rule at a time in `src/shared/engine/` (nine of them:
-said is spent, repeatable, the page waits, a conversation remembered
-between visits, lock treated as hide, NOT ignored, a comparator off by one,
-`add` as `set`, an ending not detected) and checks each turns the goldens
-red; `--restore` puts back anything an interrupted run left. G1.3 and U1.2
-add tables for `godot` and `unity-core` to the same file.
+reference` breaks one rule at a time in `src/shared/engine/` and checks
+each turns the goldens red; `--restore` puts back anything an interrupted
+run left. Thirteen rules: E3.2's nine (said is spent, repeatable, the page
+waits, a conversation remembered between visits, lock treated as hide, NOT
+ignored, a comparator off by one, `add` as `set`, an ending not detected)
+and E3.3's four (a run-out `stay` conversation never closing, an empty
+conversation holding the page, a closed conversation re-offered after a
+self-loop, a line's effects applied after the close; `NAME=e3.3` runs just
+these). G1.3 and U1.2 add tables for `godot` and `unity-core` to the same
+file, with the same thirteen rules.
+
+**Why E3.3's four exist.** G1.2 broke the Godot runner 24 times, one branch
+at a time, and five of the breaks left all twenty goldens green, in the
+reference too: no story reached those rules. Stories 15–18 each reach one.
+Each of the four mutations turns its own story red and none of the twenty
+older scripts (checked when they were added), which is the proof the older
+goldens could not see them. The fifth rule, a leaving line's reply, cannot
+be reached through a file the app writes (the last row of the table above).
