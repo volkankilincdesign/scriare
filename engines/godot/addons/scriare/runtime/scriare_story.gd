@@ -12,7 +12,8 @@ extends RefCounted
 ##
 ## A transliteration of the reference runtime's src/shared/engine/story.ts
 ## (Scriare repo), which is the rule: the same checks in the same order,
-## with the same error codes (docs/engine-format.md §6.6). Godot and the
+## with the same error codes (docs/engine-format.md §6.6), each held by a
+## fixture in conformance/errors/ (G2). Godot and the
 ## reference are held to the same transcripts by conformance/check.mjs.
 ##
 ## NUMBERS. Godot's JSON parser returns every number as a float, so 3
@@ -62,6 +63,11 @@ static func load_from_file(path: String) -> ScriareStory:
 ## Parse engine-file text. Always returns a story; call [method validate].
 static func load_from_text(text: String) -> ScriareStory:
 	var story := ScriareStory.new()
+	# A byte-order mark is not part of the format (the exporter never writes
+	# one), but an editor may add one when a writer saves the file by hand.
+	# FileAccess already skips it; a string handed in directly may not have.
+	if text.begins_with("\uFEFF"):
+		text = text.substr(1)
 	if text.strip_edges() == "":
 		story._load_code = "empty"
 		story._load_message = "The file is empty."
@@ -117,6 +123,16 @@ func speaker_name(speaker: Variant) -> Variant:
 
 
 # ── checking ──────────────────────────────────────────────────────────
+#
+# One walk, in file order, and the first problem wins (G2): the document's
+# shape (a list where the format has a list, a dictionary where it has an
+# object: bad_format), unknown step kinds (unknown_step) and dangling
+# references (missing_target), each checked where the walk meets it. The
+# reference's fromData walks the same way, so both name the same first
+# problem. The shape is checked so that a hand-edited file is refused with a
+# sentence instead of stopping the game on a typed assignment; fields the
+# runner only prints (a line's text) are not. Every check returns as soon
+# as one fails: nothing after it may read a value of the wrong type.
 
 func _fail(code: String, message: String) -> void:
 	if _check_code == "":
@@ -125,87 +141,159 @@ func _fail(code: String, message: String) -> void:
 
 
 func _check() -> void:
-	if data.get("format") != "scriare-engine":
-		_fail("bad_format", "This is not a Scriare engine file (its \"format\" is not \"scriare-engine\").")
+	var format: Variant = data.get("format")
+	if format != "scriare-engine":
+		if format is String:
+			_fail("bad_format", "This is not a Scriare engine file (its \"format\" is \"%s\", not \"scriare-engine\")." % format)
+		else:
+			_fail("bad_format", "This is not a Scriare engine file (it has no \"format\" of \"scriare-engine\").")
 		return
 	var version: Variant = data.get("formatVersion")
 	if not (version is int and version == READS_FORMAT_VERSION):
-		_fail("unsupported_version", "This file is formatVersion %s; this runtime reads %d." % [str(version), READS_FORMAT_VERSION])
+		var newer: bool = (version is int or version is float) and float(version) > READS_FORMAT_VERSION
+		_fail("unsupported_version", "This file is formatVersion %s; this runtime reads %d.%s" % [
+			_described(version), READS_FORMAT_VERSION,
+			" A newer version of the runtime is needed to play it." if newer else ""])
 		return
 
-	for variable: Variant in _list(data.get("variables")):
-		if variable is Dictionary:
-			variables[(variable as Dictionary).get("id")] = variable
-	for character: Variant in _list(data.get("characters")):
-		if character is Dictionary:
-			characters[(character as Dictionary).get("id")] = character
-	for scene: Variant in _list(data.get("scenes")):
-		if scene is Dictionary:
-			scenes[(scene as Dictionary).get("id")] = scene
+	if not _objects(data.get("variables"), "\"variables\""):
+		return
+	if not _objects(data.get("characters"), "\"characters\""):
+		return
+	if not _objects(data.get("scenes"), "\"scenes\""):
+		return
+	for variable: Dictionary in data.variables:
+		variables[variable.get("id")] = variable
+	for character: Dictionary in data.characters:
+		characters[character.get("id")] = character
+	for scene: Dictionary in data.scenes:
+		scenes[scene.get("id")] = scene
 
+	if data.get("startScene") == null:
+		_fail("missing_target", "The file names no start scene (\"startScene\").")
+		return
 	if not scenes.has(data.get("startScene")):
-		_fail("missing_target", "The start scene \"%s\" is not in the file." % str(data.get("startScene")))
+		_fail("missing_target", "The start scene \"%s\" is not in the file." % _shown(data.get("startScene")))
 		return
 
 	for scene: Dictionary in scenes.values():
-		_check_steps(_list(scene.get("steps")), "scene \"%s\"" % str(scene.get("title")))
-		if _check_code != "":
+		if not _check_steps(scene.get("steps"), "scene \"%s\"" % _shown(scene.get("title"))):
 			return
 
 
-func _check_steps(steps: Array, where: String) -> void:
+## [param value] must be an Array whose every entry is a Dictionary.
+func _objects(value: Variant, what: String) -> bool:
+	if not (value is Array):
+		_fail("bad_format", "%s is missing or is not a list." % what)
+		return false
+	for entry: Variant in value:
+		if not (entry is Dictionary):
+			_fail("bad_format", "%s has an entry that is not an object." % what)
+			return false
+	return true
+
+
+func _check_steps(steps: Variant, where: String) -> bool:
+	if not (steps is Array):
+		_fail("bad_format", "\"steps\" in %s is missing or is not a list." % where)
+		return false
 	for step: Variant in steps:
-		if _check_code != "":
-			return
-		var s: Dictionary = step if step is Dictionary else {}
-		var kind: String = str(s.get("kind"))
-		if not KNOWN_KINDS.has(kind):
-			_fail("unknown_step", "Step kind \"%s\" needs a runtime that reads feature level %s; this one reads %d." % [kind, str(s.get("requires", "?")), READS_FEATURE_LEVEL])
-			return
+		if not (step is Dictionary):
+			_fail("bad_format", "A step in %s is not an object." % where)
+			return false
+		var s: Dictionary = step
+		var kind: Variant = s.get("kind")
+		if not (kind is String and KNOWN_KINDS.has(kind)):
+			_fail("unknown_step", "Step kind \"%s\" in %s needs a runtime that reads feature level %s; this one reads %d." % [
+				_shown(kind), where, _shown(s.get("requires", "?")), READS_FEATURE_LEVEL])
+			return false
 		if kind == "line":
-			_check_speaker(s.get("speaker"), "A line in " + where)
+			if not _check_speaker(s.get("speaker"), "A line in " + where):
+				return false
 		elif kind == "conditional":
-			_check_when(_list(s.get("when")), "A conditional in " + where)
-			_check_steps(_list(s.get("steps")), where)
+			if not _check_when(s.get("when"), "A conditional in " + where):
+				return false
+			if not _check_steps(s.get("steps"), where):
+				return false
 		elif kind == "choice":
-			for option: Dictionary in _list(s.get("options")):
+			if not _objects(s.get("options"), "\"options\" in a choice in " + where):
+				return false
+			for option: Dictionary in s.options:
+				var at: String = "An option in " + where
 				if not scenes.has(option.get("target")):
-					_fail("missing_target", "An option in %s leads to \"%s\", which is not in the file." % [where, str(option.get("target"))])
-				_check_speaker(option.get("speaker"), "An option in " + where)
-				_check_when(_list(option.get("when")), "An option in " + where)
-				_check_effects(_list(option.get("effects")), "An option in " + where)
+					_fail("missing_target", "%s leads to \"%s\", which is not in the file." % [at, _shown(option.get("target"))])
+					return false
+				if not (_check_speaker(option.get("speaker"), at) and _check_when(option.get("when"), at) and _check_effects(option.get("effects"), at)):
+					return false
 		elif kind == "dialogue":
-			for line: Dictionary in _list(s.get("lines")):
+			if not _objects(s.get("lines"), "\"lines\" in a dialogue in " + where):
+				return false
+			for line: Dictionary in s.lines:
+				var at: String = "A dialogue line in " + where
 				if line.get("target") != null and not scenes.has(line.get("target")):
-					_fail("missing_target", "A dialogue line in %s leads to \"%s\", which is not in the file." % [where, str(line.get("target"))])
-				_check_speaker(line.get("speaker"), "A dialogue line in " + where)
+					_fail("missing_target", "%s leads to \"%s\", which is not in the file." % [at, _shown(line.get("target"))])
+					return false
+				if not _check_speaker(line.get("speaker"), at):
+					return false
 				var reply: Variant = line.get("reply")
-				if reply is Dictionary:
-					_check_speaker((reply as Dictionary).get("speaker"), "A reply in " + where)
-				_check_when(_list(line.get("when")), "A dialogue line in " + where)
-				_check_effects(_list(line.get("effects")), "A dialogue line in " + where)
+				if reply != null:
+					if not (reply is Dictionary):
+						_fail("bad_format", "\"reply\" in %s is not an object." % _lower(at))
+						return false
+					if not _check_speaker((reply as Dictionary).get("speaker"), "A reply in " + where):
+						return false
+				if not (_check_when(line.get("when"), at) and _check_effects(line.get("effects"), at)):
+					return false
+	return true
 
 
-func _check_speaker(speaker: Variant, where: String) -> void:
+func _check_speaker(speaker: Variant, where: String) -> bool:
 	if speaker != null and speaker != "@player" and not characters.has(speaker):
-		_fail("missing_target", "%s names a speaker \"%s\" that is not in the file." % [where, str(speaker)])
+		_fail("missing_target", "%s names a speaker \"%s\" that is not in the file." % [where, _shown(speaker)])
+		return false
+	return true
 
 
-func _check_when(when: Array, where: String) -> void:
+func _check_when(when: Variant, where: String) -> bool:
+	if not _objects(when, "\"when\" in " + _lower(where)):
+		return false
 	for condition: Dictionary in when:
 		var id: Variant = condition.get("variable")
 		if id != null and not variables.has(id):
-			_fail("missing_target", "%s tests a variable \"%s\" that is not in the file." % [where, str(id)])
+			_fail("missing_target", "%s tests a variable \"%s\" that is not in the file." % [where, _shown(id)])
+			return false
+	return true
 
 
-func _check_effects(effects: Array, where: String) -> void:
+func _check_effects(effects: Variant, where: String) -> bool:
+	if not _objects(effects, "\"effects\" in " + _lower(where)):
+		return false
 	for effect: Dictionary in effects:
 		if not variables.has(effect.get("variable")):
-			_fail("missing_target", "%s changes a variable \"%s\" that is not in the file." % [where, str(effect.get("variable"))])
+			_fail("missing_target", "%s changes a variable \"%s\" that is not in the file." % [where, _shown(effect.get("variable"))])
+			return false
+	return true
 
 
-static func _list(value: Variant) -> Array:
-	return value if value is Array else []
+## "A line in …" → "a line in …", for a message that names it mid-sentence.
+static func _lower(where: String) -> String:
+	return where.left(1).to_lower() + where.substr(1)
+
+
+## A value in a message: a string in quotes, a missing one as "missing".
+static func _described(value: Variant) -> String:
+	if value is String:
+		return "\"%s\"" % value
+	if value == null:
+		return "missing"
+	return str(value)
+
+
+## A value in a message: as str() shows it, and null (or a missing field) as "null".
+static func _shown(value: Variant) -> String:
+	if value == null:
+		return "null"
+	return str(value)
 
 
 ## Every float holding a whole value (within JavaScript's exact range) as an int.

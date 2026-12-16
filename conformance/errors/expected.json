@@ -1,0 +1,89 @@
+{
+  "empty": {
+    "code": "empty",
+    "mentions": [
+      "empty"
+    ],
+    "why": "A file with nothing in it (a save that never finished)."
+  },
+  "malformed": {
+    "code": "parse_error",
+    "mentions": [
+      "not valid JSON"
+    ],
+    "why": "Story 02 with its last 20 characters cut off (W-G3 step 6 does the same by hand)."
+  },
+  "bad-format": {
+    "code": "bad_format",
+    "mentions": [
+      "scriare-project",
+      "scriare-engine"
+    ],
+    "why": "Some other JSON file given the extension: \"format\" names another kind of file."
+  },
+  "version-99": {
+    "code": "unsupported_version",
+    "mentions": [
+      "99",
+      "reads 1"
+    ],
+    "why": "A file from a future Scriare whose format changed in a breaking way."
+  },
+  "missing-target": {
+    "code": "missing_target",
+    "mentions": [
+      "s-gone",
+      "The Fork"
+    ],
+    "why": "An option that leads to a scene no longer in the file."
+  },
+  "unknown-step": {
+    "code": "unknown_step",
+    "mentions": [
+      "portrait",
+      "feature level 2",
+      "The Fork"
+    ],
+    "why": "A step kind from a later feature level (a portrait), with the level it needs."
+  },
+  "shape-variables": {
+    "code": "bad_format",
+    "mentions": [
+      "\"variables\"",
+      "not a list"
+    ],
+    "why": "\"variables\" is not a list (crashed both runtimes before G2)."
+  },
+  "shape-steps": {
+    "code": "bad_format",
+    "mentions": [
+      "\"steps\"",
+      "The Fork",
+      "not a list"
+    ],
+    "why": "A scene's \"steps\" is not a list (crashed Godot before G2)."
+  },
+  "shape-option": {
+    "code": "bad_format",
+    "mentions": [
+      "\"options\"",
+      "The Fork",
+      "not an object"
+    ],
+    "why": "A choice's option is a number, not an object (crashed Godot before G2)."
+  },
+  "shape-when": {
+    "code": "bad_format",
+    "mentions": [
+      "\"when\"",
+      "The Fork",
+      "not a list"
+    ],
+    "why": "An option's conditions are a string, not a list (crashed Godot before G2)."
+  },
+  "byte-order-mark": {
+    "code": null,
+    "mentions": [],
+    "why": "Story 02 saved by an editor that adds a UTF-8 byte-order mark: ignored, and the story plays (the reference refused it before G2, Godot played it)."
+  }
+}

@@ -13,9 +13,10 @@
  * `playScript`, and prints what comes back.
  *
  * A file the runtime refuses to load is a transcript too: one
- * {"t":"error","code":…} line (bad_format, unsupported_version,
- * unknown_step, missing_target, parse_error, empty), exit code 0. Only a
- * crash exits non-zero.
+ * {"t":"error","code":…,"message":…} line (bad_format, unsupported_version,
+ * unknown_step, missing_target, parse_error, empty; the message is the
+ * runtime's own sentence, G2), exit code 0. Only a crash exits non-zero.
+ * `check.mjs` holds these to conformance/errors/.
  */
 import { readFile, readdir, stat, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -66,7 +67,7 @@ export async function referenceTranscript(storyPath, scriptPath) {
   try {
     story = engine.loadStory(await readFile(storyPath, "utf8"));
   } catch (error) {
-    if (error instanceof engine.StoryError) return [JSON.stringify({ t: "error", code: error.code })];
+    if (error instanceof engine.StoryError) return [JSON.stringify({ t: "error", code: error.code, message: error.message })];
     throw error;
   }
   return engine.playScript(story, script);

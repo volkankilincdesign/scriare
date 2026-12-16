@@ -8,6 +8,16 @@
  *   node conformance/check.mjs --runtime reference --against-page
  *   node conformance/check.mjs --runtime godot --only 01,02,03
  *   node conformance/check.mjs --runtime reference --write-golden
+ *   node conformance/check.mjs --runtime godot --errors-only
+ *
+ * THE ERRORS PASS (G2). Before the transcripts, every broken file in
+ * conformance/errors/ is played with no steps; the runtime must answer
+ * with exactly one {"t":"error","code":…,"message":…} event, the code
+ * expected.json names, and a message containing each of its `mentions`
+ * (a fixture whose code is null must play: its first event is a scene).
+ * Skipped with --only, --against-page and --write-golden, which are about
+ * transcripts. Its summary comes BEFORE the transcripts' summary: the app
+ * suite (tests/conformance.spec.mjs) reads the last line as "N/N".
  *
  * One line per script, a diff for every failure, exit code 1 on any
  * mismatch (2 for a runtime that cannot be run). The rules for comparing
@@ -34,6 +44,7 @@ const dirs = {
   scripts: join(here, "scripts"),
   page: join(here, "page"),
   golden: join(here, "golden"),
+  errors: join(here, "errors"),
 };
 
 /* ── arguments ─────────────────────────────────────────────────────── */
@@ -52,6 +63,8 @@ const only = (value("--only") ?? "")
   .map((s) => s.trim())
   .filter(Boolean);
 const quiet = flag("--quiet");
+const errorsOnly = flag("--errors-only");
+const errorsPass = errorsOnly || (only.length === 0 && !againstPage && !writeGolden);
 
 /** How each runtime is run: the CLI contract, `<cmd> <story> <script>` → JSONL. */
 const RUNTIMES = {
@@ -334,6 +347,62 @@ if (writeGolden && (runtime !== "reference" || againstPage)) {
 }
 await spec.prepare?.();
 
+/* ── the errors pass (G2) ──────────────────────────────────────────── */
+
+/** Run the runtime's CLI once; the events, or a failure line for the report. */
+async function runOnce(storyPath, scriptPath) {
+  try {
+    const [cmd, args] = spec.command(storyPath, scriptPath);
+    // A timeout, because a Godot script that fails to compile leaves Godot
+    // running with nothing to quit it: a hang must fail the check, not stall it.
+    const { stdout, stderr } = await run(cmd, args, { cwd: root, maxBuffer: 64 * 1024 * 1024, timeout: 120_000, killSignal: "SIGKILL" });
+    if (spec.failOnStderr?.(stderr)) return { failure: `the runtime reported an error\n${stderr.trim()}` };
+    return { lines: stdout.replace(/\r\n/g, "\n").split("\n").filter((l) => l !== "") };
+  } catch (error) {
+    return { failure: `the runtime failed (${error.killed ? "timed out after 120 s" : (error.code ?? "?")})\n${String(error.stderr ?? error.message).trim()}` };
+  }
+}
+
+let errorsFailed = 0;
+if (errorsPass) {
+  const expected = JSON.parse(await readFile(join(dirs.errors, "expected.json"), "utf8"));
+  const names = Object.keys(expected);
+  for (const name of names) {
+    const want = expected[name];
+    const result = await runOnce(join(dirs.errors, `${name}.scriare-engine`), join(dirs.errors, "no-steps.json"));
+    let problem = result.failure ?? null;
+    let event = null;
+    if (!problem) {
+      try {
+        event = JSON.parse(result.lines[0] ?? "null");
+      } catch {
+        problem = `its first line is not JSON: ${result.lines[0]}`;
+      }
+    }
+    if (!problem && want.code === null) {
+      if (event?.t !== "scene") problem = `should load and play, but its first event is ${JSON.stringify(event)}`;
+    } else if (!problem) {
+      if (result.lines.length !== 1) problem = `should give one error event, gave ${result.lines.length} events (first: ${result.lines[0]})`;
+      else if (event?.t !== "error" || event.code !== want.code) problem = `should give "${want.code}", gave ${JSON.stringify(event)}`;
+      else if (typeof event.message !== "string" || event.message.trim() === "") problem = `gave "${want.code}" with no message`;
+      else {
+        const absent = want.mentions.filter((m) => !event.message.includes(m));
+        if (absent.length) problem = `its message does not name ${absent.map((m) => JSON.stringify(m)).join(", ")}: ${JSON.stringify(event.message)}`;
+      }
+    }
+    if (problem) {
+      errorsFailed++;
+      console.log(`✗ errors/${name}: ${problem}`);
+    } else if (!quiet) {
+      console.log(`✓ errors/${name} (${want.code ?? "plays"})${event?.message ? `: ${event.message}` : ""}`);
+    }
+  }
+  console.log(`${names.length - errorsFailed}/${names.length} error fixtures answered as conformance/errors/expected.json says (${runtime})`);
+  if (errorsOnly) process.exit(errorsFailed > 0 || names.length === 0 ? 1 : 0);
+}
+
+/* ── the transcripts ───────────────────────────────────────────────── */
+
 const scriptNames = (await readdir(dirs.scripts))
   .filter((f) => f.endsWith(".json"))
   .map((f) => f.slice(0, -5))
@@ -421,4 +490,4 @@ if (writeGolden) {
     }`,
   );
 }
-process.exit(failed > 0 || total === 0 ? 1 : 0);
+process.exit(failed > 0 || errorsFailed > 0 || total === 0 ? 1 : 0);

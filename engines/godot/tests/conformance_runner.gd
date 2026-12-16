@@ -20,7 +20,7 @@ extends SceneTree
 ## when a run fails.
 ##
 ## A file the runtime refuses to load is a transcript too: one
-## {"t":"error","code":…} line, exit code 0. Only a crash exits non-zero
+## {"t":"error","code":…,"message":…} line, exit code 0. Only a crash exits non-zero
 ## (a load_state that refuses the runner's own save is one).
 
 const Story := preload("res://addons/scriare/runtime/scriare_story.gd")

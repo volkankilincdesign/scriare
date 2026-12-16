@@ -1,8 +1,8 @@
 # Scriare for Godot
 
-*First draft, written in G1.3 (Scriare for Godot 0.1.0-dev). G2 adds the
-error-code table's messages and a performance note; G3.1 the importer;
-G3.2 the drop-in dialogue box and the sample.*
+*Draft, written in G1.3 and finished for the runtime in G2 (error
+messages, broken files, performance). Scriare for Godot 0.1.0-dev. G3.1
+adds the importer; G3.2 the drop-in dialogue box and the sample.*
 
 Plays stories written in [Scriare](https://github.com/volkankilincdesign/scriare)
 inside a Godot game: lines, choices, conditions, effects and
@@ -19,8 +19,8 @@ player may pick, and your game draws it.
   with a readable error, never half-played.
 - **Held to the app.** This runtime must reproduce, byte for byte, the
   transcripts Scriare's own exported page produces for 24 test
-  playthroughs (the repo's `conformance/` folder). It is not "close
-  enough": it is checked.
+  playthroughs (the repo's `conformance/` folder), and refuse 10 broken
+  files with the right error. It is not "close enough": it is checked.
 - MIT licence, like Scriare.
 
 ## Install
@@ -78,7 +78,7 @@ func pick(i: int) -> void:
 | Member | What it does |
 |---|---|
 | `ScriareStory.load_from_file(path)` | Reads and parses a file. Always returns a story; check it with `validate()`. |
-| `ScriareStory.load_from_text(text)` | The same, from a String. |
+| `ScriareStory.load_from_text(text)` | The same, from a String. A leading byte-order mark is ignored. |
 | `validate() -> Dictionary` | `{code, message}`; `code` is `""` when the story can be played. See *Error codes*. |
 | `is_valid() -> bool` | `validate().code == ""`. |
 | `get_title() -> String` | The story's title. |
@@ -175,19 +175,46 @@ spec (`docs/engine-format.md` §6 in the Scriare repo):
 
 ## Error codes
 
-| Code | From | Meaning |
-|---|---|---|
-| `empty` | `validate()` | The file is empty or could not be opened. |
-| `parse_error` | `validate()` | The file is not valid JSON. |
-| `bad_format` | `validate()` | Not a Scriare engine file. |
-| `unsupported_version` | `validate()` | A `formatVersion` this runtime does not read (the message names it). |
-| `unknown_step` | `validate()` | A step kind from a newer Scriare (the message names the version that reads it). Never skipped silently. |
-| `missing_target` | `validate()` | A choice, line or start scene points at a scene that is not in the file. |
-| `locked` | `choose()` | The option is locked. |
-| `no_option` | `choose()` | There is no such option on offer (or the story has ended). |
-| `not_started` | `choose()` | `start()` or `load_state()` was not called. |
-| `bad_value` | `set_var()` | No such variable, or a value of the wrong type. |
-| `bad_state` | `load_state()` | The saved state does not fit this story. |
+A story that cannot be played is refused whole, before it starts, never
+half-played. `validate()` gives the code, for your game to act on, and a
+`message`: one plain sentence that names the problem and where it is,
+written for the person who has to fix the file. Show it in a debug
+overlay, or `push_error` it, as the ten lines above do.
+
+| Code | From | Meaning | Example message |
+|---|---|---|---|
+| `empty` | `validate()` | The file is empty, or could not be opened. | The file is empty. |
+| `parse_error` | `validate()` | The file is not valid JSON (cut off, or edited by hand). | The file is not valid JSON: Expected ',' (line 84). |
+| `bad_format` | `validate()` | Not a Scriare engine file, or part of it has the wrong shape: a list where the format has an object, or the other way round. | "steps" in scene "The Fork" is missing or is not a list. |
+| `unsupported_version` | `validate()` | A `formatVersion` this runtime does not read. | This file is formatVersion 99; this runtime reads 1. A newer version of the runtime is needed to play it. |
+| `unknown_step` | `validate()` | A step kind from a newer Scriare, named with the feature level that reads it. Never skipped silently. | Step kind "portrait" in scene "The Fork" needs a runtime that reads feature level 2; this one reads 1. |
+| `missing_target` | `validate()` | The start scene, a choice or a conversation line points at a scene that is not in the file; or a speaker, condition or effect names a character or variable that is not. | An option in scene "The Fork" leads to "s-gone", which is not in the file. |
+| `locked` | `choose()` | The option is locked. | |
+| `no_option` | `choose()` | There is no such option on offer (or the story has ended). | |
+| `not_started` | `choose()` | `start()` or `load_state()` was not called. | |
+| `bad_value` | `set_var()` | No such variable, or a value of the wrong type. | |
+| `bad_state` | `load_state()` | The saved state does not fit this story. | |
+
+The six load codes are held by fixtures in the Scriare repo
+(`conformance/errors/`): ten broken copies of a real export, each refused
+with its code and a message that names the problem, in this runtime and
+in the reference. A byte-order mark at the start of the file (some
+editors add one when you save by hand) is ignored, not an error.
+
+## Performance
+
+Each call is meant to fit in a frame. On the 300-scene stress story (a
+740 KB file), played headless on a 2-core Linux machine:
+
+- **About 35,000 to 50,000 calls a second**; a call takes 0.02–0.03 ms on
+  average, and the slowest single `start()`, `next()`, `options()` or
+  `choose()` seen was under 1 ms.
+- **Checked against a 16 ms budget** (one frame at 60 fps): the unit tests
+  play that story through its test script and a 5,000-pick random walk,
+  twice, and fail if any one call takes 16 ms or more both times.
+- **Loading is not per frame**: reading and checking that file takes
+  about 25–45 ms. Load a story once, at a loading screen or when the
+  scene opens, not inside `_process`.
 
 ## Versions
 

@@ -403,7 +403,9 @@ story("08-dialogue-after", () => {
         { id: "s3", title: "Outside", blocks: [k.p("The door shuts behind you.")] },
       ],
     }),
-    scripts: { "08-dialogue-after": [0, 0, 0, 0, 1, 0] },
+    // The save and load (G2) come between the two conversations: the first
+    // closed (its `end` line said), the second open and nothing said in it.
+    scripts: { "08-dialogue-after": [0, 0, "save", "load", 0, 0, 1, 0] },
   };
 });
 
@@ -434,7 +436,9 @@ story("09-page-waits", () => {
         { id: "s2", title: "Out Early", blocks: [k.p("You left before it finished.")] },
       ],
     }),
-    scripts: { "09-page-waits": [1, { choose: 1, expectError: "locked" }, 0] },
+    // The save and load (G2) come mid-Dialogue: a line said, a locked line
+    // still offered, the choice above it, the prose below still waiting.
+    scripts: { "09-page-waits": [1, "save", "load", { choose: 1, expectError: "locked" }, 0] },
   };
 });
 
@@ -673,7 +677,9 @@ story("17-closed-stays-closed", () => {
     }),
     // end the conversation → loop (a new walk, the same visit: it stays
     // closed, only the choice is offered) → loop again → out.
-    scripts: { "17-closed-stays-closed": [0, 0, 0, 1] },
+    // The save and load (G2) come after the conversation closed and before
+    // the self-loop: a load that forgot it was closed re-offers it there.
+    scripts: { "17-closed-stays-closed": [0, "save", "load", 0, 0, 1] },
   };
 });
 

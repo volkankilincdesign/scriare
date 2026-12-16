@@ -18,6 +18,118 @@ omitting them.
 
 ---
 
+## v0.92.5 — Broken files are refused in a sentence, and Godot keeps to a frame (G2)
+
+**Nothing in the app the writer sees changed.** Pushed, not released: the
+Engine export's public release waits for Scriare for Godot 0.1.0 (G4).
+The reference runtime (`src/shared/engine/story.ts`, the copy the app
+carries for its tests) changed how it checks a file; the Godot runtime
+changed the same way.
+
+### Six codes, ten broken files
+
+The format spec has named its load-time errors since E1 (`empty`,
+`parse_error`, `bad_format`, `unsupported_version`, `unknown_step`,
+`missing_target`), and both runtimes already returned them. Nothing
+proved it. `tools/conformance/make-errors.mjs` now generates
+`conformance/errors/`: story 02's real export with one thing broken in
+each copy (cut short, another `format`, `formatVersion` 99, an option
+leading to a deleted scene, a `portrait` step from a later feature level),
+and `expected.json` says which code each must give and which words its
+message must contain. `check.mjs` plays every one before the goldens, so
+"refuses broken files readably" is part of the same check as "plays
+stories right", for every runtime, Unity's included.
+
+A refused file now carries its **message** in the transcript beside the
+code: one sentence for whoever has to fix the file, naming what is wrong
+and where ("An option in scene "The Fork" leads to "s-gone", which is not
+in the file."). The code is the contract; the words may differ between
+runtimes, but they must name the problem, and the errors pass checks that
+they do. Several messages were rewritten in the process. A version given
+as the string `"1"` used to read "This file is formatVersion 1; this
+runtime reads 1", which is true and useless. It now prints the quotes.
+
+### What probing found: the wrong shape crashed, and a byte-order mark split the runtimes
+
+Before writing the fixtures I threw sixteen damaged files at both runtimes,
+to see what a hand edit or another tool could do to them, not only the six
+the plan listed.
+
+- **Valid JSON of the wrong shape crashed both.** A `"variables"` that is
+  a string, or `"scenes"` that is, threw a TypeError in the reference. In
+  Godot four such files (a scene's `steps` a string, an option a number,
+  an option's `when` a string, `variables` a string) raised a script error
+  on a typed assignment, in the loader or in the runner after the loader
+  had passed them. A game would have stopped on a file it should have
+  refused. Both loaders now check the shape of everything the runner reads
+  as a list or an object, in the same walk as the other checks and in the
+  same order, so both report the same first problem, as `bad_format`,
+  naming the place. Four of those files are fixtures now. Fields a runner
+  only prints, such as a line's text, are deliberately not checked.
+- **A byte-order mark split them.** Godot's file reader skips one, so
+  Godot played the file; the reference's `JSON.parse` refused it as
+  `parse_error`. Two runtimes disagreeing on whether a file loads is
+  exactly what this kit exists to stop. The exporter never writes a mark,
+  but an editor may add one when a writer saves the file by hand (W-G3's
+  step 6 has him do that in Notepad). So both now ignore it, and the
+  format spec says so (§3.1). The fixture `byte-order-mark` must *play*.
+  Godot's `load_from_text` strips one too, for a game that hands the text
+  over itself.
+
+### Saves where they matter, in every runtime's playthroughs
+
+Story 07 was the only script with a save in it, and it saves with nothing
+closed. G1.3 covered the rest with a Godot-only test that saves before
+every line; that left the reference (and Unity, later) with a blind spot.
+A control breaking the reference's load so it forgot closed conversations
+left all 24 goldens green. Three scripts now save and load where it
+matters: mid-conversation with a line said, a locked line and the prose
+below still waiting (09); between a closed conversation and an open one
+(08); and after a conversation closed, just before a choice loops back
+into the same scene (17), where a load that forgot it was closed offers it
+again. The scripts come from the generator (`make-stories.mjs`), and the
+page driver skips save and load steps, so the page recordings are
+unchanged. The goldens were rewritten with `--write-golden` and **did not
+change by one byte**, which is the point: a save is invisible. Four new
+reference controls (the state ignored, the said Keys, the closed
+conversations, the walk's stopping point) now each turn the goldens red.
+One kind of break stays out of a script's reach: a line reached but not
+yet read, because a transcript reads every line before it offers a pick.
+Godot's every-line round trip covers that one, and U1.2 should copy it.
+
+### One frame per call
+
+A Godot unit test plays the 300-scene stress story through its test
+script and then a 5,000-pick seeded random walk, timing every `start()`,
+`next()`, `options()` and `choose()` on its own against 16 ms, one frame
+at 60 fps. Headless on two cores: about 35,000–50,000 calls a second, 0.02–0.03
+ms on average, the slowest single call under 1 ms. Loading and checking
+the 740 KB file takes 25–45 ms, once, so it is reported but not budgeted.
+
+The first runs showed single calls pausing for up to 6 ms when the OS
+scheduled something else. A test that fails on one noisy call would
+eventually fail for no reason, and loosening the budget would hide a real
+slow call. The play is deterministic, so the test plays everything twice
+and fails a call only when the same call is over budget both times (or as
+soon as twenty calls in one play are, which is never noise). The first
+control I wrote for it re-validated the whole story inside every
+`next()`, and the test let it through. That was correct: checking story
+14 costs 1–3 ms, not a frame, and most of the 25–45 ms load is the JSON
+parse. The control that went in instead is a frame-long stall in `next()`.
+
+### Checks
+
+Reference: 11/11 error fixtures, 24/24 goldens, 24/24 against the page;
+controls 20/20 red (13 rules, 3 errors, 4 save/load). Godot: 11/11, 24/24,
+unit tests green (evaluator 1,059 cases, save/load 975 round trips, loading
+11 fixtures through `load_from_text`, the frame budget); controls 22/22 red
+(13 rules, 5 save/load, 3 errors, 1 speed). `make-errors.mjs --check` and
+the generator's scripts match what is on disk. The app suite was not run:
+no file it builds from changed apart from the reference loader, which the
+suite reaches through `check.mjs`, run here directly.
+
+---
+
 ## v0.92.4 — Godot can save, and every rule is proved by breaking it (G1.3)
 
 **Nothing in the app changed.** Pushed, not released, like every version

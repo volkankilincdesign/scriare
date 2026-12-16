@@ -33,6 +33,13 @@
  * scripted save (story 07) happens with no conversation closed and no line
  * waiting.
  *
+ * G2 adds rows to both tables (NAME=g2 runs them): three for the errors
+ * pass (check.mjs plays every fixture in conformance/errors/ before the
+ * goldens, so a runtime that gives the wrong code, or a message that does
+ * not name the problem, turns the same check red); four to the reference
+ * for save and load, which the goldens see since G2 put saves into scripts
+ * 08, 09 and 17; and one to Godot for the 16 ms budget (unit tests).
+ *
  * Every `from` must occur EXACTLY ONCE in its file (G1.2's rule): a
  * pattern that matches twice would break the wrong place, or two places,
  * and still look like a control. Such a row is reported and not run.
@@ -134,6 +141,48 @@ const TABLES = {
       file: engine("runner.ts"),
       from: "    const line = ref.line as EngineDialogueLine;\n    this.applyEffects(line.effects);\n    this.said.add(line.key);\n\n    if (line.after === \"leave\" && line.target !== null) {\n      return { entered: this.enter(line.target, false), reply: null };\n    }\n\n    const reply: Reply | null =\n      line.after !== \"leave\" && line.reply\n        ? {\n            key: line.reply.key,\n            speaker: line.reply.speaker,\n            name: speakerName(this.story, line.reply.speaker),\n            text: line.reply.text,\n          }\n        : null;\n\n    // `end`, and `leave` with nowhere to go, close the conversation; so\n    // does having nothing left to offer. Then the walk goes on below it.\n    const dialogue = this.scene.steps[ref.step] as EngineDialogueStep;\n    if (line.after !== \"stay\" || this.offered(dialogue).length === 0) {\n      this.closed.add(ref.step);\n      this.walkFrom(ref.step + 1);\n    }\n    return { entered: null, reply };\n",
       to: "    const line = ref.line as EngineDialogueLine;\n    this.said.add(line.key);\n\n    if (line.after === \"leave\" && line.target !== null) {\n      this.applyEffects(line.effects);\n      return { entered: this.enter(line.target, false), reply: null };\n    }\n\n    const reply: Reply | null =\n      line.after !== \"leave\" && line.reply\n        ? {\n            key: line.reply.key,\n            speaker: line.reply.speaker,\n            name: speakerName(this.story, line.reply.speaker),\n            text: line.reply.text,\n          }\n        : null;\n\n    // `end`, and `leave` with nowhere to go, close the conversation; so\n    // does having nothing left to offer. Then the walk goes on below it.\n    const dialogue = this.scene.steps[ref.step] as EngineDialogueStep;\n    if (line.after !== \"stay\" || this.offered(dialogue).length === 0) {\n      this.closed.add(ref.step);\n      this.walkFrom(ref.step + 1);\n    }\n    this.applyEffects(line.effects);\n    return { entered: null, reply };\n",
+    },
+    {
+      name: "G2 errors: unsupported_version reported as bad_format",
+      file: engine("story.ts"),
+      from: "    throw new StoryError(\n      \"unsupported_version\",\n",
+      to: "    throw new StoryError(\n      \"bad_format\",\n",
+    },
+    {
+      name: "G2 errors: a byte-order mark not ignored",
+      file: engine("story.ts"),
+      from: "  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);\n",
+      to: "  // (control: a byte-order mark not ignored)\n",
+    },
+    {
+      name: "G2 errors: a scene's steps not checked to be a list",
+      file: engine("story.ts"),
+      from: "    if (!Array.isArray(steps)) bad(`\"steps\" in ${where} is missing or is not a list.`);\n",
+      to: "    // (control: steps not checked to be a list)\n",
+    },
+    {
+      name: "G2 save/load: loadState ignores the state",
+      file: engine("runner.ts"),
+      from: "    this.scene = scene;\n    this.values = values;\n    this.said = new Set(state.said ?? []);\n    this.closed = new Set(state.closed ?? []);\n    this.at = state.at;\n    this.pending = [...(state.pending ?? [])];\n    this.started = true;\n",
+      to: "    this.started = true;\n",
+    },
+    {
+      name: "G2 save/load: the said Keys not restored",
+      file: engine("runner.ts"),
+      from: "    this.said = new Set(state.said ?? []);\n",
+      to: "    this.said = new Set();\n",
+    },
+    {
+      name: "G2 save/load: closed conversations not restored",
+      file: engine("runner.ts"),
+      from: "    this.closed = new Set(state.closed ?? []);\n",
+      to: "    this.closed = new Set();\n",
+    },
+    {
+      name: "G2 save/load: the walk's stopping point not restored",
+      file: engine("runner.ts"),
+      from: "    this.at = state.at;\n",
+      to: "    this.at = scene.steps.length;\n",
     },
   ],
 
@@ -251,6 +300,33 @@ const TABLES = {
       from: "\t\tvar index: Variant = _whole(raw)\n",
       to: "\t\tvar index: Variant = raw\n",
     },
+    {
+      name: "G2 errors: unsupported_version reported as bad_format",
+      file: godot("scriare_story.gd"),
+      from: "\t\t_fail(\"unsupported_version\", ",
+      to: "\t\t_fail(\"bad_format\", ",
+    },
+    {
+      name: "G2 errors: a byte-order mark not ignored by load_from_text (unit)",
+      file: godot("scriare_story.gd"),
+      from: "\tif text.begins_with(\"\\uFEFF\"):\n\t\ttext = text.substr(1)\n",
+      to: "\t# (control: a byte-order mark not ignored)\n",
+    },
+    {
+      name: "G2 errors: a scene's steps not checked to be a list",
+      file: godot("scriare_story.gd"),
+      from: "\tif not (steps is Array):\n\t\t_fail(\"bad_format\", \"\\\"steps\\\" in %s is missing or is not a list.\" % where)\n\t\treturn false\n",
+      to: "\t# (control: steps not checked to be a list)\n",
+    },
+    {
+      // A frame's worth of work inside next(). (Re-validating story 14 on
+      // every call was tried first: it costs 1-3 ms, not a frame, and the
+      // budget rightly let it through.)
+      name: "G2 perf: next() takes a frame (unit: 16 ms)",
+      file: godot("scriare_runner.gd"),
+      from: "func next() -> Dictionary:\n\tif _pending.is_empty():\n",
+      to: "func next() -> Dictionary:\n\tOS.delay_usec(17_000)\n\tif _pending.is_empty():\n",
+    },
   ],
 };
 
@@ -285,7 +361,10 @@ function run(command, args) {
 /** The conformance check against the goldens; for Godot, its unit tests too. Red when any part is. */
 async function check() {
   const golden = await run(process.execPath, [join(root, "conformance/check.mjs"), "--runtime", runtime, "--quiet"]);
-  const parts = [{ red: Boolean(golden.error), out: golden.stdout.trim().split("\n").pop() }];
+  // The errors pass (G2) prints its own summary before the goldens'.
+  const lines = golden.stdout.trim().split("\n");
+  const errorsLine = lines.find((l) => / error fixtures answered /.test(l));
+  const parts = [{ red: Boolean(golden.error), out: [errorsLine, lines.pop()].filter(Boolean).join(" · ") }];
   if (runtime === "godot") {
     // Godot's exit code is not trusted (G1.1): a script that fails to
     // compile can still exit 0. Green only when the runner says so.

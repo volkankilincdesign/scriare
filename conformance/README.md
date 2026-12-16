@@ -20,6 +20,7 @@ Written in session E3.1 (16 Dec 2026). The contract below is copied from
 | `golden/NN-name[-x].jsonl` | The expected transcripts every runtime must reproduce | the reference runtime (E3.2), only through `check.mjs --write-golden` |
 | `reference-cli.mjs` | The reference runtime (`src/shared/engine/`) on the command line | E3.2 |
 | `check.mjs` | Runs a runtime over every script and compares | E3.2 (Godot wired in G1.1) |
+| `errors/*.scriare-engine`, `errors/expected.json` | Broken engine files every runtime must refuse, and the code and the words each refusal must give | `tools/conformance/make-errors.mjs` (G2), never by hand |
 | `cases/evaluator.json` | The evaluator case matrix as an engine runtime meets it: each case's exported variable and conditions (or effects), with the app's answer | `tests/export-evaluator.spec.mjs` (G1.1), never by hand |
 | `.build/` | Bundles the generator and the reference CLI compile into | gitignored |
 
@@ -62,6 +63,7 @@ they do not change with every release.
 {"t":"vars","values":{…}}     reference and engine runtimes only; page-oracle transcripts omit it
 {"t":"end","kind":"ending"|"stuck"}
 {"t":"error","code":…}        scripted invalid actions, e.g. choosing a locked option
+{"t":"error","code":…,"message":…}   a file the runtime refuses to load (G2)
 ```
 
 **When each event is written** (settled here, so every runtime writes them
@@ -88,7 +90,9 @@ in the same order):
   `no_option` (no such entry is on offer, or the story has ended). A file
   the runtime refuses to load is a one-line transcript: its load-time
   code (`bad_format`, `unsupported_version`, `unknown_step`,
-  `missing_target`, `parse_error`, `empty`), format §6.6.
+  `missing_target`, `parse_error`, `empty`), format §6.6, and since G2 a
+  `message`, the runtime's own sentence naming the problem. No golden holds
+  one; the errors pass (*Running the check*) reads them.
 - `vars` (reference and engine runtimes only) **immediately before every
   `options` event and every `end` event**: the state at each moment the
   reader is asked to pick, and at the end. `values` is keyed by variable
@@ -235,7 +239,7 @@ least one script step.
 | Endings; stuck on a locked gate, on hidden gates, on a locked-only conversation | 11 · four scripts | each script's end |
 | Speakers, the player's name, a deleted and a blank speaker (narration), mentions with stale labels, group paths | 12 | the first walk |
 | Unicode (Turkish letters, emoji), a hard break, a very long line, exact string compare | 13 | the first walk |
-| Save and load mid-conversation | 07 | steps 4–5 (runtimes only). **Weak on its own** (found in G1.1): a save or load writes nothing, so a runtime that ignores both still passes. Only loading into a FRESH runner makes the step a test; each runtime's conformance runner must do that (reference: E3.2; Godot: G1.3). Even then 07 saves with no conversation closed and no line waiting, so a load that drops either still passes here: Godot's save/load unit test covers those (below) |
+| Save and load mid-conversation | 07 · 08 · 09 · 17 | the `"save"`, `"load"` steps (runtimes only; the page driver skips them, so the page recordings are unchanged). A save or load writes nothing, so it is a test only because each runtime's conformance runner loads into a FRESH runner (found in G1.1; reference E3.2, Godot G1.3), and the play after it must still equal the golden. 07: a line said twice, a locked line, the conversation open. G2 added 09 (a line said, a locked one, the choice above it, the prose below still waiting), 08 (the first conversation closed, the next one open) and 17 (the conversation closed just before a choice loops back into the scene: a load that forgets it was closed re-offers it). The goldens did not change by a byte: saving is invisible. **What no script can see:** a line reached but not yet read. A transcript reads every line before it writes `options`, so at a scripted save none is waiting. Godot's save/load unit test (a save before every line) is what covers it (below) |
 | 300 scenes, end to end | 14 · `14-stress-300` | 195 steps |
 | A conversation of `stay` lines that runs out closes, and the walk goes on below it *(E3.3, case A)* | 15 · `15-stay-runs-out` | step 2: the reply, then the line below, then the end |
 | A conversation with nothing to offer when the walk reaches it closes there and never holds the page *(E3.3, B)* | 16 · `16-empty-when-reached` | no steps: both lines, then the end, no `options` |
@@ -246,9 +250,10 @@ least one script step.
 ## Running the check (E3.2)
 
 ```
-node conformance/check.mjs --runtime reference                  # goldens: every event, vars included, exactly
+node conformance/check.mjs --runtime reference                  # broken files, then goldens: every event, vars included, exactly
 node conformance/check.mjs --runtime reference --against-page   # the page's transcripts, visible events
 node conformance/check.mjs --runtime godot --only 01,02         # a prefix filter on script names
+node conformance/check.mjs --runtime godot --errors-only        # only the broken files
 node conformance/check.mjs --runtime reference --write-golden   # the only way the goldens change
 ```
 
@@ -256,6 +261,37 @@ One line per script, a diff (`-` expected, `+` the runtime) for every
 mismatch, and the exit code: 0 when every script equals, 1 on any
 difference, 2 for a runtime that cannot run yet. `unity-core` says "not
 built yet" until U1.1 replaces its stub.
+
+**The errors pass (G2).** Before the transcripts, every file in
+`errors/` is played with no steps (`errors/no-steps.json`). The runtime
+must answer with exactly one event, `{"t":"error","code":…,"message":…}`:
+the code `expected.json` names, and a message that contains each of its
+`mentions` (the message is the runtime's own sentence, so another runtime
+may word it differently, but it must name the problem: the scene, the
+missing target, the version, the step kind). A fixture whose code is
+`null` must load and play instead. The pass is skipped with `--only`,
+`--against-page` and `--write-golden`, and prints its summary **before**
+the transcripts': the app suite reads the last line as "N/N".
+
+| Fixture | Code | What is broken (story 02's engine file, one thing changed) |
+|---|---|---|
+| `empty` | `empty` | nothing in the file |
+| `malformed` | `parse_error` | the last 20 characters cut off |
+| `bad-format` | `bad_format` | `"format": "scriare-project"` |
+| `version-99` | `unsupported_version` | `"formatVersion": 99` |
+| `missing-target` | `missing_target` | an option leads to `s-gone` |
+| `unknown-step` | `unknown_step` | a `portrait` step that `requires` feature level 2 |
+| `shape-variables` | `bad_format` | `"variables"` is a string |
+| `shape-steps` | `bad_format` | a scene's `"steps"` is a string |
+| `shape-option` | `bad_format` | a choice's option is a number |
+| `shape-when` | `bad_format` | an option's `"when"` is a string |
+| `byte-order-mark` | plays | a UTF-8 byte-order mark before the file: ignored |
+
+The `shape-` fixtures and the byte-order mark are G2's findings. Valid JSON
+of the wrong shape crashed the reference on two such files and Godot on
+four, and the byte-order mark was refused by one runtime and played by the
+other. Regenerate with `node tools/conformance/make-errors.mjs`
+(`--check` fails if anything differs).
 
 **Godot (G1.1).** Before the first run, `check.mjs` imports the project
 when Godot's class cache (`engines/godot/.godot/`, gitignored) is missing
@@ -298,8 +334,14 @@ ignored, a comparator off by one, `add` as `set`, an ending not detected)
 and E3.3's four (a run-out `stay` conversation never closing, an empty
 conversation holding the page, a closed conversation re-offered after a
 self-loop, a line's effects applied after the close; `NAME=e3.3` runs just
-these). U1.2 adds a `unity-core` table to the same file, with the same
-thirteen rules. Every row's before-text must occur exactly once in its
+these). G2 added seven (`NAME=g2`): three for the errors pass
+(`unsupported_version` reported as `bad_format`, a byte-order mark not
+ignored, a scene's steps not checked to be a list) and four for save and
+load, which the goldens see since G2 put saves into scripts 08, 09 and 17
+(the state ignored, the said Keys, the closed conversations, the walk's
+stopping point). Before G2, "closed conversations not restored" left all
+24 goldens green in the reference. U1.2 adds a `unity-core` table to the
+same file, with the same rules. Every row's before-text must occur exactly once in its
 file, or the row is reported and not run.
 
 **Godot's controls (G1.3)** are `--runtime godot`: the same thirteen rules
@@ -312,8 +354,16 @@ tests include `tests/unit/test_save_load.gd`, which plays every script
 again with the runner saved through JSON text and replaced by a fresh one
 before every line and every pick (about 1,000 round trips), and needs the
 transcript to equal the golden byte for byte. That is what sees the two
-save/load rules story 07 cannot (it saves with no conversation closed and
-no line waiting). It also checks that a bad state is refused whole.
+save/load rule no scripted save can (a line reached but not yet read),
+and, before G2, the closed conversations too. It also checks that a bad
+state is refused whole. G2 added three Godot rows for the errors pass
+(the same breaks as the reference's; the byte-order mark one is seen by
+`tests/unit/test_load.gd`, which reads every fixture through
+`load_from_text`, because Godot's file reader already skips the mark) and
+one for speed: `tests/unit/test_performance.gd` holds every `start()`,
+`next()`, `options()` and `choose()` on story 14 to one frame (16 ms),
+over its script and a 5,000-pick seeded walk, played twice; a call fails
+only if it is over budget both times. 22 rows in all.
 
 **Why E3.3's four exist.** G1.2 broke the Godot runner 24 times, one branch
 at a time, and five of the breaks left all twenty goldens green, in the

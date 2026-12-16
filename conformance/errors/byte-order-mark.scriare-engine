@@ -1,0 +1,87 @@
+﻿{
+  "format": "scriare-engine",
+  "formatVersion": 1,
+  "featureLevel": 1,
+  "generator": "Scriare",
+  "title": "02 Branch",
+  "author": "Scriare conformance kit",
+  "language": "en",
+  "playerName": "You",
+  "startScene": "s1",
+  "formattingDropped": 0,
+  "blocksDropped": 0,
+  "variables": [],
+  "characters": [],
+  "scenes": [
+    {
+      "id": "s1",
+      "key": "s_the-fork",
+      "title": "The Fork",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k1",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Two paths."
+        },
+        {
+          "kind": "choice",
+          "options": [
+            {
+              "key": "c_k1",
+              "text": "Left.",
+              "speaker": null,
+              "target": "s2",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            },
+            {
+              "key": "c_k2",
+              "text": "Right.",
+              "speaker": null,
+              "target": "s3",
+              "when": [],
+              "whenUnmet": "hide",
+              "lockReason": null,
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "key": "s_the-left-path",
+      "title": "The Left Path",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k2",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Moss and quiet."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "key": "s_the-right-path",
+      "title": "The Right Path",
+      "group": [],
+      "steps": [
+        {
+          "kind": "line",
+          "key": "t_k3",
+          "form": "paragraph",
+          "speaker": null,
+          "text": "Stone and wind."
+        }
+      ]
+    }
+  ]
+}

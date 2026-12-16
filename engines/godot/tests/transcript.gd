@@ -43,7 +43,9 @@ static func play(story: Story, steps: Array, round_trip: bool = false) -> Dictio
 func _play(steps: Array) -> void:
 	var problem: Dictionary = _story.validate()
 	if problem.code != "":
-		_write({"t": "error", "code": problem.code})
+		# The message is the runtime's own sentence (G2); check.mjs's errors
+		# pass holds the code exactly and the message to naming the problem.
+		_write({"t": "error", "code": problem.code, "message": problem.message})
 		return
 	_runner = Runner.new(_story)
 	_scene_event(_runner.start())
