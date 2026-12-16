@@ -74,12 +74,14 @@ template was needed, though, so the session fetched just that file out of
 the archive (HTTP range requests on the zip's own directory, about 10 MB),
 exported the sample headless, served it with a plain static server and
 played it in Chrome by mouse and keyboard. It ran single-threaded on
-WebGL 2, with no special headers. W-G4 is now the same export on his
-machine and the upload, not a first attempt.
+WebGL 2, with no special headers. That tested build is the demo: it sits
+in `release/godot/web/` on his disk (his call: everything for the Godot
+release in one folder), ready to upload, so the template download and
+the export in his own editor became optional.
 
 ### Two zips, checked the way a user would meet them
 
-`tools/engines/pack-godot.mjs` writes `release/engines/scriare-godot-0.1.0.zip`
+`tools/engines/pack-godot.mjs` writes `release/godot/scriare-godot-0.1.0.zip`
 (`addons/scriare/` with the licence inside, to unzip into a project) and
 `scriare-godot-sample-0.1.0.zip` (a project that plays on F5). The version
 comes from the addon's `plugin.cfg`, so the zip names, Godot's Plugins
@@ -99,7 +101,7 @@ release zip is the submission and the monorepo stays as it is. The zip
 already meets its rules: `addons/scriare/`, the licence with a copyright
 line inside the download, no warnings, no git files. What is left is his:
 an account, a 16:9 thumbnail (a screenshot of the box is in
-`release/engines/`), and the AI-use disclosure the store makes mandatory
+`release/godot/`), and the AI-use disclosure the store makes mandatory
 when AI was used, which it was.
 
 ### Proved by breaking it

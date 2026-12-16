@@ -7,7 +7,9 @@
  *
  * GODOT names the binary when `godot` is not on PATH, as in check.mjs.
  *
- * Writes two zips into release/engines/ (release/ is gitignored):
+ * Writes two zips into release/godot/ (release/ is gitignored; his rule,
+ * 16 Dec: everything for the Godot release lives in that one folder, beside
+ * the web demo in release/godot/web/):
  *
  *   scriare-godot-<v>.zip          addons/scriare/ (+ LICENSE): unzip into a
  *                                  project's folder, enable the plugin
@@ -50,7 +52,7 @@ import { deflateRawSync, inflateRawSync } from "node:zlib";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const project = join(root, "engines/godot");
-const out = join(root, "release/engines");
+const out = join(root, "release/godot");
 const godot = process.env.GODOT ?? "godot";
 
 /* ── what goes in ─────────────────────────────────────────────────────── */
@@ -211,7 +213,7 @@ const zips = await pack();
 await mkdir(out, { recursive: true });
 for (const kind of ["addon", "sample"]) {
   await writeFile(join(out, names[kind]), zips[kind]);
-  console.log(`wrote release/engines/${names[kind]} (${(zips[kind].length / 1024).toFixed(0)} KB)`);
+  console.log(`wrote release/godot/${names[kind]} (${(zips[kind].length / 1024).toFixed(0)} KB)`);
 }
 if (process.argv.includes("--no-verify")) process.exit(0);
 
