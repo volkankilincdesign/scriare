@@ -1,0 +1,7 @@
+{"t":"scene","id":"s1","title":"The Fork"}
+{"t":"line","key":"t_k1","name":null,"text":"Two paths."}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Left.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Right.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":1}
+{"t":"scene","id":"s3","title":"The Right Path"}
+{"t":"line","key":"t_k3","name":null,"text":"Stone and wind."}
+{"t":"end","kind":"ending"}

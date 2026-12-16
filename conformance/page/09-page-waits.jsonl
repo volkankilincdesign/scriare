@@ -1,0 +1,10 @@
+{"t":"scene","id":"s1","title":"The Waiting Room"}
+{"t":"line","key":"t_k1","name":null,"text":"ABOVE"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Leave early.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"d_k1","text":"Talk.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k2","text":"Hush.","kind":"dialogue","locked":true,"reason":"Requires Hushed"}]}
+{"t":"choose","i":1}
+{"t":"reply","key":"d_k1-r","name":null,"text":"Mm."}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Leave early.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"d_k2","text":"Hush.","kind":"dialogue","locked":true,"reason":"Requires Hushed"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"Out Early"}
+{"t":"line","key":"t_k3","name":null,"text":"You left before it finished."}
+{"t":"end","kind":"ending"}

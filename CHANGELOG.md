@@ -18,6 +18,81 @@ omitting them.
 
 ---
 
+## Unreleased (E3.1b) — The exported page, read as an oracle
+
+**No version, no release.** Session E3.1b of the engine plan, the second
+half of E3.1. Folded into v0.92.0 "Engine export" with the entries below.
+
+### What the driver does
+
+`tests/conformance.spec.mjs` takes each of the fourteen conformance stories
+off disk and does with it what the app does: `normalizeProject` (opening
+the file), the Engine exporter, the Web Page export. Then it opens the page
+**as a file**, in the second window the suite keeps for exported pages
+(never the main one every spec shares), and plays every script by clicking
+what the page shows, reading the page into a transcript after each click:
+the scene, the lines in the order they appear, the options on offer (locked
+ones with their sentence), the reply to a said line, and the end. Twenty
+scripts, 20 transcripts in `conformance/page/`, the whole run in about ten
+seconds, story 14's 195 steps included.
+
+Those transcripts are what E3.2's reference runtime will be held to. They
+were checked by eye against the stories before being committed (every
+comparator in 03 flips the right way when the lever is pulled, every effect
+in 05 lands in order, 06's gates read afresh on the self-loop while its
+conversation stays closed), because the first recording is the one later
+runs compare against.
+
+### Two checks that were promised and are now kept
+
+E3.1 said opening a conformance story in the app changes nothing, and that
+the committed `.scriare-engine` beside it is what the app itself would
+export. Both are now checked from the app, not from the generator: the
+story read off disk and re-saved through `normalizeProject` gives back the
+same bytes, and the exporter gives back the committed engine file byte for
+byte, for all fourteen.
+
+### Why it does not only compare against the recording
+
+A driver that only compared would happily keep a recording made of a
+broken page. So four rules are read off every transcript on their own,
+and each is the thing its negative control has to turn red:
+
+- **Said is spent:** within a visit, a said line that is not repeatable is
+  never offered again.
+- **The page waits:** a line said in a conversation that is still open
+  brings no new text, and the text the stories keep below a conversation
+  that never closes (or in a reply no one hears) never shows.
+- **Lock is not hide:** whenever the page offers anything from a choice, it
+  offers every `lock` option of that choice, available or locked.
+- **Every choice enters a scene:** a choice, a self-loop included, is
+  followed by a `scene` event.
+
+Four controls, all red for their own rule: a spent line offered again,
+prose drawn below an open conversation, a locked option left out, and the
+page not counting its walks. The recording comparison goes red alongside
+them. A missing recording is written; `WRITE_PAGE=1` rewrites them all,
+for when the page changes on purpose (E3.2, if the reference proves the
+page wrong).
+
+### One more attribute on the page: `data-walk`
+
+The driver must write a `scene` event on every entry, a choice back into
+the same scene included, and the page gave it no way to tell that from a
+redraw: the scene id doesn't change, and a self-loop keeps the
+conversation. Rather than guess from what the click was, the page now
+paints the walk's number on the scene (`data-walk`), and the fourth rule
+above exists to keep that instrument honest. Behaviour never reads it.
+
+### Conformance files stay LF on Windows
+
+The byte checks compare files on disk, and the repo's `* text=auto` would
+let a Windows checkout turn them CRLF and fail them. `.gitattributes` now
+pins `conformance/**` and the format's worked examples to LF on every
+system.
+
+---
+
 ## Unreleased (E3.1) — Play Mode and the page keep the spec's two rules, and the conformance stories exist
 
 **No version, no release.** Session E3.1 of the engine plan, first half

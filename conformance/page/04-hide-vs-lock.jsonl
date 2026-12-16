@@ -1,0 +1,11 @@
+{"t":"scene","id":"s1","title":"The Doors"}
+{"t":"line","key":"t_k1","name":null,"text":"Four doors, and a key on a hook."}
+{"t":"options","list":[{"i":0,"key":"c_k2","text":"The locked door.","kind":"choice","locked":true,"reason":"Requires The brass key"},{"i":1,"key":"c_k3","text":"The sealed door.","kind":"choice","locked":true,"reason":"The seal wants three tokens."},{"i":2,"key":"c_k4","text":"The unnamed door.","kind":"choice","locked":true,"reason":"Requires tokens"},{"i":3,"key":"c_k5","text":"Take the key.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k6","text":"Leave.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":3}
+{"t":"scene","id":"s1","title":"The Doors"}
+{"t":"line","key":"t_k1","name":null,"text":"Four doors, and a key on a hook."}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"A door you never see.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"The locked door.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"The sealed door.","kind":"choice","locked":true,"reason":"The seal wants three tokens."},{"i":3,"key":"c_k4","text":"The unnamed door.","kind":"choice","locked":true,"reason":"Requires tokens"},{"i":4,"key":"c_k5","text":"Take the key.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Leave.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s2","title":"Behind the Door"}
+{"t":"line","key":"t_k2","name":null,"text":"A small room, and nothing in it."}
+{"t":"end","kind":"ending"}

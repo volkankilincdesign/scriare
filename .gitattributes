@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Conformance data is compared byte for byte (E3.1b): LF on every system,
+# so a Windows checkout cannot turn a story or a transcript CRLF.
+conformance/** text eol=lf
+docs/engine-format-examples/** text eol=lf

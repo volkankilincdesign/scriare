@@ -1,0 +1,33 @@
+{"t":"scene","id":"s1","title":"The Hall"}
+{"t":"line","key":"t_k1","name":null,"text":"HALL-OPENS"}
+{"t":"line","key":"t_k3","name":null,"text":"ABOVE-EARLY"}
+{"t":"line","key":"t_k4","name":null,"text":"CALLOUT-PLAIN"}
+{"t":"line","key":"t_k6","name":null,"text":"CALLOUT-GATED-OPEN"}
+{"t":"line","key":"t_k7","name":null,"text":"QUOTE-PLAIN"}
+{"t":"line","key":"t_k9","name":null,"text":"OUTER-OPEN"}
+{"t":"line","key":"t_k11","name":null,"text":"INNER-OPEN"}
+{"t":"line","key":"t_k13","name":null,"text":"LIST-PLAIN"}
+{"t":"options","list":[{"i":0,"key":"d_k1","text":"Be brave.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k2","text":"That is all.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k1-r","name":null,"text":"BRAVE-REPLY"}
+{"t":"options","list":[{"i":0,"key":"d_k2","text":"That is all.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k2-r","name":null,"text":"DONE-REPLY"}
+{"t":"line","key":"t_k15","name":null,"text":"BELOW-BRAVE"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Look again.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Go out.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s1","title":"The Hall"}
+{"t":"line","key":"t_k1","name":null,"text":"HALL-OPENS"}
+{"t":"line","key":"t_k2","name":null,"text":"ABOVE-LATE"}
+{"t":"line","key":"t_k4","name":null,"text":"CALLOUT-PLAIN"}
+{"t":"line","key":"t_k5","name":null,"text":"CALLOUT-GATED-SHUT"}
+{"t":"line","key":"t_k7","name":null,"text":"QUOTE-PLAIN"}
+{"t":"line","key":"t_k8","name":null,"text":"QUOTE-SHUT"}
+{"t":"line","key":"t_k13","name":null,"text":"LIST-PLAIN"}
+{"t":"line","key":"t_k14","name":null,"text":"LIST-SHUT"}
+{"t":"line","key":"t_k15","name":null,"text":"BELOW-BRAVE"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Look again.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Go out.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":1}
+{"t":"scene","id":"s2","title":"The Street"}
+{"t":"line","key":"t_k16","name":null,"text":"Out in the street."}
+{"t":"end","kind":"ending"}

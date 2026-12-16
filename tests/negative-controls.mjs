@@ -28,6 +28,45 @@ const shared = (p) => join(root, "src/shared", p);
 const mainScript = (p) => join(root, "src/main", p);
 
 const CONTROLS = [
+  // ── E3.1b — the conformance page driver ─────────────────────────────
+  // The three breaks the plan names, applied to the exported page. Each
+  // must turn its OWN rule red (read off the transcript), not merely make
+  // the transcript differ from the recording in conformance/page/: a
+  // driver that only compared would pass a recording made of a broken page.
+  {
+    name: "the conformance page offering a spent dialogue line again",
+    file: src("export/pageRuntime.ts"),
+    from: "      if (talk.said[line.i] && !line.rp) continue;",
+    to: "      if (false) continue;",
+    spec: "conformance",
+    expect: "conformance: SAID IS SPENT",
+  },
+  {
+    name: "the conformance page drawing prose below an open conversation",
+    file: src("export/pageRuntime.ts"),
+    from: "        if (dialogueHolds(segment)) { held = true; break; }",
+    to: "        if (dialogueHolds(segment)) { held = true; }",
+    spec: "conformance",
+    expect: "conformance: THE PAGE WAITS",
+  },
+  {
+    name: "the conformance page hiding a locked option instead of locking it",
+    file: src("export/pageRuntime.ts"),
+    from: "      else if (option.u === \"lock\") shown.push(lockedButton(option));\n",
+    to: "      // (sabotage) a locked option left out\n",
+    spec: "conformance",
+    expect: "conformance: LOCK IS NOT HIDE",
+  },
+  {
+    // The driver's own instrument: a page whose data-walk never moves
+    // turns every self-loop into what looks like a redraw.
+    name: "the conformance page not counting a new walk in data-walk",
+    file: src("export/pageRuntime.ts"),
+    from: "  function newWalk() { gates = {}; walks += 1; }\n",
+    to: "  function newWalk() { gates = {}; }\n",
+    spec: "conformance",
+    expect: "conformance: EVERY CHOICE ENTERS A SCENE",
+  },
   // ── E3.1 step 0 — the app's two runtimes brought to the spec ─────────
   {
     // Shown is shown, the page: every render asks every gate again, which

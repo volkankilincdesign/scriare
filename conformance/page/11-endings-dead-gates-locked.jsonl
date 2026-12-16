@@ -1,0 +1,8 @@
+{"t":"scene","id":"s1","title":"The Crossroads"}
+{"t":"line","key":"t_k1","name":null,"text":"Four ways."}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"To the end.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"To the locked gate.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"To the hidden gate.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"To the silent room.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":1}
+{"t":"scene","id":"s3","title":"The Locked Gate"}
+{"t":"line","key":"t_k3","name":null,"text":"Locked."}
+{"t":"options","list":[{"i":0,"key":"c_k5","text":"Open it.","kind":"choice","locked":true,"reason":"Requires Never"}]}
+{"t":"end","kind":"stuck"}

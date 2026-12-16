@@ -120,7 +120,8 @@ normalisation**.
   `line` and `reply` events carry `key`, `name` and `text` but no
   `speaker`, and its `scene` events carry the `id` the page now paints as
   `data-scene`. Keys come off the page's own `data-line-id`, `data-key`
-  and `data-reply-of` attributes (v0.92.0).
+  and `data-reply-of` attributes (v0.92.0). How each field is read is
+  below, under *How the page is read*.
 - **The page prints a speaker's name only when the speaker changes**, but
   every reference transcript records the name on every line. The harness
   applies the same rule (`speakerRun` in `utils/speakerLines.ts`: a run is
@@ -131,6 +132,45 @@ normalisation**.
 - **Engine runtimes vs goldens:** every event, `vars` included, exactly.
 - **A negative control that stays green is a finding about the test**, as
   everywhere else in the project.
+
+## How the page is read (`tests/conformance.spec.mjs`, E3.1b)
+
+`SPEC=conformance npm test` (Windows PowerShell:
+`$env:SPEC="conformance"; npm test; Remove-Item Env:SPEC`). For each story
+it reads the `.scriare` off disk, runs it through the app's own
+`normalizeProject`, Engine exporter and Web Page export, opens the page as
+a **file** in the suite's second window, and plays each script by clicking.
+Everything is read off attributes the page paints for this purpose;
+behaviour never reads them.
+
+| Event | Read from |
+|---|---|
+| `scene` | `article.scriare-scene`: `data-scene` and the title. Written whenever `data-walk` changes: the page counts its walks, so a choice back into the same scene (a new walk, the same visit) is told apart from a redraw. |
+| `line` | Each `[data-line-id]` inside `.scriare-prose`, in page order, the first time it shows in this walk. `name` is the printed `.scriare-speaker` without its `: ` (so only on a change of speaker); `text` is the rest, `<br>` as `\n`, trimmed. A keyed element with no visible text is not a line (the engine file has no step for it either, format §4.1). |
+| `options` | Every `button.scriare-choice` in the scene, in page order. `kind` is `dialogue` inside `.scriare-dialogue`; `locked` is `.is-locked`; `reason` is `.scriare-lock-why`; a locked button's `text` is its label only (not the ✕ or the reason). An empty label reads "Continue". |
+| `choose` | The script's number, clicked. Asking for a locked or missing option fails the run. |
+| `reply` | After saying a line, the newest `[data-reply-of]` for it, if the click added one. Its `key` is the app's own `replyKey` of the line's Key (the sheet's `-r`), asked of the app rather than spelled in the driver. |
+| `end` | `ending` when `.scriare-ending` is drawn; `stuck` after an `options` event with nothing available. |
+
+What the spec asserts, besides playing every script to the end it should
+reach (11's three dead gates are `stuck`, the rest `ending`) with every
+step used:
+
+- re-saving each story through `normalizeProject` gives back its bytes,
+  and the exporter gives back the committed `.scriare-engine`, byte for byte;
+- four rules read off each transcript on its own, so a broken page goes red
+  for its reason and not only because it differs from a recording: **said
+  is spent**, **the page waits**, **lock is not hide**, **every choice
+  enters a scene** (which keeps `data-walk` honest). Four negative controls
+  in `tests/negative-controls.mjs` (`ONLY=conformance`) break the page each
+  way and must go red;
+- each transcript equals the committed one in `page/`. A missing file is
+  written; `WRITE_PAGE=1` rewrites them all, for when the page changes on
+  purpose. Review the diff before committing it: the first recording is
+  what every later run compares against.
+
+Files here are pinned to LF in `.gitattributes`, so these byte checks
+hold on a Windows checkout too.
 
 ## Which script checks which rule
 

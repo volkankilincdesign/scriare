@@ -1,0 +1,58 @@
+{"t":"scene","id":"s1","title":"The Workbench"}
+{"t":"line","key":"t_k1","name":null,"text":"The bench shows what the last choice did."}
+{"t":"line","key":"t_k7","name":null,"text":"B-OFF"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Set to ten.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Add three.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"Subtract one.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"Toggle the switch.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k5","text":"Switch on.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Say blue.","kind":"choice","locked":false,"reason":null},{"i":6,"key":"c_k7","text":"Two in a row.","kind":"choice","locked":false,"reason":null},{"i":7,"key":"c_k8","text":"Finish.","kind":"choice","locked":true,"reason":"Requires Number"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"s1","title":"The Workbench"}
+{"t":"line","key":"t_k1","name":null,"text":"The bench shows what the last choice did."}
+{"t":"line","key":"t_k2","name":null,"text":"N-TEN"}
+{"t":"line","key":"t_k7","name":null,"text":"B-OFF"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Set to ten.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Add three.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"Subtract one.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"Toggle the switch.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k5","text":"Switch on.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Say blue.","kind":"choice","locked":false,"reason":null},{"i":6,"key":"c_k7","text":"Two in a row.","kind":"choice","locked":false,"reason":null},{"i":7,"key":"c_k8","text":"Finish.","kind":"choice","locked":true,"reason":"Requires Number"}]}
+{"t":"choose","i":1}
+{"t":"scene","id":"s1","title":"The Workbench"}
+{"t":"line","key":"t_k1","name":null,"text":"The bench shows what the last choice did."}
+{"t":"line","key":"t_k3","name":null,"text":"N-THIRTEEN"}
+{"t":"line","key":"t_k7","name":null,"text":"B-OFF"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Set to ten.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Add three.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"Subtract one.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"Toggle the switch.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k5","text":"Switch on.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Say blue.","kind":"choice","locked":false,"reason":null},{"i":6,"key":"c_k7","text":"Two in a row.","kind":"choice","locked":false,"reason":null},{"i":7,"key":"c_k8","text":"Finish.","kind":"choice","locked":true,"reason":"Requires Number"}]}
+{"t":"choose","i":2}
+{"t":"scene","id":"s1","title":"The Workbench"}
+{"t":"line","key":"t_k1","name":null,"text":"The bench shows what the last choice did."}
+{"t":"line","key":"t_k4","name":null,"text":"N-TWELVE"}
+{"t":"line","key":"t_k7","name":null,"text":"B-OFF"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Set to ten.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Add three.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"Subtract one.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"Toggle the switch.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k5","text":"Switch on.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Say blue.","kind":"choice","locked":false,"reason":null},{"i":6,"key":"c_k7","text":"Two in a row.","kind":"choice","locked":false,"reason":null},{"i":7,"key":"c_k8","text":"Finish.","kind":"choice","locked":true,"reason":"Requires Number"}]}
+{"t":"choose","i":3}
+{"t":"scene","id":"s1","title":"The Workbench"}
+{"t":"line","key":"t_k1","name":null,"text":"The bench shows what the last choice did."}
+{"t":"line","key":"t_k4","name":null,"text":"N-TWELVE"}
+{"t":"line","key":"t_k6","name":null,"text":"B-ON"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Set to ten.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Add three.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"Subtract one.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"Toggle the switch.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k5","text":"Switch on.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Say blue.","kind":"choice","locked":false,"reason":null},{"i":6,"key":"c_k7","text":"Two in a row.","kind":"choice","locked":false,"reason":null},{"i":7,"key":"c_k8","text":"Finish.","kind":"choice","locked":true,"reason":"Requires Number"}]}
+{"t":"choose","i":3}
+{"t":"scene","id":"s1","title":"The Workbench"}
+{"t":"line","key":"t_k1","name":null,"text":"The bench shows what the last choice did."}
+{"t":"line","key":"t_k4","name":null,"text":"N-TWELVE"}
+{"t":"line","key":"t_k7","name":null,"text":"B-OFF"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Set to ten.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Add three.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"Subtract one.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"Toggle the switch.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k5","text":"Switch on.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Say blue.","kind":"choice","locked":false,"reason":null},{"i":6,"key":"c_k7","text":"Two in a row.","kind":"choice","locked":false,"reason":null},{"i":7,"key":"c_k8","text":"Finish.","kind":"choice","locked":true,"reason":"Requires Number"}]}
+{"t":"choose","i":4}
+{"t":"scene","id":"s1","title":"The Workbench"}
+{"t":"line","key":"t_k1","name":null,"text":"The bench shows what the last choice did."}
+{"t":"line","key":"t_k4","name":null,"text":"N-TWELVE"}
+{"t":"line","key":"t_k6","name":null,"text":"B-ON"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Set to ten.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Add three.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"Subtract one.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"Toggle the switch.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k5","text":"Switch on.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Say blue.","kind":"choice","locked":false,"reason":null},{"i":6,"key":"c_k7","text":"Two in a row.","kind":"choice","locked":false,"reason":null},{"i":7,"key":"c_k8","text":"Finish.","kind":"choice","locked":true,"reason":"Requires Number"}]}
+{"t":"choose","i":5}
+{"t":"scene","id":"s1","title":"The Workbench"}
+{"t":"line","key":"t_k1","name":null,"text":"The bench shows what the last choice did."}
+{"t":"line","key":"t_k4","name":null,"text":"N-TWELVE"}
+{"t":"line","key":"t_k6","name":null,"text":"B-ON"}
+{"t":"line","key":"t_k8","name":null,"text":"S-BLUE"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Set to ten.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Add three.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"Subtract one.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"Toggle the switch.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k5","text":"Switch on.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Say blue.","kind":"choice","locked":false,"reason":null},{"i":6,"key":"c_k7","text":"Two in a row.","kind":"choice","locked":false,"reason":null},{"i":7,"key":"c_k8","text":"Finish.","kind":"choice","locked":true,"reason":"Requires Number"}]}
+{"t":"choose","i":6}
+{"t":"scene","id":"s1","title":"The Workbench"}
+{"t":"line","key":"t_k1","name":null,"text":"The bench shows what the last choice did."}
+{"t":"line","key":"t_k5","name":null,"text":"N-SEVEN"}
+{"t":"line","key":"t_k6","name":null,"text":"B-ON"}
+{"t":"line","key":"t_k8","name":null,"text":"S-BLUE"}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Set to ten.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k2","text":"Add three.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k3","text":"Subtract one.","kind":"choice","locked":false,"reason":null},{"i":3,"key":"c_k4","text":"Toggle the switch.","kind":"choice","locked":false,"reason":null},{"i":4,"key":"c_k5","text":"Switch on.","kind":"choice","locked":false,"reason":null},{"i":5,"key":"c_k6","text":"Say blue.","kind":"choice","locked":false,"reason":null},{"i":6,"key":"c_k7","text":"Two in a row.","kind":"choice","locked":false,"reason":null},{"i":7,"key":"c_k8","text":"Finish.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":7}
+{"t":"scene","id":"s2","title":"Done"}
+{"t":"line","key":"t_k9","name":null,"text":"The bench is quiet."}
+{"t":"end","kind":"ending"}

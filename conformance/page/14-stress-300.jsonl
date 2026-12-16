@@ -1,0 +1,909 @@
+{"t":"scene","id":"st001","title":"Scene 1"}
+{"t":"options","list":[{"i":0,"key":"d_k1","text":"Enough about the bell.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k2","text":"Ask about the salt.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k1-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k1","name":null,"text":"The field and the salt, scene 1."}
+{"t":"options","list":[{"i":0,"key":"c_k1","text":"Go on to the window.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st002","title":"Scene 2"}
+{"t":"options","list":[{"i":0,"key":"d_k3","text":"Enough about the letter.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k4","text":"Ask about the map.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k5","text":"Ask about the map.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k6","text":"Ask about the field.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k3-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k3","name":null,"text":"The candle and the engine, scene 2."}
+{"t":"line","key":"t_k4","name":null,"text":"Only sometimes: the tide."}
+{"t":"options","list":[{"i":0,"key":"c_k2","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st005","title":"Scene 5"}
+{"t":"line","key":"t_k9","name":null,"text":"The map and the mirror, scene 5."}
+{"t":"line","key":"t_k10","name":null,"text":"The lantern and the window, scene 5."}
+{"t":"line","key":"t_k11","name":null,"text":"The window and the storm, scene 5."}
+{"t":"options","list":[{"i":0,"key":"c_k7","text":"Go on to the window.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st008","title":"Scene 8"}
+{"t":"line","key":"t_k16","name":null,"text":"The ledger and the harbour, scene 8."}
+{"t":"line","key":"t_k17","name":null,"text":"The storm and the lantern, scene 8."}
+{"t":"line","key":"t_k18","name":null,"text":"The rope and the window, scene 8."}
+{"t":"options","list":[{"i":0,"key":"c_k12","text":"Go on to the mirror.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k13","text":"Try the mirror.","kind":"choice","locked":true,"reason":"Requires luck"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st010","title":"Scene 10"}
+{"t":"line","key":"t_k21","name":null,"text":"The field and the lantern, scene 10."}
+{"t":"line","key":"t_k22","name":null,"text":"The ledger and the storm, scene 10."}
+{"t":"options","list":[{"i":0,"key":"c_k16","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k17","text":"Try the rope.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st013","title":"Scene 13"}
+{"t":"line","key":"t_k30","name":null,"text":"The tide and the salt, scene 13."}
+{"t":"line","key":"t_k31","name":null,"text":"The orchard and the clock, scene 13."}
+{"t":"options","list":[{"i":0,"key":"c_k22","text":"Go on to the orchard.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k23","text":"Try the harbour.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st016","title":"Scene 16"}
+{"t":"options","list":[{"i":0,"key":"d_k9","text":"Enough about the engine.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k10","text":"Ask about the engine.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k11","text":"Ask about the harbour.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k9-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k38","name":null,"text":"The field and the bell, scene 16."}
+{"t":"options","list":[{"i":0,"key":"c_k28","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k29","text":"Try the letter.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st018","title":"Scene 18"}
+{"t":"line","key":"t_k43","name":null,"text":"The garden and the tide, scene 18."}
+{"t":"options","list":[{"i":0,"key":"c_k32","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st020","title":"Scene 20"}
+{"t":"line","key":"t_k49","name":null,"text":"The storm and the storm, scene 20."}
+{"t":"line","key":"t_k50","name":null,"text":"The candle and the window, scene 20."}
+{"t":"line","key":"t_k51","name":null,"text":"Only sometimes: the clock."}
+{"t":"options","list":[{"i":0,"key":"c_k35","text":"Go on to the clock.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k36","text":"Try the ledger.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st023","title":"Scene 23"}
+{"t":"options","list":[{"i":0,"key":"d_k15","text":"Enough about the lantern.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k16","text":"Ask about the rope.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k15-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k57","name":null,"text":"The bridge and the tide, scene 23."}
+{"t":"options","list":[{"i":0,"key":"c_k39","text":"Go on to the field.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k40","text":"Try the map.","kind":"choice","locked":true,"reason":"Requires luck"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st025","title":"Scene 25"}
+{"t":"line","key":"t_k61","name":null,"text":"The garden and the salt, scene 25."}
+{"t":"line","key":"t_k62","name":null,"text":"The stair and the lantern, scene 25."}
+{"t":"options","list":[{"i":0,"key":"c_k44","text":"Go on to the orchard.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k45","text":"Try the ledger.","kind":"choice","locked":true,"reason":"Requires The password"},{"i":2,"key":"c_k46","text":"Try the mirror.","kind":"choice","locked":true,"reason":"Requires luck"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st028","title":"Scene 28"}
+{"t":"options","list":[{"i":0,"key":"d_k21","text":"Enough about the candle.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k22","text":"Ask about the clock.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k24","text":"Ask about the stair.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k21-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k67","name":null,"text":"The field and the stair, scene 28."}
+{"t":"line","key":"t_k68","name":null,"text":"The letter and the rope, scene 28."}
+{"t":"options","list":[{"i":0,"key":"c_k50","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st029","title":"Scene 29"}
+{"t":"options","list":[{"i":0,"key":"d_k25","text":"Enough about the bridge.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k26","text":"Ask about the bridge.","kind":"dialogue","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k25-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k69","name":null,"text":"The rope and the window, scene 29."}
+{"t":"line","key":"t_k70","name":null,"text":"The bell and the window, scene 29."}
+{"t":"options","list":[{"i":0,"key":"c_k51","text":"Go on to the garden.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k52","text":"Try the letter.","kind":"choice","locked":true,"reason":"Requires Steps taken"},{"i":2,"key":"c_k53","text":"Try the harbour.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st030","title":"Scene 30"}
+{"t":"line","key":"t_k71","name":null,"text":"The orchard and the storm, scene 30."}
+{"t":"line","key":"t_k72","name":null,"text":"The orchard and the field, scene 30."}
+{"t":"line","key":"t_k73","name":null,"text":"The map and the garden, scene 30."}
+{"t":"options","list":[{"i":0,"key":"c_k54","text":"Go on to the rope.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k55","text":"Try the lantern.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st033","title":"Scene 33"}
+{"t":"line","key":"t_k78","name":null,"text":"The bell and the ledger, scene 33."}
+{"t":"line","key":"t_k79","name":null,"text":"The stair and the garden, scene 33."}
+{"t":"options","list":[{"i":0,"key":"c_k60","text":"Go on to the clock.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k61","text":"Try the stair.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k62","text":"Try the lantern.","kind":"choice","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st035","title":"Scene 35"}
+{"t":"options","list":[{"i":0,"key":"d_k31","text":"Enough about the candle.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k32","text":"Ask about the clock.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k33","text":"Ask about the tide.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k31-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k82","name":null,"text":"The bell and the mirror, scene 35."}
+{"t":"line","key":"t_k83","name":null,"text":"Only sometimes: the clock."}
+{"t":"options","list":[{"i":0,"key":"c_k64","text":"Go on to the harbour.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st037","title":"Scene 37"}
+{"t":"options","list":[{"i":0,"key":"d_k38","text":"Enough about the bell.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k39","text":"Ask about the garden.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k38-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k86","name":null,"text":"The orchard and the harbour, scene 37."}
+{"t":"line","key":"t_k87","name":null,"text":"The tide and the storm, scene 37."}
+{"t":"line","key":"t_k88","name":null,"text":"The engine and the bell, scene 37."}
+{"t":"options","list":[{"i":0,"key":"c_k68","text":"Go on to the bridge.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k69","text":"Try the mirror.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st039","title":"Scene 39"}
+{"t":"options","list":[{"i":0,"key":"d_k44","text":"Enough about the rope.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k45","text":"Ask about the mirror.","kind":"dialogue","locked":true,"reason":"Requires The password"},{"i":2,"key":"d_k46","text":"Ask about the lantern.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k47","text":"Ask about the stair.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k44-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k92","name":null,"text":"The tide and the tide, scene 39."}
+{"t":"line","key":"t_k93","name":null,"text":"The garden and the storm, scene 39."}
+{"t":"options","list":[{"i":0,"key":"c_k72","text":"Go on to the rope.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k73","text":"Try the clock.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k74","text":"Try the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st042","title":"Scene 42"}
+{"t":"line","key":"t_k99","name":null,"text":"The mirror and the tide, scene 42."}
+{"t":"options","list":[{"i":0,"key":"c_k80","text":"Go on to the harbour.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st044","title":"Scene 44"}
+{"t":"options","list":[{"i":0,"key":"d_k50","text":"Enough about the field.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k51","text":"Ask about the letter.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k52","text":"Ask about the bridge.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k53","text":"Ask about the bell.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k50-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k102","name":null,"text":"The garden and the tide, scene 44."}
+{"t":"line","key":"t_k103","name":null,"text":"The lantern and the mirror, scene 44."}
+{"t":"options","list":[{"i":0,"key":"c_k83","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k84","text":"Try the tide.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st046","title":"Scene 46"}
+{"t":"line","key":"t_k106","name":null,"text":"The mirror and the map, scene 46."}
+{"t":"line","key":"t_k107","name":null,"text":"The engine and the map, scene 46."}
+{"t":"options","list":[{"i":0,"key":"c_k86","text":"Go on to the lantern.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k87","text":"Try the harbour.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st048","title":"Scene 48"}
+{"t":"line","key":"t_k110","name":null,"text":"The ledger and the candle, scene 48."}
+{"t":"line","key":"t_k111","name":null,"text":"The letter and the candle, scene 48."}
+{"t":"line","key":"t_k112","name":null,"text":"The window and the candle, scene 48."}
+{"t":"options","list":[{"i":0,"key":"c_k91","text":"Go on to the stair.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k93","text":"Try the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st050","title":"Scene 50"}
+{"t":"line","key":"t_k117","name":null,"text":"The garden and the field, scene 50."}
+{"t":"line","key":"t_k118","name":null,"text":"The harbour and the bell, scene 50."}
+{"t":"line","key":"t_k119","name":null,"text":"The tide and the field, scene 50."}
+{"t":"options","list":[{"i":0,"key":"c_k96","text":"Go on to the map.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st052","title":"Scene 52"}
+{"t":"line","key":"t_k124","name":null,"text":"The ledger and the letter, scene 52."}
+{"t":"options","list":[{"i":0,"key":"c_k99","text":"Go on to the orchard.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k100","text":"Try the tide.","kind":"choice","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st055","title":"Scene 55"}
+{"t":"line","key":"t_k129","name":null,"text":"The letter and the bell, scene 55."}
+{"t":"options","list":[{"i":0,"key":"c_k106","text":"Go on to the lantern.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st056","title":"Scene 56"}
+{"t":"options","list":[{"i":0,"key":"d_k58","text":"Enough about the bell.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k59","text":"Ask about the candle.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k58-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k130","name":null,"text":"The bell and the window, scene 56."}
+{"t":"line","key":"t_k131","name":null,"text":"The clock and the map, scene 56."}
+{"t":"options","list":[{"i":0,"key":"c_k107","text":"Go on to the garden.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st057","title":"Scene 57"}
+{"t":"line","key":"t_k132","name":null,"text":"The engine and the field, scene 57."}
+{"t":"line","key":"t_k133","name":null,"text":"The harbour and the engine, scene 57."}
+{"t":"line","key":"t_k134","name":null,"text":"The salt and the mirror, scene 57."}
+{"t":"options","list":[{"i":0,"key":"c_k108","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st059","title":"Scene 59"}
+{"t":"options","list":[{"i":0,"key":"d_k62","text":"Enough about the storm.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k63","text":"Ask about the mirror.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k64","text":"Ask about the field.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k62-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k138","name":null,"text":"The tide and the mirror, scene 59."}
+{"t":"options","list":[{"i":0,"key":"c_k110","text":"Go on to the stair.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k111","text":"Try the letter.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k112","text":"Try the orchard.","kind":"choice","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st061","title":"Scene 61"}
+{"t":"line","key":"t_k143","name":null,"text":"The ledger and the lantern, scene 61."}
+{"t":"options","list":[{"i":0,"key":"c_k115","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k116","text":"Try the mirror.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st062","title":"Scene 62"}
+{"t":"options","list":[{"i":0,"key":"d_k65","text":"Enough about the lantern.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k66","text":"Ask about the ledger.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k67","text":"Ask about the letter.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k65-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k144","name":null,"text":"The mirror and the harbour, scene 62."}
+{"t":"line","key":"t_k145","name":null,"text":"The stair and the engine, scene 62."}
+{"t":"line","key":"t_k146","name":null,"text":"The bridge and the harbour, scene 62."}
+{"t":"options","list":[{"i":0,"key":"c_k118","text":"Go on to the harbour.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st065","title":"Scene 65"}
+{"t":"line","key":"t_k152","name":null,"text":"The bridge and the rope, scene 65."}
+{"t":"options","list":[{"i":0,"key":"c_k125","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k126","text":"Try the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st066","title":"Scene 66"}
+{"t":"line","key":"t_k153","name":null,"text":"The ledger and the clock, scene 66."}
+{"t":"line","key":"t_k154","name":null,"text":"The clock and the candle, scene 66."}
+{"t":"options","list":[{"i":0,"key":"c_k127","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st067","title":"Scene 67"}
+{"t":"line","key":"t_k156","name":null,"text":"The lantern and the bell, scene 67."}
+{"t":"line","key":"t_k157","name":null,"text":"The lantern and the map, scene 67."}
+{"t":"options","list":[{"i":0,"key":"c_k128","text":"Go on to the lantern.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k129","text":"Try the mirror.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st069","title":"Scene 69"}
+{"t":"line","key":"t_k162","name":null,"text":"The clock and the storm, scene 69."}
+{"t":"line","key":"t_k163","name":null,"text":"The rope and the lantern, scene 69."}
+{"t":"line","key":"t_k164","name":null,"text":"The mirror and the orchard, scene 69."}
+{"t":"options","list":[{"i":0,"key":"c_k132","text":"Go on to the bridge.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k133","text":"Try the map.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st070","title":"Scene 70"}
+{"t":"line","key":"t_k165","name":null,"text":"The orchard and the candle, scene 70."}
+{"t":"line","key":"t_k166","name":null,"text":"The harbour and the lantern, scene 70."}
+{"t":"options","list":[{"i":0,"key":"c_k134","text":"Go on to the garden.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k135","text":"Try the bridge.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k136","text":"Try the orchard.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st071","title":"Scene 71"}
+{"t":"line","key":"t_k167","name":null,"text":"The candle and the window, scene 71."}
+{"t":"line","key":"t_k168","name":null,"text":"The lantern and the tide, scene 71."}
+{"t":"options","list":[{"i":0,"key":"c_k137","text":"Go on to the window.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k138","text":"Try the candle.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k139","text":"Try the map.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st072","title":"Scene 72"}
+{"t":"line","key":"t_k169","name":null,"text":"The garden and the field, scene 72."}
+{"t":"line","key":"t_k170","name":null,"text":"The storm and the ledger, scene 72."}
+{"t":"line","key":"t_k171","name":null,"text":"The stair and the bridge, scene 72."}
+{"t":"options","list":[{"i":0,"key":"c_k140","text":"Go on to the harbour.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k142","text":"Try the rope.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st074","title":"Scene 74"}
+{"t":"options","list":[{"i":0,"key":"d_k70","text":"Enough about the lantern.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k71","text":"Ask about the tide.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k70-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k175","name":null,"text":"The window and the tide, scene 74."}
+{"t":"line","key":"t_k176","name":null,"text":"The mirror and the lantern, scene 74."}
+{"t":"options","list":[{"i":0,"key":"c_k145","text":"Go on to the lantern.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k146","text":"Try the clock.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st077","title":"Scene 77"}
+{"t":"options","list":[{"i":0,"key":"d_k78","text":"Enough about the storm.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k80","text":"Ask about the lantern.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k78-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k182","name":null,"text":"The storm and the clock, scene 77."}
+{"t":"line","key":"t_k183","name":null,"text":"The map and the orchard, scene 77."}
+{"t":"options","list":[{"i":0,"key":"c_k150","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st078","title":"Scene 78"}
+{"t":"line","key":"t_k184","name":null,"text":"The stair and the mirror, scene 78."}
+{"t":"options","list":[{"i":0,"key":"c_k152","text":"Go on to the rope.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k153","text":"Try the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st081","title":"Scene 81"}
+{"t":"options","list":[{"i":0,"key":"d_k83","text":"Enough about the candle.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k84","text":"Ask about the letter.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k85","text":"Ask about the mirror.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k83-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k191","name":null,"text":"The bridge and the bridge, scene 81."}
+{"t":"line","key":"t_k192","name":null,"text":"The lantern and the salt, scene 81."}
+{"t":"options","list":[{"i":0,"key":"c_k157","text":"Go on to the garden.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k159","text":"Try the map.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st082","title":"Scene 82"}
+{"t":"line","key":"t_k194","name":null,"text":"The candle and the bell, scene 82."}
+{"t":"line","key":"t_k195","name":null,"text":"The orchard and the ledger, scene 82."}
+{"t":"line","key":"t_k196","name":null,"text":"The map and the bell, scene 82."}
+{"t":"options","list":[{"i":0,"key":"c_k160","text":"Go on to the bridge.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st084","title":"Scene 84"}
+{"t":"options","list":[{"i":0,"key":"d_k88","text":"Enough about the clock.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k89","text":"Ask about the map.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k88-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k202","name":null,"text":"The lantern and the letter, scene 84."}
+{"t":"line","key":"t_k203","name":null,"text":"The orchard and the storm, scene 84."}
+{"t":"line","key":"t_k204","name":null,"text":"The rope and the garden, scene 84."}
+{"t":"options","list":[{"i":0,"key":"c_k162","text":"Go on to the tide.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k163","text":"Try the mirror.","kind":"choice","locked":true,"reason":"Requires The lamp"},{"i":2,"key":"c_k164","text":"Try the window.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st086","title":"Scene 86"}
+{"t":"line","key":"t_k207","name":null,"text":"The letter and the harbour, scene 86."}
+{"t":"line","key":"t_k208","name":null,"text":"The tide and the tide, scene 86."}
+{"t":"options","list":[{"i":0,"key":"c_k168","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st088","title":"Scene 88"}
+{"t":"line","key":"t_k211","name":null,"text":"The mirror and the harbour, scene 88."}
+{"t":"line","key":"t_k212","name":null,"text":"The salt and the lantern, scene 88."}
+{"t":"line","key":"t_k213","name":null,"text":"The letter and the mirror, scene 88."}
+{"t":"line","key":"t_k214","name":null,"text":"Only sometimes: the salt."}
+{"t":"options","list":[{"i":0,"key":"c_k173","text":"Go on to the candle.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st089","title":"Scene 89"}
+{"t":"line","key":"t_k215","name":null,"text":"The storm and the lantern, scene 89."}
+{"t":"line","key":"t_k216","name":null,"text":"The mirror and the garden, scene 89."}
+{"t":"line","key":"t_k217","name":null,"text":"Only sometimes: the rope."}
+{"t":"options","list":[{"i":0,"key":"c_k175","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st092","title":"Scene 92"}
+{"t":"options","list":[{"i":0,"key":"d_k94","text":"Enough about the salt.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k95","text":"Ask about the bridge.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k96","text":"Ask about the orchard.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k94-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k222","name":null,"text":"The clock and the lantern, scene 92."}
+{"t":"line","key":"t_k223","name":null,"text":"The window and the ledger, scene 92."}
+{"t":"line","key":"t_k224","name":null,"text":"The stair and the clock, scene 92."}
+{"t":"options","list":[{"i":0,"key":"c_k180","text":"Go on to the candle.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k182","text":"Try the letter.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st094","title":"Scene 94"}
+{"t":"line","key":"t_k227","name":null,"text":"The bridge and the garden, scene 94."}
+{"t":"line","key":"t_k228","name":null,"text":"The garden and the stair, scene 94."}
+{"t":"options","list":[{"i":0,"key":"c_k186","text":"Go on to the bridge.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k188","text":"Try the harbour.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st097","title":"Scene 97"}
+{"t":"line","key":"t_k232","name":null,"text":"The orchard and the letter, scene 97."}
+{"t":"line","key":"t_k233","name":null,"text":"The bell and the ledger, scene 97."}
+{"t":"line","key":"t_k234","name":null,"text":"The ledger and the lantern, scene 97."}
+{"t":"options","list":[{"i":0,"key":"c_k194","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k195","text":"Try the field.","kind":"choice","locked":true,"reason":"Requires The password"},{"i":2,"key":"c_k196","text":"Try the letter.","kind":"choice","locked":true,"reason":"Requires Steps taken"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st099","title":"Scene 99"}
+{"t":"options","list":[{"i":0,"key":"d_k98","text":"Enough about the candle.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k99","text":"Ask about the salt.","kind":"dialogue","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k98-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k238","name":null,"text":"The lantern and the salt, scene 99."}
+{"t":"options","list":[{"i":0,"key":"c_k198","text":"Go on to the bridge.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st100","title":"Scene 100"}
+{"t":"line","key":"t_k239","name":null,"text":"The garden and the bell, scene 100."}
+{"t":"line","key":"t_k240","name":null,"text":"The letter and the garden, scene 100."}
+{"t":"options","list":[{"i":0,"key":"c_k199","text":"Go on to the clock.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k200","text":"Try the candle.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st102","title":"Scene 102"}
+{"t":"line","key":"t_k242","name":null,"text":"The lantern and the candle, scene 102."}
+{"t":"line","key":"t_k243","name":null,"text":"The harbour and the harbour, scene 102."}
+{"t":"options","list":[{"i":0,"key":"c_k203","text":"Go on to the salt.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st105","title":"Scene 105"}
+{"t":"options","list":[{"i":0,"key":"d_k106","text":"Enough about the letter.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k107","text":"Ask about the ledger.","kind":"dialogue","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k106-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k252","name":null,"text":"The bell and the orchard, scene 105."}
+{"t":"options","list":[{"i":0,"key":"c_k209","text":"Go on to the candle.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k210","text":"Try the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st106","title":"Scene 106"}
+{"t":"line","key":"t_k253","name":null,"text":"The map and the orchard, scene 106."}
+{"t":"options","list":[{"i":0,"key":"c_k211","text":"Go on to the garden.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st107","title":"Scene 107"}
+{"t":"options","list":[{"i":0,"key":"d_k108","text":"Enough about the rope.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k109","text":"Ask about the letter.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k108-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k254","name":null,"text":"The map and the candle, scene 107."}
+{"t":"line","key":"t_k255","name":null,"text":"The garden and the tide, scene 107."}
+{"t":"options","list":[{"i":0,"key":"c_k212","text":"Go on to the candle.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k214","text":"Try the field.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st109","title":"Scene 109"}
+{"t":"line","key":"t_k258","name":null,"text":"The orchard and the clock, scene 109."}
+{"t":"line","key":"t_k259","name":null,"text":"The orchard and the rope, scene 109."}
+{"t":"line","key":"t_k260","name":null,"text":"The ledger and the salt, scene 109."}
+{"t":"options","list":[{"i":0,"key":"c_k218","text":"Go on to the mirror.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st111","title":"Scene 111"}
+{"t":"options","list":[{"i":0,"key":"d_k113","text":"Enough about the map.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k114","text":"Ask about the bell.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k115","text":"Ask about the map.","kind":"dialogue","locked":true,"reason":"Requires luck"}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k113-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k264","name":null,"text":"The ledger and the candle, scene 111."}
+{"t":"line","key":"t_k265","name":null,"text":"The harbour and the rope, scene 111."}
+{"t":"line","key":"t_k266","name":null,"text":"The clock and the lantern, scene 111."}
+{"t":"options","list":[{"i":0,"key":"c_k221","text":"Go on to the harbour.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k222","text":"Try the orchard.","kind":"choice","locked":true,"reason":"Requires Steps taken"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st113","title":"Scene 113"}
+{"t":"line","key":"t_k269","name":null,"text":"The garden and the bridge, scene 113."}
+{"t":"line","key":"t_k270","name":null,"text":"Only sometimes: the lantern."}
+{"t":"options","list":[{"i":0,"key":"c_k225","text":"Go on to the tide.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st116","title":"Scene 116"}
+{"t":"line","key":"t_k278","name":null,"text":"The bell and the lantern, scene 116."}
+{"t":"line","key":"t_k279","name":null,"text":"The engine and the letter, scene 116."}
+{"t":"line","key":"t_k280","name":null,"text":"The stair and the clock, scene 116."}
+{"t":"line","key":"t_k281","name":null,"text":"Only sometimes: the garden."}
+{"t":"options","list":[{"i":0,"key":"c_k230","text":"Go on to the map.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k231","text":"Try the stair.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k232","text":"Try the bell.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st119","title":"Scene 119"}
+{"t":"line","key":"t_k289","name":null,"text":"The salt and the storm, scene 119."}
+{"t":"options","list":[{"i":0,"key":"c_k239","text":"Go on to the harbour.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st120","title":"Scene 120"}
+{"t":"line","key":"t_k290","name":null,"text":"The mirror and the harbour, scene 120."}
+{"t":"options","list":[{"i":0,"key":"c_k240","text":"Go on to the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st123","title":"Scene 123"}
+{"t":"line","key":"t_k294","name":null,"text":"The clock and the rope, scene 123."}
+{"t":"options","list":[{"i":0,"key":"c_k245","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st125","title":"Scene 125"}
+{"t":"options","list":[{"i":0,"key":"d_k120","text":"Enough about the field.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k121","text":"Ask about the engine.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k120-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k296","name":null,"text":"The mirror and the map, scene 125."}
+{"t":"options","list":[{"i":0,"key":"c_k249","text":"Go on to the mirror.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k250","text":"Try the salt.","kind":"choice","locked":true,"reason":"Requires luck"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st128","title":"Scene 128"}
+{"t":"line","key":"t_k303","name":null,"text":"The storm and the bridge, scene 128."}
+{"t":"line","key":"t_k304","name":null,"text":"The bell and the clock, scene 128."}
+{"t":"options","list":[{"i":0,"key":"c_k257","text":"Go on to the lantern.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k258","text":"Try the rope.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st131","title":"Scene 131"}
+{"t":"options","list":[{"i":0,"key":"d_k126","text":"Enough about the ledger.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k127","text":"Ask about the bell.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k128","text":"Ask about the tide.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k129","text":"Ask about the map.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k126-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k309","name":null,"text":"The candle and the window, scene 131."}
+{"t":"line","key":"t_k310","name":null,"text":"Only sometimes: the stair."}
+{"t":"options","list":[{"i":0,"key":"c_k263","text":"Go on to the map.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k264","text":"Try the bell.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k265","text":"Try the clock.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st132","title":"Scene 132"}
+{"t":"line","key":"t_k311","name":null,"text":"The clock and the garden, scene 132."}
+{"t":"line","key":"t_k312","name":null,"text":"The clock and the orchard, scene 132."}
+{"t":"options","list":[{"i":0,"key":"c_k266","text":"Go on to the orchard.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st135","title":"Scene 135"}
+{"t":"line","key":"t_k316","name":null,"text":"The ledger and the bell, scene 135."}
+{"t":"line","key":"t_k317","name":null,"text":"The clock and the letter, scene 135."}
+{"t":"options","list":[{"i":0,"key":"c_k270","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k271","text":"Try the engine.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k272","text":"Try the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st138","title":"Scene 138"}
+{"t":"line","key":"t_k324","name":null,"text":"The garden and the mirror, scene 138."}
+{"t":"options","list":[{"i":0,"key":"c_k277","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k278","text":"Try the clock.","kind":"choice","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st141","title":"Scene 141"}
+{"t":"line","key":"t_k329","name":null,"text":"The letter and the bell, scene 141."}
+{"t":"line","key":"t_k330","name":null,"text":"The letter and the harbour, scene 141."}
+{"t":"options","list":[{"i":0,"key":"c_k284","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st143","title":"Scene 143"}
+{"t":"line","key":"t_k333","name":null,"text":"The mirror and the map, scene 143."}
+{"t":"line","key":"t_k334","name":null,"text":"The bridge and the orchard, scene 143."}
+{"t":"line","key":"t_k335","name":null,"text":"Only sometimes: the map."}
+{"t":"options","list":[{"i":0,"key":"c_k288","text":"Go on to the bridge.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k289","text":"Try the garden.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st146","title":"Scene 146"}
+{"t":"line","key":"t_k341","name":null,"text":"The field and the clock, scene 146."}
+{"t":"line","key":"t_k342","name":null,"text":"The window and the lantern, scene 146."}
+{"t":"line","key":"t_k343","name":null,"text":"The mirror and the tide, scene 146."}
+{"t":"options","list":[{"i":0,"key":"c_k294","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k295","text":"Try the stair.","kind":"choice","locked":true,"reason":"Requires luck"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st149","title":"Scene 149"}
+{"t":"line","key":"t_k349","name":null,"text":"The storm and the map, scene 149."}
+{"t":"options","list":[{"i":0,"key":"c_k300","text":"Go on to the salt.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st152","title":"Scene 152"}
+{"t":"options","list":[{"i":0,"key":"d_k140","text":"Enough about the lantern.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k141","text":"Ask about the salt.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k140-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k355","name":null,"text":"The bridge and the tide, scene 152."}
+{"t":"options","list":[{"i":0,"key":"c_k305","text":"Go on to the window.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k307","text":"Try the bell.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st153","title":"Scene 153"}
+{"t":"options","list":[{"i":0,"key":"d_k142","text":"Enough about the salt.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k143","text":"Ask about the letter.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k142-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k357","name":null,"text":"The letter and the letter, scene 153."}
+{"t":"line","key":"t_k358","name":null,"text":"The map and the stair, scene 153."}
+{"t":"line","key":"t_k359","name":null,"text":"The letter and the bridge, scene 153."}
+{"t":"options","list":[{"i":0,"key":"c_k308","text":"Go on to the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st154","title":"Scene 154"}
+{"t":"line","key":"t_k361","name":null,"text":"The harbour and the clock, scene 154."}
+{"t":"line","key":"t_k362","name":null,"text":"The bell and the map, scene 154."}
+{"t":"options","list":[{"i":0,"key":"c_k309","text":"Go on to the engine.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k310","text":"Try the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st155","title":"Scene 155"}
+{"t":"line","key":"t_k363","name":null,"text":"The bell and the map, scene 155."}
+{"t":"options","list":[{"i":0,"key":"c_k312","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k313","text":"Try the candle.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st156","title":"Scene 156"}
+{"t":"options","list":[{"i":0,"key":"d_k144","text":"Enough about the stair.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k145","text":"Ask about the clock.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k146","text":"Ask about the lantern.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k144-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k364","name":null,"text":"The harbour and the field, scene 156."}
+{"t":"line","key":"t_k365","name":null,"text":"The engine and the bell, scene 156."}
+{"t":"options","list":[{"i":0,"key":"c_k314","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k315","text":"Try the lantern.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st159","title":"Scene 159"}
+{"t":"line","key":"t_k372","name":null,"text":"The stair and the engine, scene 159."}
+{"t":"line","key":"t_k373","name":null,"text":"The window and the rope, scene 159."}
+{"t":"line","key":"t_k374","name":null,"text":"The window and the mirror, scene 159."}
+{"t":"line","key":"t_k375","name":null,"text":"Only sometimes: the map."}
+{"t":"options","list":[{"i":0,"key":"c_k318","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k319","text":"Try the mirror.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st161","title":"Scene 161"}
+{"t":"line","key":"t_k380","name":null,"text":"The orchard and the engine, scene 161."}
+{"t":"options","list":[{"i":0,"key":"c_k323","text":"Go on to the field.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k324","text":"Try the tide.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k325","text":"Try the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st162","title":"Scene 162"}
+{"t":"line","key":"t_k382","name":null,"text":"The engine and the engine, scene 162."}
+{"t":"line","key":"t_k383","name":null,"text":"The ledger and the engine, scene 162."}
+{"t":"line","key":"t_k384","name":null,"text":"The garden and the letter, scene 162."}
+{"t":"options","list":[{"i":0,"key":"c_k326","text":"Go on to the clock.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st164","title":"Scene 164"}
+{"t":"line","key":"t_k387","name":null,"text":"The tide and the garden, scene 164."}
+{"t":"line","key":"t_k388","name":null,"text":"The orchard and the engine, scene 164."}
+{"t":"options","list":[{"i":0,"key":"c_k329","text":"Go on to the stair.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k330","text":"Try the field.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k331","text":"Try the candle.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st165","title":"Scene 165"}
+{"t":"line","key":"t_k389","name":null,"text":"The field and the letter, scene 165."}
+{"t":"line","key":"t_k390","name":null,"text":"The map and the orchard, scene 165."}
+{"t":"line","key":"t_k391","name":null,"text":"Only sometimes: the rope."}
+{"t":"options","list":[{"i":0,"key":"c_k332","text":"Go on to the letter.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k333","text":"Try the mirror.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k334","text":"Try the candle.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st166","title":"Scene 166"}
+{"t":"options","list":[{"i":0,"key":"d_k152","text":"Enough about the harbour.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k153","text":"Ask about the clock.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k152-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k392","name":null,"text":"The stair and the letter, scene 166."}
+{"t":"line","key":"t_k393","name":null,"text":"The lantern and the garden, scene 166."}
+{"t":"line","key":"t_k394","name":null,"text":"The garden and the bell, scene 166."}
+{"t":"options","list":[{"i":0,"key":"c_k335","text":"Go on to the lantern.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st168","title":"Scene 168"}
+{"t":"line","key":"t_k397","name":null,"text":"The engine and the storm, scene 168."}
+{"t":"options","list":[{"i":0,"key":"c_k338","text":"Go on to the tide.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st171","title":"Scene 171"}
+{"t":"line","key":"t_k404","name":null,"text":"The tide and the rope, scene 171."}
+{"t":"line","key":"t_k405","name":null,"text":"The letter and the garden, scene 171."}
+{"t":"options","list":[{"i":0,"key":"c_k344","text":"Go on to the tide.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k345","text":"Try the mirror.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st174","title":"Scene 174"}
+{"t":"options","list":[{"i":0,"key":"d_k161","text":"Enough about the bridge.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k162","text":"Ask about the field.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k164","text":"Ask about the salt.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k161-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k413","name":null,"text":"The ledger and the tide, scene 174."}
+{"t":"line","key":"t_k414","name":null,"text":"The lantern and the lantern, scene 174."}
+{"t":"line","key":"t_k415","name":null,"text":"The letter and the map, scene 174."}
+{"t":"options","list":[{"i":0,"key":"c_k351","text":"Go on to the garden.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st176","title":"Scene 176"}
+{"t":"options","list":[{"i":0,"key":"d_k167","text":"Enough about the stair.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k168","text":"Ask about the bell.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k167-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k419","name":null,"text":"The bell and the stair, scene 176."}
+{"t":"options","list":[{"i":0,"key":"c_k355","text":"Go on to the engine.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st178","title":"Scene 178"}
+{"t":"line","key":"t_k423","name":null,"text":"The bell and the storm, scene 178."}
+{"t":"line","key":"t_k424","name":null,"text":"The storm and the tide, scene 178."}
+{"t":"options","list":[{"i":0,"key":"c_k357","text":"Go on to the letter.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k358","text":"Try the garden.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k359","text":"Try the letter.","kind":"choice","locked":true,"reason":"Requires Steps taken"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st181","title":"Scene 181"}
+{"t":"line","key":"t_k430","name":null,"text":"The bridge and the rope, scene 181."}
+{"t":"line","key":"t_k431","name":null,"text":"The field and the candle, scene 181."}
+{"t":"options","list":[{"i":0,"key":"c_k365","text":"Go on to the field.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k366","text":"Try the candle.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st182","title":"Scene 182"}
+{"t":"line","key":"t_k432","name":null,"text":"The clock and the window, scene 182."}
+{"t":"line","key":"t_k433","name":null,"text":"The window and the mirror, scene 182."}
+{"t":"line","key":"t_k434","name":null,"text":"The clock and the lantern, scene 182."}
+{"t":"options","list":[{"i":0,"key":"c_k367","text":"Go on to the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st183","title":"Scene 183"}
+{"t":"line","key":"t_k435","name":null,"text":"The engine and the ledger, scene 183."}
+{"t":"line","key":"t_k436","name":null,"text":"The orchard and the ledger, scene 183."}
+{"t":"line","key":"t_k437","name":null,"text":"Only sometimes: the engine."}
+{"t":"options","list":[{"i":0,"key":"c_k368","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k369","text":"Try the clock.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st186","title":"Scene 186"}
+{"t":"line","key":"t_k442","name":null,"text":"The tide and the letter, scene 186."}
+{"t":"options","list":[{"i":0,"key":"c_k375","text":"Go on to the bridge.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st188","title":"Scene 188"}
+{"t":"line","key":"t_k447","name":null,"text":"The mirror and the orchard, scene 188."}
+{"t":"line","key":"t_k448","name":null,"text":"The ledger and the stair, scene 188."}
+{"t":"options","list":[{"i":0,"key":"c_k378","text":"Go on to the clock.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st191","title":"Scene 191"}
+{"t":"options","list":[{"i":0,"key":"d_k177","text":"Enough about the mirror.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k179","text":"Ask about the harbour.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k177-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k451","name":null,"text":"The map and the lantern, scene 191."}
+{"t":"line","key":"t_k452","name":null,"text":"The window and the field, scene 191."}
+{"t":"line","key":"t_k453","name":null,"text":"The mirror and the lantern, scene 191."}
+{"t":"options","list":[{"i":0,"key":"c_k383","text":"Go on to the field.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k384","text":"Try the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st193","title":"Scene 193"}
+{"t":"options","list":[{"i":0,"key":"d_k181","text":"Enough about the salt.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k182","text":"Ask about the orchard.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k184","text":"Ask about the field.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k181-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k456","name":null,"text":"The orchard and the mirror, scene 193."}
+{"t":"options","list":[{"i":0,"key":"c_k388","text":"Go on to the map.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k389","text":"Try the harbour.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k390","text":"Try the engine.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st196","title":"Scene 196"}
+{"t":"line","key":"t_k463","name":null,"text":"The harbour and the lantern, scene 196."}
+{"t":"line","key":"t_k464","name":null,"text":"The lantern and the ledger, scene 196."}
+{"t":"line","key":"t_k465","name":null,"text":"The engine and the stair, scene 196."}
+{"t":"options","list":[{"i":0,"key":"c_k393","text":"Go on to the lantern.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st199","title":"Scene 199"}
+{"t":"line","key":"t_k468","name":null,"text":"The stair and the field, scene 199."}
+{"t":"line","key":"t_k469","name":null,"text":"The lantern and the ledger, scene 199."}
+{"t":"options","list":[{"i":0,"key":"c_k400","text":"Go on to the tide.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k401","text":"Try the garden.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st202","title":"Scene 202"}
+{"t":"line","key":"t_k477","name":null,"text":"The window and the orchard, scene 202."}
+{"t":"line","key":"t_k478","name":null,"text":"The tide and the field, scene 202."}
+{"t":"line","key":"t_k479","name":null,"text":"The map and the map, scene 202."}
+{"t":"options","list":[{"i":0,"key":"c_k408","text":"Go on to the bridge.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k409","text":"Try the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st205","title":"Scene 205"}
+{"t":"line","key":"t_k484","name":null,"text":"The harbour and the letter, scene 205."}
+{"t":"options","list":[{"i":0,"key":"c_k414","text":"Go on to the window.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st206","title":"Scene 206"}
+{"t":"options","list":[{"i":0,"key":"d_k188","text":"Enough about the candle.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k189","text":"Ask about the clock.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k190","text":"Ask about the harbour.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k191","text":"Ask about the ledger.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k188-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k485","name":null,"text":"The map and the ledger, scene 206."}
+{"t":"line","key":"t_k486","name":null,"text":"The bell and the window, scene 206."}
+{"t":"options","list":[{"i":0,"key":"c_k415","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k416","text":"Try the map.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st208","title":"Scene 208"}
+{"t":"options","list":[{"i":0,"key":"d_k195","text":"Enough about the map.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k196","text":"Ask about the stair.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k197","text":"Ask about the letter.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k195-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k488","name":null,"text":"The bell and the letter, scene 208."}
+{"t":"line","key":"t_k489","name":null,"text":"The lantern and the window, scene 208."}
+{"t":"line","key":"t_k490","name":null,"text":"The rope and the stair, scene 208."}
+{"t":"options","list":[{"i":0,"key":"c_k418","text":"Go on to the engine.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k419","text":"Try the bridge.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st209","title":"Scene 209"}
+{"t":"options","list":[{"i":0,"key":"d_k198","text":"Enough about the letter.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k199","text":"Ask about the candle.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k198-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k491","name":null,"text":"The tide and the salt, scene 209."}
+{"t":"line","key":"t_k492","name":null,"text":"The window and the letter, scene 209."}
+{"t":"line","key":"t_k493","name":null,"text":"The engine and the stair, scene 209."}
+{"t":"line","key":"t_k494","name":null,"text":"Only sometimes: the clock."}
+{"t":"options","list":[{"i":0,"key":"c_k421","text":"Go on to the orchard.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k422","text":"Try the mirror.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st210","title":"Scene 210"}
+{"t":"line","key":"t_k495","name":null,"text":"The storm and the garden, scene 210."}
+{"t":"options","list":[{"i":0,"key":"c_k423","text":"Go on to the engine.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k424","text":"Try the lantern.","kind":"choice","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st212","title":"Scene 212"}
+{"t":"options","list":[{"i":0,"key":"d_k200","text":"Enough about the ledger.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k201","text":"Ask about the tide.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k200-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k499","name":null,"text":"The tide and the window, scene 212."}
+{"t":"line","key":"t_k500","name":null,"text":"The field and the candle, scene 212."}
+{"t":"line","key":"t_k501","name":null,"text":"The salt and the rope, scene 212."}
+{"t":"options","list":[{"i":0,"key":"c_k427","text":"Go on to the clock.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st214","title":"Scene 214"}
+{"t":"options","list":[{"i":0,"key":"d_k202","text":"Enough about the ledger.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k203","text":"Ask about the bridge.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k202-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k505","name":null,"text":"The bell and the salt, scene 214."}
+{"t":"options","list":[{"i":0,"key":"c_k431","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st215","title":"Scene 215"}
+{"t":"line","key":"t_k506","name":null,"text":"The clock and the storm, scene 215."}
+{"t":"line","key":"t_k507","name":null,"text":"The rope and the bridge, scene 215."}
+{"t":"line","key":"t_k508","name":null,"text":"The clock and the lantern, scene 215."}
+{"t":"options","list":[{"i":0,"key":"c_k432","text":"Go on to the clock.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k433","text":"Try the orchard.","kind":"choice","locked":true,"reason":"Requires not Steps taken"},{"i":2,"key":"c_k434","text":"Try the garden.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st218","title":"Scene 218"}
+{"t":"options","list":[{"i":0,"key":"d_k204","text":"Enough about the clock.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k205","text":"Ask about the stair.","kind":"dialogue","locked":true,"reason":"Requires Steps taken"}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k204-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k513","name":null,"text":"The rope and the lantern, scene 218."}
+{"t":"line","key":"t_k514","name":null,"text":"The bridge and the stair, scene 218."}
+{"t":"line","key":"t_k515","name":null,"text":"The rope and the window, scene 218."}
+{"t":"options","list":[{"i":0,"key":"c_k439","text":"Go on to the salt.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st221","title":"Scene 221"}
+{"t":"line","key":"t_k518","name":null,"text":"The clock and the bell, scene 221."}
+{"t":"line","key":"t_k519","name":null,"text":"The candle and the garden, scene 221."}
+{"t":"line","key":"t_k520","name":null,"text":"Only sometimes: the ledger."}
+{"t":"options","list":[{"i":0,"key":"c_k444","text":"Go on to the salt.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k445","text":"Try the lantern.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st223","title":"Scene 223"}
+{"t":"line","key":"t_k523","name":null,"text":"The window and the garden, scene 223."}
+{"t":"line","key":"t_k524","name":null,"text":"Only sometimes: the mirror."}
+{"t":"options","list":[{"i":0,"key":"c_k448","text":"Go on to the field.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k449","text":"Try the garden.","kind":"choice","locked":true,"reason":"Requires luck"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st226","title":"Scene 226"}
+{"t":"line","key":"t_k528","name":null,"text":"The storm and the salt, scene 226."}
+{"t":"options","list":[{"i":0,"key":"c_k455","text":"Go on to the orchard.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st229","title":"Scene 229"}
+{"t":"line","key":"t_k535","name":null,"text":"The rope and the field, scene 229."}
+{"t":"options","list":[{"i":0,"key":"c_k461","text":"Go on to the stair.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st230","title":"Scene 230"}
+{"t":"options","list":[{"i":0,"key":"d_k212","text":"Enough about the ledger.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k213","text":"Ask about the window.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k214","text":"Ask about the window.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k212-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k537","name":null,"text":"The bell and the tide, scene 230."}
+{"t":"line","key":"t_k538","name":null,"text":"The storm and the tide, scene 230."}
+{"t":"options","list":[{"i":0,"key":"c_k462","text":"Go on to the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st233","title":"Scene 233"}
+{"t":"line","key":"t_k543","name":null,"text":"The mirror and the salt, scene 233."}
+{"t":"line","key":"t_k544","name":null,"text":"Only sometimes: the mirror."}
+{"t":"options","list":[{"i":0,"key":"c_k467","text":"Go on to the mirror.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st235","title":"Scene 235"}
+{"t":"line","key":"t_k549","name":null,"text":"The engine and the clock, scene 235."}
+{"t":"options","list":[{"i":0,"key":"c_k472","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k473","text":"Try the tide.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k474","text":"Try the candle.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st237","title":"Scene 237"}
+{"t":"line","key":"t_k554","name":null,"text":"The orchard and the map, scene 237."}
+{"t":"line","key":"t_k555","name":null,"text":"The storm and the salt, scene 237."}
+{"t":"line","key":"t_k556","name":null,"text":"The tide and the bridge, scene 237."}
+{"t":"options","list":[{"i":0,"key":"c_k477","text":"Go on to the letter.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k478","text":"Try the mirror.","kind":"choice","locked":true,"reason":"Requires Steps taken"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st239","title":"Scene 239"}
+{"t":"line","key":"t_k561","name":null,"text":"The window and the storm, scene 239."}
+{"t":"line","key":"t_k562","name":null,"text":"Only sometimes: the orchard."}
+{"t":"options","list":[{"i":0,"key":"c_k480","text":"Go on to the stair.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st241","title":"Scene 241"}
+{"t":"options","list":[{"i":0,"key":"d_k228","text":"Enough about the stair.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k229","text":"Ask about the mirror.","kind":"dialogue","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k228-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k564","name":null,"text":"The lantern and the storm, scene 241."}
+{"t":"line","key":"t_k565","name":null,"text":"The field and the harbour, scene 241."}
+{"t":"options","list":[{"i":0,"key":"c_k482","text":"Go on to the candle.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st243","title":"Scene 243"}
+{"t":"options","list":[{"i":0,"key":"d_k232","text":"Enough about the letter.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k233","text":"Ask about the stair.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k234","text":"Ask about the bridge.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k235","text":"Ask about the candle.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k232-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k567","name":null,"text":"The map and the ledger, scene 243."}
+{"t":"line","key":"t_k568","name":null,"text":"The ledger and the bridge, scene 243."}
+{"t":"line","key":"t_k569","name":null,"text":"The clock and the map, scene 243."}
+{"t":"options","list":[{"i":0,"key":"c_k485","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k486","text":"Try the orchard.","kind":"choice","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st245","title":"Scene 245"}
+{"t":"options","list":[{"i":0,"key":"d_k236","text":"Enough about the rope.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k237","text":"Ask about the bell.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k238","text":"Ask about the rope.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k239","text":"Ask about the bridge.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k236-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k575","name":null,"text":"The mirror and the salt, scene 245."}
+{"t":"line","key":"t_k576","name":null,"text":"The clock and the mirror, scene 245."}
+{"t":"line","key":"t_k577","name":null,"text":"The letter and the letter, scene 245."}
+{"t":"options","list":[{"i":0,"key":"c_k490","text":"Go on to the rope.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k492","text":"Try the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st247","title":"Scene 247"}
+{"t":"line","key":"t_k580","name":null,"text":"The salt and the map, scene 247."}
+{"t":"line","key":"t_k581","name":null,"text":"The orchard and the garden, scene 247."}
+{"t":"options","list":[{"i":0,"key":"c_k496","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st248","title":"Scene 248"}
+{"t":"line","key":"t_k583","name":null,"text":"The orchard and the clock, scene 248."}
+{"t":"line","key":"t_k584","name":null,"text":"The clock and the letter, scene 248."}
+{"t":"line","key":"t_k585","name":null,"text":"Only sometimes: the field."}
+{"t":"options","list":[{"i":0,"key":"c_k497","text":"Go on to the map.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st249","title":"Scene 249"}
+{"t":"line","key":"t_k586","name":null,"text":"The storm and the rope, scene 249."}
+{"t":"line","key":"t_k587","name":null,"text":"The bridge and the bell, scene 249."}
+{"t":"line","key":"t_k588","name":null,"text":"The ledger and the candle, scene 249."}
+{"t":"options","list":[{"i":0,"key":"c_k499","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k500","text":"Try the lantern.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st252","title":"Scene 252"}
+{"t":"line","key":"t_k593","name":null,"text":"The mirror and the storm, scene 252."}
+{"t":"line","key":"t_k594","name":null,"text":"The garden and the storm, scene 252."}
+{"t":"options","list":[{"i":0,"key":"c_k508","text":"Go on to the orchard.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st253","title":"Scene 253"}
+{"t":"options","list":[{"i":0,"key":"d_k243","text":"Enough about the stair.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k243-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k595","name":null,"text":"The rope and the field, scene 253."}
+{"t":"line","key":"t_k596","name":null,"text":"The rope and the letter, scene 253."}
+{"t":"options","list":[{"i":0,"key":"c_k509","text":"Go on to the lantern.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st254","title":"Scene 254"}
+{"t":"line","key":"t_k597","name":null,"text":"The storm and the candle, scene 254."}
+{"t":"options","list":[{"i":0,"key":"c_k510","text":"Go on to the orchard.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st255","title":"Scene 255"}
+{"t":"options","list":[{"i":0,"key":"d_k245","text":"Enough about the orchard.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k246","text":"Ask about the orchard.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k247","text":"Ask about the orchard.","kind":"dialogue","locked":true,"reason":"Requires luck"},{"i":3,"key":"d_k248","text":"Ask about the window.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k245-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k598","name":null,"text":"The window and the harbour, scene 255."}
+{"t":"line","key":"t_k599","name":null,"text":"The orchard and the tide, scene 255."}
+{"t":"line","key":"t_k600","name":null,"text":"The letter and the salt, scene 255."}
+{"t":"line","key":"t_k601","name":null,"text":"Only sometimes: the garden."}
+{"t":"options","list":[{"i":0,"key":"c_k511","text":"Go on to the window.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k512","text":"Try the map.","kind":"choice","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st258","title":"Scene 258"}
+{"t":"options","list":[{"i":0,"key":"d_k249","text":"Enough about the letter.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k250","text":"Ask about the orchard.","kind":"dialogue","locked":true,"reason":"Requires luck"},{"i":2,"key":"d_k251","text":"Ask about the stair.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k252","text":"Ask about the engine.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k249-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k608","name":null,"text":"The bridge and the rope, scene 258."}
+{"t":"options","list":[{"i":0,"key":"c_k515","text":"Go on to the clock.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k516","text":"Try the storm.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st261","title":"Scene 261"}
+{"t":"line","key":"t_k614","name":null,"text":"The map and the bridge, scene 261."}
+{"t":"line","key":"t_k615","name":null,"text":"The stair and the map, scene 261."}
+{"t":"line","key":"t_k616","name":null,"text":"The bell and the window, scene 261."}
+{"t":"line","key":"t_k617","name":null,"text":"Only sometimes: the tide."}
+{"t":"options","list":[{"i":0,"key":"c_k522","text":"Go on to the engine.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k524","text":"Try the engine.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st264","title":"Scene 264"}
+{"t":"line","key":"t_k624","name":null,"text":"The ledger and the window, scene 264."}
+{"t":"line","key":"t_k625","name":null,"text":"The stair and the harbour, scene 264."}
+{"t":"line","key":"t_k626","name":null,"text":"The candle and the engine, scene 264."}
+{"t":"line","key":"t_k627","name":null,"text":"Only sometimes: the salt."}
+{"t":"options","list":[{"i":0,"key":"c_k529","text":"Go on to the stair.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st265","title":"Scene 265"}
+{"t":"line","key":"t_k628","name":null,"text":"The tide and the salt, scene 265."}
+{"t":"line","key":"t_k629","name":null,"text":"The orchard and the lantern, scene 265."}
+{"t":"line","key":"t_k630","name":null,"text":"The orchard and the rope, scene 265."}
+{"t":"options","list":[{"i":0,"key":"c_k530","text":"Go on to the window.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st267","title":"Scene 267"}
+{"t":"line","key":"t_k633","name":null,"text":"The clock and the window, scene 267."}
+{"t":"line","key":"t_k634","name":null,"text":"The tide and the rope, scene 267."}
+{"t":"line","key":"t_k635","name":null,"text":"The ledger and the bridge, scene 267."}
+{"t":"options","list":[{"i":0,"key":"c_k533","text":"Go on to the harbour.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st269","title":"Scene 269"}
+{"t":"line","key":"t_k639","name":null,"text":"The lantern and the stair, scene 269."}
+{"t":"line","key":"t_k640","name":null,"text":"The stair and the garden, scene 269."}
+{"t":"line","key":"t_k641","name":null,"text":"The ledger and the window, scene 269."}
+{"t":"options","list":[{"i":0,"key":"c_k536","text":"Go on to the ledger.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k537","text":"Try the map.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st271","title":"Scene 271"}
+{"t":"line","key":"t_k647","name":null,"text":"The bell and the candle, scene 271."}
+{"t":"line","key":"t_k648","name":null,"text":"The salt and the stair, scene 271."}
+{"t":"line","key":"t_k649","name":null,"text":"Only sometimes: the orchard."}
+{"t":"options","list":[{"i":0,"key":"c_k541","text":"Go on to the window.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k542","text":"Try the ledger.","kind":"choice","locked":true,"reason":"Requires The password"},{"i":2,"key":"c_k543","text":"Try the window.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st273","title":"Scene 273"}
+{"t":"line","key":"t_k651","name":null,"text":"The bridge and the garden, scene 273."}
+{"t":"options","list":[{"i":0,"key":"c_k545","text":"Go on to the field.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st276","title":"Scene 276"}
+{"t":"options","list":[{"i":0,"key":"d_k274","text":"Enough about the garden.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k274-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k655","name":null,"text":"The harbour and the rope, scene 276."}
+{"t":"line","key":"t_k656","name":null,"text":"The field and the orchard, scene 276."}
+{"t":"line","key":"t_k657","name":null,"text":"The mirror and the field, scene 276."}
+{"t":"options","list":[{"i":0,"key":"c_k549","text":"Go on to the storm.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k550","text":"Try the garden.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st278","title":"Scene 278"}
+{"t":"options","list":[{"i":0,"key":"d_k276","text":"Enough about the candle.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k277","text":"Ask about the mirror.","kind":"dialogue","locked":true,"reason":"Requires not Steps taken"},{"i":2,"key":"d_k278","text":"Ask about the engine.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k276-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k661","name":null,"text":"The salt and the letter, scene 278."}
+{"t":"line","key":"t_k662","name":null,"text":"The orchard and the lantern, scene 278."}
+{"t":"options","list":[{"i":0,"key":"c_k554","text":"Go on to the tide.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st279","title":"Scene 279"}
+{"t":"options","list":[{"i":0,"key":"d_k279","text":"Enough about the lantern.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k280","text":"Ask about the rope.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k279-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k663","name":null,"text":"The letter and the clock, scene 279."}
+{"t":"line","key":"t_k664","name":null,"text":"The garden and the candle, scene 279."}
+{"t":"options","list":[{"i":0,"key":"c_k555","text":"Go on to the harbour.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k556","text":"Try the clock.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st282","title":"Scene 282"}
+{"t":"line","key":"t_k672","name":null,"text":"The lantern and the storm, scene 282."}
+{"t":"line","key":"t_k673","name":null,"text":"The map and the tide, scene 282."}
+{"t":"line","key":"t_k674","name":null,"text":"The mirror and the window, scene 282."}
+{"t":"options","list":[{"i":0,"key":"c_k562","text":"Go on to the salt.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k563","text":"Try the ledger.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st284","title":"Scene 284"}
+{"t":"line","key":"t_k677","name":null,"text":"The engine and the lantern, scene 284."}
+{"t":"line","key":"t_k678","name":null,"text":"The lantern and the window, scene 284."}
+{"t":"line","key":"t_k679","name":null,"text":"The letter and the lantern, scene 284."}
+{"t":"options","list":[{"i":0,"key":"c_k567","text":"Go on to the salt.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k568","text":"Try the bell.","kind":"choice","locked":false,"reason":null},{"i":2,"key":"c_k569","text":"Try the bridge.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st285","title":"Scene 285"}
+{"t":"options","list":[{"i":0,"key":"d_k287","text":"Enough about the rope.","kind":"dialogue","locked":false,"reason":null},{"i":1,"key":"d_k288","text":"Ask about the rope.","kind":"dialogue","locked":false,"reason":null},{"i":2,"key":"d_k289","text":"Ask about the stair.","kind":"dialogue","locked":false,"reason":null},{"i":3,"key":"d_k290","text":"Ask about the orchard.","kind":"dialogue","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"reply","key":"d_k287-r","name":null,"text":"Then go."}
+{"t":"line","key":"t_k680","name":null,"text":"The bridge and the ledger, scene 285."}
+{"t":"line","key":"t_k681","name":null,"text":"The rope and the mirror, scene 285."}
+{"t":"line","key":"t_k682","name":null,"text":"The harbour and the stair, scene 285."}
+{"t":"options","list":[{"i":0,"key":"c_k570","text":"Go on to the bell.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k571","text":"Try the candle.","kind":"choice","locked":true,"reason":"Requires The password"},{"i":2,"key":"c_k572","text":"Try the map.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st288","title":"Scene 288"}
+{"t":"line","key":"t_k687","name":null,"text":"The harbour and the storm, scene 288."}
+{"t":"line","key":"t_k688","name":null,"text":"The garden and the mirror, scene 288."}
+{"t":"line","key":"t_k689","name":null,"text":"The rope and the bridge, scene 288."}
+{"t":"options","list":[{"i":0,"key":"c_k577","text":"Go on to the letter.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st289","title":"Scene 289"}
+{"t":"line","key":"t_k691","name":null,"text":"The clock and the stair, scene 289."}
+{"t":"line","key":"t_k692","name":null,"text":"The letter and the bell, scene 289."}
+{"t":"options","list":[{"i":0,"key":"c_k579","text":"Go on to the mirror.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st290","title":"Scene 290"}
+{"t":"line","key":"t_k693","name":null,"text":"The map and the salt, scene 290."}
+{"t":"line","key":"t_k694","name":null,"text":"The candle and the window, scene 290."}
+{"t":"options","list":[{"i":0,"key":"c_k580","text":"Go on to the bridge.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st293","title":"Scene 293"}
+{"t":"line","key":"t_k699","name":null,"text":"The clock and the field, scene 293."}
+{"t":"line","key":"t_k700","name":null,"text":"The tide and the tide, scene 293."}
+{"t":"options","list":[{"i":0,"key":"c_k583","text":"Go on to the window.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k584","text":"Try the candle.","kind":"choice","locked":true,"reason":"Requires The password"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st294","title":"Scene 294"}
+{"t":"line","key":"t_k702","name":null,"text":"The map and the ledger, scene 294."}
+{"t":"options","list":[{"i":0,"key":"c_k585","text":"Go on to the letter.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k586","text":"Try the candle.","kind":"choice","locked":false,"reason":null}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st297","title":"Scene 297"}
+{"t":"line","key":"t_k709","name":null,"text":"The bridge and the mirror, scene 297."}
+{"t":"line","key":"t_k710","name":null,"text":"The salt and the engine, scene 297."}
+{"t":"options","list":[{"i":0,"key":"c_k591","text":"Go on to the stair.","kind":"choice","locked":false,"reason":null},{"i":1,"key":"c_k592","text":"Try the lantern.","kind":"choice","locked":true,"reason":"Requires The lamp"}]}
+{"t":"choose","i":0}
+{"t":"scene","id":"st299","title":"Scene 299"}
+{"t":"line","key":"t_k713","name":null,"text":"The garden and the bell, scene 299."}
+{"t":"line","key":"t_k714","name":null,"text":"The orchard and the field, scene 299."}
+{"t":"line","key":"t_k715","name":null,"text":"The salt and the garden, scene 299."}
+{"t":"line","key":"t_k716","name":null,"text":"Only sometimes: the garden."}
+{"t":"end","kind":"ending"}

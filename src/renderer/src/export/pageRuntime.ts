@@ -123,9 +123,14 @@ export function pageRuntime(): string {
      is one pass down a scene: every navigation starts a new one, a choice
      back into the same scene included. The conversation (talk, above)
      belongs to the visit instead, and survives that self-loop, exactly as
-     in Play Mode. Mirrors runtime/gates.ts. */
+     in Play Mode. Mirrors runtime/gates.ts.
+     The walk's number is painted onto the page as data-walk (E3.1b), for
+     the conformance driver: a self-loop leaves the scene id unchanged, so
+     without it the driver could not tell a new walk from a redraw.
+     Behaviour never reads it. */
   var gates = {};
-  function newWalk() { gates = {}; }
+  var walks = 1;
+  function newWalk() { gates = {}; walks += 1; }
   function gate(path, conditions) {
     if (Object.prototype.hasOwnProperty.call(gates, path)) return gates[path];
     var answer = evaluateConditions(conditions, state.values);
@@ -443,6 +448,7 @@ export function pageRuntime(): string {
     // Which scene this is, for the conformance driver (v0.92.0): a title
     // is not an identity, two scenes can share one.
     if (scene) page.setAttribute("data-scene", scene.id);
+    page.setAttribute("data-walk", String(walks));
 
     if (!scene) {
       var missing = element("p", "scriare-prose");
